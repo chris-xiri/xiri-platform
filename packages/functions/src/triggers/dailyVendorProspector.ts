@@ -109,7 +109,7 @@ const DEFAULT_CONFIG: VendorProspectingConfig = {
     ],
     locations: generateVendorLocations(),
     dailyTarget: 50,
-    enabled: true,
+    enabled: false, // Permanently disabled — ample inbound vendor flow; focus Serper budget exclusively on outbound sales
     excludePatterns: [],
 };
 

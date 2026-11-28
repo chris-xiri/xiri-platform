@@ -193,9 +193,58 @@ function vendorMatchesLocationConstraint(vendorLocation: string | undefined, req
     return true;
 }
 
-// ── 7-day Serper Places cache ────────────────────────────────────────
+// ── 30-day Serper Places cache & Global Hard Daily Serper Cap ────────
 const CACHE_COLLECTION = 'serper_places_cache';
-const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days (practices rarely move)
+const DEFAULT_MAX_DAILY_SERPER_CALLS = 25;
+
+export class SerperDailyCapError extends Error {
+    constructor(used: number, limit: number) {
+        super(`SERPER_DAILY_CAP_REACHED: Daily Serper cap reached (${used}/${limit} calls used today).`);
+        this.name = 'SerperDailyCapError';
+    }
+}
+
+/**
+ * Atomically check and reserve 1 Serper API credit against the global daily cap
+ * (`prospecting_config/default.maxDailySerperCalls`, default 25/day = <= 125/week).
+ * Cache hits never call this function and cost 0 credits.
+ */
+async function reserveSerperDailyBudget(): Promise<{ used: number; limit: number }> {
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    let limit = DEFAULT_MAX_DAILY_SERPER_CALLS;
+    try {
+        const cfgDoc = await db.collection('prospecting_config').doc('default').get();
+        const cfgLimit = cfgDoc.data()?.maxDailySerperCalls;
+        if (typeof cfgLimit === 'number' && cfgLimit > 0) {
+            limit = Math.min(cfgLimit, 100); // Hard ceiling of 100/day even if misconfigured
+        }
+    } catch {
+        // Use safe default (25)
+    }
+
+    const statsRef = db.collection('prospecting_config').doc('serper_daily_stats');
+    const result = await db.runTransaction(async (txn) => {
+        const snap = await txn.get(statsRef);
+        const data = snap.exists ? snap.data()! : {};
+        const current = data.date === todayStr ? (data.callsUsed || 0) : 0;
+        if (current >= limit) {
+            return { allowed: false, used: current, limit };
+        }
+        txn.set(statsRef, {
+            date: todayStr,
+            callsUsed: current + 1,
+            dailyLimit: limit,
+            lastCallAt: new Date(),
+        }, { merge: true });
+        return { allowed: true, used: current + 1, limit };
+    });
+
+    if (!result.allowed) {
+        throw new SerperDailyCapError(result.used, result.limit);
+    }
+    return { used: result.used, limit: result.limit };
+}
 
 function cacheKey(query: string, location: string): string {
     const raw = `${query.toLowerCase().trim()}|${location.toLowerCase().trim()}`;
@@ -286,8 +335,10 @@ export const searchVendors = async (
         return filteredCached;
     }
 
+    // ─── Enforce global hard daily Serper credit cap before making any live HTTP call ───
+    const budget = await reserveSerperDailyBudget();
     const fullQuery = `${query} in ${location}`;
-    console.log(`Searching for: ${fullQuery} using Serper (places)...`);
+    console.log(`Searching for: ${fullQuery} using Serper (places) [daily budget ${budget.used}/${budget.limit}]...`);
 
     let googleResults: RawVendor[] = [];
 

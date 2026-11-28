@@ -40,3 +40,5 @@ service-account.json
 # Firebase secrets for emulator
 .secret.local
 packages/functions/.secret.local
+**/.secret.local*
+*.bak

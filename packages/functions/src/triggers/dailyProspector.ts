@@ -20,6 +20,8 @@ import { DASHBOARD_CORS } from "../utils/cors";
 import { generateProspectingConfig, getConfigSummary } from "../utils/prospectingTargets";
 import { enqueueLeadSequence } from "../utils/leadSequenceEngine";
 import { parseAddress } from "../utils/emailUtils";
+import { isUsBusinessHoliday } from "../utils/scheduleUtils";
+import { SerperDailyCapError } from "../agents/sourcer";
 import { isOrthodonticPractice, type EnrichedProspect } from "@xiri/shared";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -360,7 +362,25 @@ async function loadSeenSet(): Promise<Set<string>> {
 
 // ── Core pipeline ───────────────────────────────────────────────────
 
-async function runDailyPipeline() {
+async function runDailyPipeline(options?: { isScheduled?: boolean }) {
+    const isScheduled = !!options?.isScheduled;
+
+    // Skip scheduled runs on US holidays (Mon–Fri cron already skips Sat/Sun)
+    if (isScheduled) {
+        const holiday = isUsBusinessHoliday(new Date());
+        if (holiday) {
+            logger.info(`[DailyProspector] Skipping scheduled run on US Holiday (${holiday}) to preserve Serper credits.`);
+            return;
+        }
+        // Auto-skip scheduled scrape if we already have >= 60 untouched pending_review prospects waiting
+        const backlogSnap = await db.collection("prospect_queue").where("status", "==", "pending_review").count().get();
+        const pendingBacklog = backlogSnap.data().count || 0;
+        if (pendingBacklog >= 60) {
+            logger.info(`[DailyProspector] Skipping scheduled run — ${pendingBacklog} pending_review prospects already queued (>= 60). Preserving Serper credits.`);
+            return;
+        }
+    }
+
     // Load config (auto-heal if queries or locations were accidentally saved empty)
     const configDoc = await db.collection("prospecting_config").doc("default").get();
     const rawData = configDoc.exists ? (configDoc.data() as Partial<ProspectingConfig>) : {};
@@ -793,6 +813,10 @@ async function runDailyPipeline() {
                         break; 
                     }
                 } catch (err: any) {
+                    if (err instanceof SerperDailyCapError || String(err?.message || '').includes('SERPER_DAILY_CAP_REACHED')) {
+                        logger.info(`[DailyProspector] 🛡️ ${err.message} — halting run cleanly to protect Serper budget.`);
+                        break;
+                    }
                     consecutiveErrors++;
                     lastErrorMessage = err.message || String(err);
                     logger.error(`[DailyProspector] Error for "${queryTerm}" in "${location}" (${consecutiveErrors} consecutive):`, lastErrorMessage);
@@ -858,17 +882,17 @@ async function runDailyPipeline() {
     }
 }
 
-// ── Scheduled trigger: 6 AM ET daily ────────────────────────────────
+// ── Scheduled trigger: 6 AM ET Mon–Fri only ─────────────────────────
 
 export const dailyProspector = onSchedule({
-    schedule: "0 6 * * *",  // 6:00 AM ET daily
+    schedule: "0 6 * * 1-5",  // 6:00 AM ET weekdays only (Mon–Fri)
     timeZone: "America/New_York",
     secrets: ["SERPER_API_KEY", "GEMINI_API_KEY", "HUNTER_API_KEY", "RESEND_API_KEY"],
     timeoutSeconds: 540,
     memory: "1GiB",
 }, async () => {
-    logger.info("[DailyProspector] Starting scheduled run...");
-    await runDailyPipeline();
+    logger.info("[DailyProspector] Starting scheduled weekday run...");
+    await runDailyPipeline({ isScheduled: true });
 });
 
 // ── Manual trigger (onCall) for testing / on-demand runs ────────────
