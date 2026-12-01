@@ -48,6 +48,7 @@ export async function sendWeeklyEmailMarketingDigest(): Promise<{ ok: boolean; s
         prospectCountSnap,
         recentSentSnap,
         recentClickSnap,
+        crmRowsSnap,
     ] = await Promise.all([
         db.collection("email_campaign_stats").get(),
         db.collection("templates").where("category", "in", ["dental_lead", "dental_branch", "nurture"]).get(),
@@ -56,7 +57,25 @@ export async function sendWeeklyEmailMarketingDigest(): Promise<{ ok: boolean; s
         db.collection("prospect_queue").count().get(),
         db.collection("lead_activities").where("type", "==", "OUTREACH_SENT").get(),
         db.collection("lead_activities").where("type", "==", "EMAIL_CLICKED").get(),
+        db.collection("crm_contact_rows").get(),
     ]);
+
+    // Marketing funnel breakdown across CRM contacts
+    const stageCounts: Record<string, number> = {
+        awareness: 0,
+        consideration: 0,
+        evaluation: 0,
+        decision: 0,
+        customer: 0,
+        loyalty: 0,
+        advocacy: 0,
+        unengaged: 0,
+    };
+    for (const rDoc of crmRowsSnap.docs) {
+        const st = rDoc.data()?.marketingStage || "awareness";
+        stageCounts[st] = (stageCounts[st] || 0) + 1;
+    }
+    const funnelLine = `Awareness ${stageCounts.awareness} → Consideration ${stageCounts.consideration} → Evaluation ${stageCounts.evaluation} → Decision ${stageCounts.decision} → Customer ${stageCounts.customer + stageCounts.loyalty + stageCounts.advocacy}`;
 
     // 1. Weekly activity counts (last 7 days)
     const sent7d = recentSentSnap.docs.filter((d) => {
@@ -191,6 +210,13 @@ export async function sendWeeklyEmailMarketingDigest(): Promise<{ ok: boolean; s
                         topLabel: "CUMULATIVE HUBSPOT METRICS",
                         text: `Open ${openRateStr}  ·  CTR ${ctrStr}  ·  CTOR ${ctorStr}  ·  ${totalConversions} conv`,
                         startIcon: { knownIcon: "STAR" },
+                    },
+                },
+                {
+                    decoratedText: {
+                        topLabel: "MARKETING FUNNEL PROGRESSION",
+                        text: funnelLine,
+                        startIcon: { knownIcon: "MULTIPLE_PEOPLE" },
                     },
                 },
                 {

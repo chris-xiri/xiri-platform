@@ -656,6 +656,171 @@ export interface Contact {
  */
 export type Company = Lead;
 
+export type MarketingFunnelStage =
+    | 'awareness'
+    | 'consideration'
+    | 'evaluation'
+    | 'decision'
+    | 'customer'
+    | 'loyalty'
+    | 'advocacy'
+    | 'unengaged';
+
+export const MARKETING_FUNNEL_STAGES: ReadonlyArray<{
+    key: MarketingFunnelStage;
+    label: string;
+    shortLabel: string;
+    description: string;
+    badgeClass: string;
+    dotClass: string;
+}> = [
+    {
+        key: 'awareness',
+        label: 'Awareness',
+        shortLabel: 'Awareness',
+        description: 'Enrolled, delivered, or opened top-of-funnel emails (no link clicks yet)',
+        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        dotClass: 'bg-sky-500',
+    },
+    {
+        key: 'consideration',
+        label: 'Consideration',
+        shortLabel: 'Consideration',
+        description: 'Clicked 1+ educational guide or cost calculator',
+        badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+        dotClass: 'bg-purple-500',
+    },
+    {
+        key: 'evaluation',
+        label: 'Evaluation',
+        shortLabel: 'Evaluation',
+        description: 'High-intent click (/why-xiri, /demo, RFP), 2+ clicked emails, or replied',
+        badgeClass: 'bg-orange-100 text-orange-800 border-orange-200',
+        dotClass: 'bg-orange-500',
+    },
+    {
+        key: 'decision',
+        label: 'Decision',
+        shortLabel: 'Decision',
+        description: 'Requested walkthrough/quote or in active sales pipeline (qualified–quoted)',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        dotClass: 'bg-amber-500',
+    },
+    {
+        key: 'customer',
+        label: 'Customer',
+        shortLabel: 'Customer',
+        description: 'Active cleaning client (won < 90 days)',
+        badgeClass: 'bg-green-100 text-green-800 border-green-200',
+        dotClass: 'bg-green-500',
+    },
+    {
+        key: 'loyalty',
+        label: 'Loyalty',
+        shortLabel: 'Loyalty',
+        description: 'Retained client (90+ days of verified nightly service)',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        dotClass: 'bg-emerald-600',
+    },
+    {
+        key: 'advocacy',
+        label: 'Advocacy',
+        shortLabel: 'Advocacy',
+        description: 'Client who referred another practice or left a review/testimonial',
+        badgeClass: 'bg-yellow-100 text-yellow-900 border-yellow-300',
+        dotClass: 'bg-yellow-500',
+    },
+    {
+        key: 'unengaged',
+        label: 'Unengaged',
+        shortLabel: 'Unengaged',
+        description: 'Branch D sunset (0 opens/clicks after 5 touches), bounced, lost, or unsubscribed',
+        badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+        dotClass: 'bg-slate-400',
+    },
+];
+
+/**
+ * Derive a contact's best-practice B2B behavioral marketing funnel stage
+ * strictly from engagement telemetry, clicked topics, and CRM deal/client status.
+ */
+export function deriveMarketingStage(
+    contact: Record<string, any> | null | undefined,
+    company?: Record<string, any> | null | undefined
+): MarketingFunnelStage {
+    const c = contact || {};
+    const co = company || {};
+    const status = String(co.status || c._companyStatus || '').toLowerCase();
+    const eng = c.emailEngagement || {};
+    const topics: string[] = Array.isArray(c.topicsClicked) ? c.topicsClicked : [];
+    const journey: any[] = Array.isArray(c.contentJourney) ? c.contentJourney : [];
+    const clickedTemplates: string[] = Array.isArray(eng.clickedTemplates) ? eng.clickedTemplates : [];
+    const clickCount = Number(eng.clickCount || 0);
+    const branch = String(c.behaviorBranch || eng.behaviorBranch || '').toLowerCase();
+    const lastEvent = String(eng.lastEvent || '').toLowerCase();
+    const lifecycleStatus = String(c.lifecycleStatus || '').toLowerCase();
+    const emailStatus = String(c.emailStatus || '').toLowerCase();
+
+    // 1. Advocacy
+    if (c.isAdvocate || co.isAdvocate || Number(co.referralCount || 0) > 0 || Number(c.referralCount || 0) > 0) {
+        return 'advocacy';
+    }
+
+    // 2. Customer / Loyalty (Won client)
+    if (status === 'won') {
+        const wonRaw = co.wonAt || co.contractSignedAt || co.updatedAt || co.createdAt;
+        const wonDate = wonRaw?.toDate ? wonRaw.toDate() : (wonRaw ? new Date(wonRaw) : null);
+        if (wonDate && !Number.isNaN(wonDate.getTime())) {
+            const daysSinceWon = (Date.now() - wonDate.getTime()) / (1000 * 60 * 60 * 24);
+            if (daysSinceWon >= 90) return 'loyalty';
+        }
+        return 'customer';
+    }
+
+    // 3. Decision (Active Sales / Walkthrough Requested)
+    if (
+        ['qualified', 'walkthrough', 'proposal', 'quoted'].includes(status) ||
+        Boolean(c.convertedAt) ||
+        topics.includes('walkthrough')
+    ) {
+        return 'decision';
+    }
+
+    // 4. Unengaged / Suppressed / Lost
+    if (
+        c.unsubscribed ||
+        lifecycleStatus === 'suppressed' ||
+        emailStatus === 'bounced' ||
+        emailStatus === 'spam' ||
+        lastEvent === 'bounced' ||
+        lastEvent === 'spam' ||
+        status === 'lost' ||
+        status === 'churned' ||
+        branch === 'unengaged_sunset'
+    ) {
+        return 'unengaged';
+    }
+
+    // 5. Evaluation (High-intent product research / multi-touch clicker / replied)
+    if (
+        branch === 'high_intent_evaluator' ||
+        clickedTemplates.length >= 2 ||
+        clickCount >= 2 ||
+        topics.includes('why_xiri') ||
+        Boolean(c.repliedAt)
+    ) {
+        return 'evaluation';
+    }
+
+    // 6. Consideration (Clicked at least 1 educational guide / calculator)
+    if (clickCount >= 1 || journey.length >= 1 || topics.length >= 1 || lastEvent === 'clicked') {
+        return 'consideration';
+    }
+
+    // 7. Awareness (Default active top-of-funnel contact)
+    return 'awareness';
+}
+
 export interface CrmContactRow {
     id?: string;
     contactId: string;
@@ -692,6 +857,9 @@ export interface CrmContactRow {
         openCount?: number;
         clickCount?: number;
     };
+    marketingStage?: MarketingFunnelStage;
+    behaviorBranch?: string;
+    topicsClicked?: string[];
     sequenceHistory?: Record<string, { startedAt?: any; status?: string; sequenceName?: string; stepCount?: number }>;
     hasActiveSequence: boolean;
     sequenceEligible: boolean;

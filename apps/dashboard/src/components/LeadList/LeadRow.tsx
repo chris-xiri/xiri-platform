@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Contact, LeadStatus, LeadType, ContactLifecycleStatus } from '@xiri-facility-solutions/shared';
+import { Contact, LeadStatus, LeadType, ContactLifecycleStatus, MarketingFunnelStage, MARKETING_FUNNEL_STAGES, deriveMarketingStage } from '@xiri-facility-solutions/shared';
 import { TableRow, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -55,6 +55,9 @@ export interface ContactRow extends Contact {
     lifecycleReason?: string | null;
     holdUntilAt?: any;
     lifecycleUpdatedAt?: any;
+    marketingStage?: MarketingFunnelStage;
+    behaviorBranch?: string;
+    topicsClicked?: string[];
     _companyStatus: LeadStatus;
     _companyLeadType?: LeadType;
     _companyFacilityType?: string;
@@ -299,6 +302,9 @@ export function LeadRow({ lead, index, isSelected, onSelect, onRowClick, visible
     const show = (col: ColumnKey) => visibleColumns.has(col);
     const engagement = getEngagementSignal(lead);
     const lifecycleBadge = getLifecycleBadge(lead);
+    const resolvedMarketingStage: MarketingFunnelStage =
+        lead.marketingStage || deriveMarketingStage(lead as any, { status: lead._companyStatus });
+    const marketingStageMeta = MARKETING_FUNNEL_STAGES.find((s) => s.key === resolvedMarketingStage) || MARKETING_FUNNEL_STAGES[0];
 
     const fullName = `${lead.firstName} ${lead.lastName}`.trim();
 
@@ -435,7 +441,14 @@ export function LeadRow({ lead, index, isSelected, onSelect, onRowClick, visible
                     <div className="flex flex-col items-center gap-1">
                         <Badge
                             variant="outline"
-                            className={`text-xs font-medium ${STATUS_COLORS[lead._companyStatus]}`}
+                            title={marketingStageMeta.description}
+                            className={`text-[10px] font-semibold px-2 py-0 h-4.5 ${marketingStageMeta.badgeClass}`}
+                        >
+                            {marketingStageMeta.label}
+                        </Badge>
+                        <Badge
+                            variant="outline"
+                            className={`text-[10px] font-medium px-1.5 py-0 h-4 ${STATUS_COLORS[lead._companyStatus]}`}
                         >
                             {lead._companyStatus}
                         </Badge>

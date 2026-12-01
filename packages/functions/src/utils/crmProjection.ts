@@ -1,13 +1,14 @@
 import * as admin from "firebase-admin";
 import { db } from "./firebase";
 import { resolveOperationalCompany } from "./companyResolver";
-import type {
-    ContactEmailStatus,
-    ContactLifecycleStatus,
-    ContactSuppressionReason,
-    CrmCompanyRow,
-    CrmContactRow,
-    LeadStatus,
+import {
+    deriveMarketingStage,
+    type ContactEmailStatus,
+    type ContactLifecycleStatus,
+    type ContactSuppressionReason,
+    type CrmCompanyRow,
+    type CrmContactRow,
+    type LeadStatus,
 } from "@xiri/shared";
 
 const CONTACTED_OUTREACH_STATUSES = new Set([
@@ -203,6 +204,9 @@ function mapContactRow(contactId: string, contact: FirebaseFirestore.DocumentDat
     const suppressionReason = getContactSuppressionReason(contact);
     const locationText = buildLocationText(company);
     const companyStage = deriveCompanyStage(company, contact);
+    const marketingStage = deriveMarketingStage(contact, company);
+    const behaviorBranch = normalizeString(contact.behaviorBranch || contact.emailEngagement?.behaviorBranch) || undefined;
+    const topicsClicked = Array.isArray(contact.topicsClicked) ? contact.topicsClicked : [];
     const contactName = fullName || normalizeString(contact.companyName) || normalizeString(company?.businessName);
     const lastEngagementEvent = normalizeString(contact.emailEngagement?.lastEvent) || undefined;
     const lastEngagementAt = contact.emailEngagement?.lastEventAt || undefined;
@@ -237,6 +241,9 @@ function mapContactRow(contactId: string, contact: FirebaseFirestore.DocumentDat
         lastEngagementEvent,
         lastEngagementAt,
         emailEngagement: contact.emailEngagement || undefined,
+        marketingStage,
+        ...(behaviorBranch ? { behaviorBranch } : {}),
+        ...(topicsClicked.length > 0 ? { topicsClicked } : {}),
         sequenceHistory: contact.sequenceHistory || undefined,
         hasActiveSequence: hasActiveSequence(contact),
         sequenceEligible: isSequenceEligible(contact),
@@ -258,6 +265,8 @@ function mapContactRow(contactId: string, contact: FirebaseFirestore.DocumentDat
             company?.state,
             getContactRole(contact),
             company?.facilityType,
+            marketingStage,
+            behaviorBranch,
         ]),
         sortCompanyName: toLower(contact.companyName || company?.businessName),
         sortContactName: toLower(contactName),
@@ -281,6 +290,13 @@ export async function projectCrmContactRow(contactId: string): Promise<CrmContac
         id: contactId,
         projectedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, { merge: true });
+
+    // Mirror derived marketingStage onto contacts/{contactId} only when it actually changed
+    if (row.marketingStage && contact.marketingStage !== row.marketingStage) {
+        await db.collection("contacts").doc(contactId).set({
+            marketingStage: row.marketingStage,
+        }, { merge: true }).catch(() => undefined);
+    }
 
     return row;
 }

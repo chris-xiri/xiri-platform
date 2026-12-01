@@ -15,8 +15,9 @@ import {
     Users, Mail, MailOpen, MousePointerClick, TrendingUp, AlertTriangle, X,
 } from 'lucide-react';
 import type { EngagementFilter } from '@/components/LeadList';
+import { MARKETING_FUNNEL_STAGES, type MarketingFunnelStage } from '@xiri-facility-solutions/shared';
 import { db } from '@/lib/firebase';
-import { collection, getCountFromServer, query, where } from 'firebase/firestore';
+import { collection, getCountFromServer, getDocs, query, where } from 'firebase/firestore';
 
 /* ───────── Funnel Helper ─────────────────────────────────────────────── */
 
@@ -59,6 +60,17 @@ export default function SalesCRMPage() {
     });
     const [crmView, setCrmView] = useState<'pipeline' | 'review'>('pipeline');
     const [engagementFilter, setEngagementFilter] = useState<EngagementFilter>(null);
+    const [marketingStageFilter, setMarketingStageFilter] = useState<MarketingFunnelStage | null>(null);
+    const [stageCounts, setStageCounts] = useState<Record<MarketingFunnelStage, number>>({
+        awareness: 0,
+        consideration: 0,
+        evaluation: 0,
+        decision: 0,
+        customer: 0,
+        loyalty: 0,
+        advocacy: 0,
+        unengaged: 0,
+    });
     const [prefsHydrated, setPrefsHydrated] = useState(false);
 
     useEffect(() => {
@@ -137,6 +149,28 @@ export default function SalesCRMPage() {
                 bounced: bouncedSnap.data().count,
                 unsubscribed: unsubscribedSnap.data().count,
             });
+
+            try {
+                const rowsSnap = await getDocs(collection(db, 'crm_contact_rows'));
+                if (cancelled) return;
+                const counts: Record<MarketingFunnelStage, number> = {
+                    awareness: 0,
+                    consideration: 0,
+                    evaluation: 0,
+                    decision: 0,
+                    customer: 0,
+                    loyalty: 0,
+                    advocacy: 0,
+                    unengaged: 0,
+                };
+                rowsSnap.docs.forEach((d) => {
+                    const st = (d.data().marketingStage as MarketingFunnelStage) || 'awareness';
+                    counts[st] = (counts[st] || 0) + 1;
+                });
+                setStageCounts(counts);
+            } catch {
+                // ignore stage count read error
+            }
         };
 
         void loadFunnel();
@@ -343,6 +377,50 @@ export default function SalesCRMPage() {
                     </div>
                 )}
 
+                {/* ─── Always-Visible Behavioral Marketing Funnel Strip ──── */}
+                {crmView === 'pipeline' && (
+                    <div className="flex-shrink-0 px-4 sm:px-6 py-2.5 border-b bg-muted/10 flex items-center gap-1.5 flex-wrap text-xs">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mr-1.5">
+                            Marketing Funnel:
+                        </span>
+                        {MARKETING_FUNNEL_STAGES.map((st, idx) => {
+                            const isActive = marketingStageFilter === st.key;
+                            const isUnengaged = st.key === 'unengaged';
+                            return (
+                                <div key={st.key} className="flex items-center gap-1">
+                                    {isUnengaged && <span className="mx-1 text-border">|</span>}
+                                    <button
+                                        type="button"
+                                        title={st.description}
+                                        onClick={() => setMarketingStageFilter((prev) => (prev === st.key ? null : st.key))}
+                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${
+                                            isActive
+                                                ? `${st.badgeClass} ring-2 ring-primary/30 font-semibold shadow-sm`
+                                                : 'bg-background border-border hover:bg-muted/60 text-foreground'
+                                        }`}
+                                    >
+                                        <span className={`w-2 h-2 rounded-full ${st.dotClass}`} />
+                                        <span>{st.shortLabel}</span>
+                                        <span className="font-bold tabular-nums">{stageCounts[st.key] || 0}</span>
+                                    </button>
+                                    {!isUnengaged && idx < MARKETING_FUNNEL_STAGES.length - 2 && (
+                                        <ArrowRight className="w-3 h-3 text-muted-foreground/35" />
+                                    )}
+                                </div>
+                            );
+                        })}
+                        {marketingStageFilter && (
+                            <button
+                                type="button"
+                                onClick={() => setMarketingStageFilter(null)}
+                                className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                            >
+                                <X className="w-3 h-3" /> Clear stage
+                            </button>
+                        )}
+                    </div>
+                )}
+
                 {/* ─── Pipeline Table ─────────────────────────────────────── */}
                 <div className="flex-1 min-h-0 lg:overflow-hidden px-0 sm:px-6 py-2">
                     {crmView === 'pipeline' ? (
@@ -350,6 +428,7 @@ export default function SalesCRMPage() {
                             title="Sales Pipeline"
                             onRowClick={(contactId) => setDrawerContactId(contactId)}
                             engagementFilter={engagementFilter}
+                            marketingStageFilter={marketingStageFilter}
                         />
                     ) : (
                         <div className="px-4 sm:px-0 lg:h-full lg:overflow-y-auto">

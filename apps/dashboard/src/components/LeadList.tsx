@@ -39,7 +39,7 @@ import { httpsCallable } from "firebase/functions";
 import { collection, getCountFromServer, query, orderBy, doc, writeBatch, getDocs, limit, startAfter, where } from "firebase/firestore";
 import { db, functions } from "@/lib/firebase";
 import { isAuthRelatedError, reportAuthRequired } from "@/lib/authRecovery";
-import { LeadStatus, LeadType } from "@xiri-facility-solutions/shared";
+import { LeadStatus, LeadType, MarketingFunnelStage, deriveMarketingStage } from "@xiri-facility-solutions/shared";
 import { useFacilityTypes } from "@/lib/facilityTypes";
 import { useLeadFilter } from "@/hooks/useLeadFilter";
 import { LeadRow, ColumnKey, ContactRow } from "./LeadList/LeadRow";
@@ -98,6 +98,9 @@ function mapCrmRowToContactRow(docSnap: any): ContactRow {
         createdAt: data.createdAt || null,
         createdBy: data.createdBy,
         emailEngagement: data.emailEngagement,
+        marketingStage: data.marketingStage || deriveMarketingStage(data, { status: data.companyStage || "new" }),
+        behaviorBranch: data.behaviorBranch || undefined,
+        topicsClicked: Array.isArray(data.topicsClicked) ? data.topicsClicked : [],
         sequenceHistory: data.sequenceHistory || undefined,
         _companyStatus: data.companyStage || "new",
         _companyLeadType: data.leadType,
@@ -117,6 +120,7 @@ interface LeadListProps {
     title?: string;
     onRowClick?: (id: string) => void;
     engagementFilter?: EngagementFilter;
+    marketingStageFilter?: MarketingFunnelStage | null;
 }
 
 export default function LeadList({
@@ -124,6 +128,7 @@ export default function LeadList({
     title = "Sales Pipeline",
     onRowClick,
     engagementFilter,
+    marketingStageFilter,
 }: LeadListProps) {
     const [contacts, setContacts] = useState<ContactRow[]>([]);
     const [loading, setLoading] = useState(true);
@@ -181,8 +186,8 @@ export default function LeadList({
         hasActiveFilters
     } = useLeadFilter(contacts as any, statusFilters, engagementFilter);
 
-    const hasAnyFilters = hasActiveFilters || lifecycleFilter !== 'active';
-    const requiresFullDataset = searchQuery.trim() !== '' || statusFilter !== 'all' || !!engagementFilter;
+    const hasAnyFilters = hasActiveFilters || lifecycleFilter !== 'active' || !!marketingStageFilter;
+    const requiresFullDataset = searchQuery.trim() !== '' || statusFilter !== 'all' || !!engagementFilter || !!marketingStageFilter;
 
     useEffect(() => {
         setCurrentPage(1);
@@ -194,7 +199,7 @@ export default function LeadList({
         if (!requiresFullDataset) return;
         setCurrentPage(1);
         setSelectedLeads(new Set());
-    }, [searchQuery, statusFilter, engagementFilter, requiresFullDataset]);
+    }, [searchQuery, statusFilter, engagementFilter, marketingStageFilter, requiresFullDataset]);
 
     useEffect(() => {
         let cancelled = false;
@@ -536,17 +541,23 @@ export default function LeadList({
         });
     };
 
-    const displayedContacts = requiresFullDataset ? filteredContacts as ContactRow[] : contacts;
+    const stageFilteredContacts = useMemo(() => {
+        const base = requiresFullDataset ? (filteredContacts as ContactRow[]) : contacts;
+        if (!marketingStageFilter) return base;
+        return base.filter((c) => (c.marketingStage || deriveMarketingStage(c as any, { status: c._companyStatus })) === marketingStageFilter);
+    }, [requiresFullDataset, filteredContacts, contacts, marketingStageFilter]);
+
+    const displayedContacts = stageFilteredContacts;
     const allSelected = displayedContacts.length > 0 && selectedLeads.size === displayedContacts.length;
     const someSelected = selectedLeads.size > 0 && selectedLeads.size < displayedContacts.length;
 
     // Pagination
-    const totalPages = requiresFullDataset ? Math.max(1, Math.ceil(filteredContacts.length / PAGE_SIZE)) : Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+    const totalPages = requiresFullDataset ? Math.max(1, Math.ceil(displayedContacts.length / PAGE_SIZE)) : Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
     const paginatedContacts = requiresFullDataset
-        ? filteredContacts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE) as ContactRow[]
+        ? displayedContacts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
         : contacts;
     const startIdx = (currentPage - 1) * PAGE_SIZE + 1;
-    const endIdx = Math.min(startIdx + paginatedContacts.length - 1, requiresFullDataset ? filteredContacts.length : totalCount);
+    const endIdx = Math.min(startIdx + paginatedContacts.length - 1, requiresFullDataset ? displayedContacts.length : totalCount);
 
     // Group paginated contacts by company
     const companyGroups = useMemo(() => {

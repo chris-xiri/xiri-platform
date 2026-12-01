@@ -608,15 +608,15 @@ async function runDailyPipeline(options?: { isScheduled?: boolean }) {
                         const bestEmail = prospect.contactEmail || prospect.genericEmail || null;
                         const icpScore = typeof prospect.dossier?.icpScore === "number"
                             ? prospect.dossier.icpScore
-                            : (prospect.facilityType === "medical_dental" && prospect.emailConfidence === "high" ? 78 : 0);
+                            : ((prospect.facilityType === "medical_dental" || isOrtho) && !!bestEmail ? 78 : 0);
 
-                        // Determine autonomous SDR eligibility (ICP >= threshold + valid email + within daily outreach budget)
+                        // Autonomous hands-off enrollment: every clean non-DSO dental/ortho practice with a
+                        // website-scraped, MX-verified email enrolls directly into the 6-month journey.
+                        // `processOutreachQueue` paces daily (85/day) and Resend Free monthly (2,800/mo) caps.
                         const qualifiesForAutoEnroll =
                             autoEnrollEnabled &&
                             !!bestEmail &&
-                            icpScore >= autoEnrollMinIcp &&
-                            autoEnrolledCount < maxDailyOutreach &&
-                            (prospect.emailConfidence === "high" || prospect.emailConfidence === "medium" || !!prospect.contactEmail);
+                            icpScore >= autoEnrollMinIcp;
 
                         let queueStatus: "pending_review" | "sequenced" = "pending_review";
                         let enrolledCompanyId: string | null = null;

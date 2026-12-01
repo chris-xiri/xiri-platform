@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "@/lib/firebase";
+import { MARKETING_FUNNEL_STAGES, type MarketingFunnelStage } from "@xiri-facility-solutions/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -191,6 +192,16 @@ export default function EmailCampaignAnalytics() {
     const [pastExperiments, setPastExperiments] = useState<PastExperiment[]>([]);
     const [monthlyQuota, setMonthlyQuota] = useState({ month: "", sent: 0, cap: 2800, soft: 2400, dailyCap: 85 });
     const [tamStats, setTamStats] = useState({ totalPractices: 0, estTam: 1700, dupeRate: 0, exhausted: false });
+    const [stageCounts, setStageCounts] = useState<Record<MarketingFunnelStage, number>>({
+        awareness: 0,
+        consideration: 0,
+        evaluation: 0,
+        decision: 0,
+        customer: 0,
+        loyalty: 0,
+        advocacy: 0,
+        unengaged: 0,
+    });
 
     // A/B test promotion / creation UI state
     const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
@@ -224,6 +235,7 @@ export default function EmailCampaignAnalytics() {
                 prospectCountSnap,
                 contactsSnap,
                 expSnap,
+                crmRowsSnap,
             ] = await Promise.all([
                 getDocs(collection(db, "templates")),
                 getDocs(collection(db, "email_campaign_stats")),
@@ -232,7 +244,24 @@ export default function EmailCampaignAnalytics() {
                 getCountFromServer(collection(db, "prospect_queue")),
                 getDocs(query(collection(db, "contacts"), where("emailEngagement.clickCount", ">", 0))),
                 getDocs(collection(db, "email_ab_experiments")),
+                getDocs(collection(db, "crm_contact_rows")),
             ]);
+
+            const nextStages: Record<MarketingFunnelStage, number> = {
+                awareness: 0,
+                consideration: 0,
+                evaluation: 0,
+                decision: 0,
+                customer: 0,
+                loyalty: 0,
+                advocacy: 0,
+                unengaged: 0,
+            };
+            crmRowsSnap.docs.forEach((d) => {
+                const st = (d.data().marketingStage as MarketingFunnelStage) || "awareness";
+                nextStages[st] = (nextStages[st] || 0) + 1;
+            });
+            setStageCounts(nextStages);
 
             const loadedTemplates = tplSnap.docs
                 .map((d) => ({ id: d.id, ...d.data() } as TemplateDoc))
@@ -633,6 +662,37 @@ export default function EmailCampaignAnalytics() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* ─── Behavioral Marketing Funnel Distribution ─── */}
+            <Card>
+                <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <CardTitle className="text-sm font-semibold">
+                            Behavioral Marketing Funnel Progression (Contacts)
+                        </CardTitle>
+                        <Link href="/sales/crm" className="text-xs text-sky-600 hover:underline inline-flex items-center gap-1">
+                            Filter in Sales CRM <ExternalLink className="w-3 h-3" />
+                        </Link>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                        {MARKETING_FUNNEL_STAGES.map((st) => (
+                            <div
+                                key={st.key}
+                                title={st.description}
+                                className="rounded-lg border bg-muted/20 p-2.5 text-center"
+                            >
+                                <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                                    <span className={`w-2 h-2 rounded-full ${st.dotClass}`} />
+                                    {st.shortLabel}
+                                </div>
+                                <div className="text-lg font-bold mt-1 tabular-nums">{stageCounts[st.key] || 0}</div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
 
             {/* ─── Create New A/B Test Drawer/Card ─── */}
             {showNewTestForm && (
