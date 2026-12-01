@@ -78,28 +78,34 @@ function extractDoctorNameFromEmail(email: string): string | null {
 function buildTopWebsiteContacts(
     rawEmails: Array<{ email: string; source: EmailSource }>,
     decisionMakers: DecisionMakerCandidate[],
-    website: string | undefined
+    website: string | undefined,
+    brandHints?: string[]
 ): ProspectContact[] {
     const seenEmails = new Set<string>();
     const rankedEmails: Array<{
         email: string;
-        validation: 'domain_match' | 'free_provider';
+        validation: 'domain_match' | 'brand_alias' | 'free_provider';
         isGeneric: boolean;
         isShared: boolean;
         score: number;
         source: EmailSource;
     }> = [];
 
+    const combinedHints = [
+        ...(brandHints || []),
+        ...decisionMakers.map(dm => dm.name),
+    ].filter(Boolean);
+
     for (const item of rawEmails) {
         const cleaned = item.email?.trim().toLowerCase();
         if (!cleaned || !cleaned.includes('@') || seenEmails.has(cleaned)) continue;
-        const validation = validateEmailForBusiness(cleaned, website);
-        if (validation !== 'domain_match' && validation !== 'free_provider') continue;
+        const validation = validateEmailForBusiness(cleaned, website, combinedHints);
+        if (validation !== 'domain_match' && validation !== 'brand_alias' && validation !== 'free_provider') continue;
         seenEmails.add(cleaned);
 
         const isGeneric = GENERIC_PREFIXES.test(cleaned);
         const isShared = isSharedOrLocationInbox(cleaned, website);
-        let score = validation === 'domain_match' ? 100 : 60;
+        let score = validation === 'domain_match' ? 100 : validation === 'brand_alias' ? 90 : 60;
         if (!isGeneric) score += 20;
         // Boost manager/office prefixes over generic info@
         if (/^(manager|officemanager|practicemanager|admin|office)@/i.test(cleaned)) score += 10;
@@ -256,14 +262,56 @@ function getRegistrableDomain(domain: string): string {
     return parts.slice(-2).join('.');
 }
 
+const GENERIC_BRAND_STOPWORDS = new Set([
+    'dental', 'dentist', 'dentistry', 'ortho', 'orthodontist', 'orthodontics',
+    'smile', 'smiles', 'family', 'care', 'clinic', 'office', 'center', 'centre',
+    'group', 'associates', 'practice', 'medical', 'health', 'healthcare', 'studio',
+    'design', 'media', 'digital', 'marketing', 'agency', 'solutions', 'services',
+    'systems', 'online', 'tech', 'newyork', 'longisland', 'queens', 'brooklyn',
+    'manhattan', 'bronx', 'westchester', 'nassau', 'suffolk', 'staten', 'island',
+    'north', 'south', 'east', 'west', 'park', 'village', 'street', 'avenue', 'plaza',
+    'pediatric', 'oral', 'surgery', 'implant', 'implants', 'cosmetic', 'endo',
+    'perio', 'prostho', 'modern', 'advanced', 'premier', 'total', 'elite', 'bright',
+    'gentle', 'happy', 'perfect', 'best', 'great', 'city', 'town', 'county', 'shore',
+    'hills', 'garden', 'whitestone', 'bayside', 'flushing', 'astoria', 'scarsdale',
+    'yonkers', 'pllc', 'corp', 'limited', 'professional', 'doctor', 'doctors',
+]);
+
+const AGENCY_DOMAIN_PATTERN = /(webdesign|webdev|marketing|digital|agency|seo|hosting|creative|studios?|branding|solutions|consulting|templates|themes|wordpress|wix|squarespace)/i;
+
+function matchesBrandAliasDomain(emailDomain: string, brandHints?: string[]): boolean {
+    if (!brandHints || brandHints.length === 0) return false;
+    const domainRoot = getRegistrableDomain(emailDomain).split('.')[0].replace(/[^a-z0-9]/g, '');
+    if (domainRoot.length < 4) return false;
+    if (AGENCY_DOMAIN_PATTERN.test(domainRoot)) return false;
+
+    const distinctiveTokens = new Set<string>();
+    for (const hint of brandHints) {
+        const words = String(hint || '')
+            .toLowerCase()
+            .replace(/[^a-z\s]/g, ' ')
+            .split(/\s+/)
+            .filter(w => w.length >= 4 && !GENERIC_BRAND_STOPWORDS.has(w));
+        for (const w of words) distinctiveTokens.add(w);
+    }
+
+    for (const token of distinctiveTokens) {
+        if (domainRoot.includes(token)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
  * Validate whether an email plausibly belongs to a business.
- * Returns 'domain_match' | 'free_provider' | 'junk' | 'mismatch'
+ * Returns 'domain_match' | 'brand_alias' | 'free_provider' | 'junk' | 'mismatch'
  */
 function validateEmailForBusiness(
     email: string,
-    businessWebsite?: string | null
-): 'domain_match' | 'free_provider' | 'junk' | 'mismatch' {
+    businessWebsite?: string | null,
+    brandHints?: string[]
+): 'domain_match' | 'brand_alias' | 'free_provider' | 'junk' | 'mismatch' {
     const emailDomain = email.split('@')[1]?.toLowerCase();
     if (!emailDomain) return 'junk';
 
@@ -285,7 +333,13 @@ function validateEmailForBusiness(
                 return 'domain_match';
             }
 
-            // 3. Free-provider addresses are only accepted as explicit low-confidence fallback
+            // 3. Legacy/doctor-name brand alias domain published on the practice's own website
+            //    (e.g. info@dlevittdds.com published on whitestonefamilydentist.com for Dr. Daniel B. Levitt)
+            if (!isFreeProvider && matchesBrandAliasDomain(emailDomain, brandHints)) {
+                return 'brand_alias';
+            }
+
+            // 4. Free-provider addresses are only accepted as explicit low-confidence fallback
             if (isFreeProvider) return 'free_provider';
 
             // Email domain doesn't match website — suspicious
@@ -309,10 +363,11 @@ async function llmAssociationGuard(params: {
     evidenceTitle?: string;
     evidenceSnippet?: string;
     evidenceUrl?: string;
-    deterministicValidation: 'domain_match' | 'free_provider' | 'junk' | 'mismatch';
+    deterministicValidation: 'domain_match' | 'brand_alias' | 'free_provider' | 'junk' | 'mismatch';
 }): Promise<{ accept: boolean; confidence: number; reason: string }> {
     if (!params.geminiApiKey) {
-        return { accept: params.deterministicValidation === 'domain_match', confidence: params.deterministicValidation === 'domain_match' ? 0.9 : 0.2, reason: 'no_model_key' };
+        const accepted = params.deterministicValidation === 'domain_match' || params.deterministicValidation === 'brand_alias';
+        return { accept: accepted, confidence: accepted ? 0.9 : 0.2, reason: 'no_model_key' };
     }
 
     const prompt = `
@@ -636,6 +691,7 @@ async function enrichSingleBusiness(
 
     const rawWebsiteEmails: Array<{ email: string; source: EmailSource }> = [];
     let scrapedDecisionMakers: DecisionMakerCandidate[] = [];
+    const scrapedBrandHints: string[] = [];
 
     try {
         prospect.facilityType = await classifyFacilityType(vendor.website, vendor.name, input.query, secrets.geminiApiKey, log);
@@ -704,6 +760,9 @@ async function enrichSingleBusiness(
             // Update phone/address if not already set
             prospect.phone = prospect.phone || data.phone;
             prospect.address = prospect.address || data.address;
+            if (data.businessName) {
+                scrapedBrandHints.push(data.businessName);
+            }
         } else {
             log.push(`Scraping failed: ${scrapeResult.error || 'unknown error'}`);
         }
@@ -715,13 +774,14 @@ async function enrichSingleBusiness(
     // LAYER 1b: Deep Website Mailto Scan (0 Serper credits, zero guessing)
     // Crawl up to 5 additional internal pages if Layer 1 found no valid email yet.
     // ═══════════════════════════════════════════════════════
-    let topContacts = buildTopWebsiteContacts(rawWebsiteEmails, scrapedDecisionMakers, vendor.website);
+    const brandHints = [vendor.name, prospect.contactName || '', ...scrapedBrandHints].filter(Boolean);
+    let topContacts = buildTopWebsiteContacts(rawWebsiteEmails, scrapedDecisionMakers, vendor.website, brandHints);
     if (topContacts.length === 0 && vendor.website) {
         try {
             const deepScan = await deepMailtoScan(vendor.website);
             if (deepScan.email) {
                 rawWebsiteEmails.push({ email: deepScan.email, source: 'mailto' });
-                topContacts = buildTopWebsiteContacts(rawWebsiteEmails, scrapedDecisionMakers, vendor.website);
+                topContacts = buildTopWebsiteContacts(rawWebsiteEmails, scrapedDecisionMakers, vendor.website, brandHints);
                 log.push(`Deep mailto scan (${deepScan.pagesScanned} pages): Found ${deepScan.email}`);
             }
             if (!prospect.phone && deepScan.phone) {
