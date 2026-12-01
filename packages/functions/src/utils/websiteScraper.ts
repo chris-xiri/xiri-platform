@@ -1,4 +1,6 @@
 import * as cheerio from 'cheerio';
+import * as http from 'http';
+import * as https from 'https';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getPrompt, DEFAULT_SDR_PROFILER_PROMPT, DEFAULT_SDR_COPYWRITER_PROMPT } from './promptUtils';
 import { resolveGeminiModel } from './gemini';
@@ -97,25 +99,91 @@ function decodeObfuscatedEmails(html: string): string[] {
     return Array.from(found);
 }
 
+const PLACEHOLDER_EMAIL_RE = /^(johndoe|janedoe|john\.doe|jane\.doe|your|you|email|name|test|user|example|sample|placeholder|firstname\.lastname)@/i;
+const PLACEHOLDER_DOMAIN_RE = /@(email\.com|doe\.com|example\.com|domain\.com|yourdomain\.com|yoursite\.com|company\.com|test\.com|sentry\.io|wixpress\.com|wordpress\.)/i;
+
+function isJunkOrPlaceholderEmail(addr: string): boolean {
+    const cleaned = addr.trim().toLowerCase();
+    return (
+        !cleaned.includes('@') ||
+        PLACEHOLDER_EMAIL_RE.test(cleaned) ||
+        PLACEHOLDER_DOMAIN_RE.test(cleaned) ||
+        /^(noreply|no-reply|donotreply|bounce|mailer-daemon|postmaster|webmaster|support|careers|jobs|hr|recruiting|privacy|legal|abuse|dmca)@/i.test(cleaned) ||
+        cleaned.includes('@e.') ||
+        /\.(png|jpg|jpeg|gif|svg|webp|css|js)$/i.test(cleaned)
+    );
+}
+
+const BROWSER_HEADERS = {
+    'User-Agent': USER_AGENT,
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Cache-Control': 'no-cache',
+};
+
+/**
+ * Fallback HTTP(S) GET with 64 KB maxHeaderSize for WordPress sites whose
+ * oversized Link/CSP headers trigger Node undici's 16 KB UND_ERR_HEADERS_OVERFLOW.
+ */
+function fetchWithLargeHeaders(url: string, redirects = 0): Promise<{ html: string; $: cheerio.CheerioAPI } | null> {
+    return new Promise((resolve) => {
+        if (redirects > 5) return resolve(null);
+        try {
+            const lib = url.startsWith('https:') ? https : http;
+            const req = lib.get(url, {
+                maxHeaderSize: 65536,
+                headers: BROWSER_HEADERS,
+                timeout: TIMEOUT_MS,
+            }, (res) => {
+                const status = res.statusCode || 0;
+                if (status >= 300 && status < 400 && res.headers.location) {
+                    res.resume();
+                    try {
+                        const nextUrl = new URL(res.headers.location, url).toString();
+                        return resolve(fetchWithLargeHeaders(nextUrl, redirects + 1));
+                    } catch {
+                        return resolve(null);
+                    }
+                }
+                if (status < 200 || status >= 300) {
+                    res.resume();
+                    return resolve(null);
+                }
+                let html = '';
+                res.setEncoding('utf8');
+                res.on('data', (chunk) => {
+                    if (html.length < 2_000_000) html += chunk;
+                });
+                res.on('end', () => resolve({ html, $: cheerio.load(html) }));
+                res.on('error', () => resolve(null));
+            });
+            req.on('timeout', () => { req.destroy(); resolve(null); });
+            req.on('error', () => resolve(null));
+        } catch {
+            resolve(null);
+        }
+    });
+}
+
 /**
  * Fetch a page with error handling and timeout
  */
 async function fetchPage(url: string): Promise<{ html: string; $: cheerio.CheerioAPI } | null> {
     try {
         const response = await fetch(url, {
-            headers: {
-                'User-Agent': USER_AGENT,
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-                'Accept-Language': 'en-US,en;q=0.9',
-                'Cache-Control': 'no-cache',
-            },
+            headers: BROWSER_HEADERS,
             redirect: 'follow',
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok) return null;
         const html = await response.text();
         return { html, $: cheerio.load(html) };
-    } catch {
+    } catch (err: any) {
+        const code = err?.cause?.code || '';
+        const msg = String(err?.cause?.message || err?.message || '');
+        if (code === 'UND_ERR_HEADERS_OVERFLOW' || /header/i.test(msg)) {
+            return await fetchWithLargeHeaders(url);
+        }
         return null;
     }
 }
@@ -313,7 +381,7 @@ function extractMailtoAndTel($: cheerio.CheerioAPI): { email?: string; phone?: s
     const allMailtos: { email: string; isPersonal: boolean }[] = [];
     const pushEmail = (rawAddr: string) => {
         const addr = rawAddr.replace(/^mailto:/i, '').split('?')[0].trim().toLowerCase();
-        if (!addr.match(/^(noreply|no-reply|support|webmaster|bounce|mailer-daemon)@/i) && addr.includes('@')) {
+        if (!isJunkOrPlaceholderEmail(addr)) {
             const isPersonal = !addr.match(/^(info|contact|hello|office|admin|sales|team|service|services|marketing)@/i);
             allMailtos.push({ email: addr, isPersonal });
         }
@@ -467,13 +535,8 @@ function extractFromPatterns($: cheerio.CheerioAPI, html: string): Partial<Scrap
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
     const emails = [...(visibleHtml.match(emailRegex) || []), ...decodeObfuscatedEmails(visibleHtml)];
     const personalEmails = emails.filter(email =>
-        !email.match(/^(info|admin|noreply|no-reply|support|hello|contact|webmaster|sales|marketing)@/i) &&
-        !email.includes('example.com') &&
-        !email.includes('domain.com') &&
-        !email.includes('sentry.io') &&
-        !email.includes('wixpress.com') &&
-        !email.includes('wordpress.') &&
-        !email.includes('@e.') // tracking pixels
+        !isJunkOrPlaceholderEmail(email) &&
+        !email.match(/^(info|admin|hello|contact|sales|marketing)@/i)
     );
     data.email = personalEmails[0];
 
@@ -535,7 +598,7 @@ function findAdditionalPages($: cheerio.CheerioAPI, baseUrl: string): string[] {
 
     const scoreCandidate = (hrefLower: string, textLower: string): number => {
         const combined = `${hrefLower} ${textLower}`;
-        if (/\b(meet[- ]the[- ]team|meet[- ]our[- ]team|our[- ]team|staff|leadership|management|team)\b/.test(combined)) {
+        if (/\b(meet[- ]the[- ]team|meet[- ]our[- ]team|our[- ]team|providers?|doctors?|staff|leadership|management|team)\b/.test(combined)) {
             return 100;
         }
         if (/\b(contact|contact-us|reach-us|get-in-touch|find-us)\b/.test(combined)) {
@@ -750,16 +813,7 @@ function extractAllEmails(html: string): { email: string; type: 'personal' | 'ge
     for (const raw of rawMatches) {
         const cleaned = raw.trim().toLowerCase();
         if (seen.has(cleaned)) continue;
-        if (
-            /^(noreply|no-reply|donotreply|bounce|mailer-daemon|postmaster|webmaster|support|careers|jobs|hr|recruiting|privacy|legal|abuse|dmca)@/i.test(cleaned) ||
-            cleaned.includes('example.com') ||
-            cleaned.includes('domain.com') ||
-            cleaned.includes('sentry.io') ||
-            cleaned.includes('wixpress.com') ||
-            cleaned.includes('wordpress.') ||
-            cleaned.includes('@e.') ||
-            /\.(png|jpg|jpeg|gif|svg|webp|css|js)$/i.test(cleaned)
-        ) {
+        if (isJunkOrPlaceholderEmail(cleaned)) {
             continue;
         }
         seen.add(cleaned);

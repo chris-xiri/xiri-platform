@@ -222,7 +222,8 @@ const GENERIC_PREFIXES = /^(info|contact|hello|office|admin|sales|team|service|s
 
 // Domains that are never a valid business email — library credits, tracking, platform junk
 const JUNK_EMAIL_DOMAINS = new Set([
-    'example.com', 'domain.com', 'test.com', 'sentry.io', 'wixpress.com',
+    'example.com', 'domain.com', 'test.com', 'email.com', 'doe.com',
+    'yourdomain.com', 'yoursite.com', 'company.com', 'sentry.io', 'wixpress.com',
     'wordpress.org', 'wordpress.com', 'squarespace.com', 'weebly.com',
     'godaddy.com', 'namecheap.com', 'cloudflare.com', 'netlify.com',
     'vercel.com', 'heroku.com', 'amazonaws.com', 'google.com',
@@ -313,10 +314,14 @@ function validateEmailForBusiness(
     brandHints?: string[]
 ): 'domain_match' | 'brand_alias' | 'free_provider' | 'junk' | 'mismatch' {
     const emailDomain = email.split('@')[1]?.toLowerCase();
+    const localPart = email.split('@')[0]?.toLowerCase() || '';
     if (!emailDomain) return 'junk';
 
-    // Block known junk domains
+    // Block known junk domains and contact-form placeholder emails (e.g. johndoe@aol.com, your@email.com)
     if (JUNK_EMAIL_DOMAINS.has(emailDomain)) return 'junk';
+    if (/^(johndoe|janedoe|john\.doe|jane\.doe|your|you|email|name|test|user|example|sample|placeholder|firstname\.lastname)$/i.test(localPart)) {
+        return 'junk';
+    }
     const isFreeProvider = FREE_EMAIL_PROVIDERS.has(emailDomain);
 
     // If we have a business website, check domain match
