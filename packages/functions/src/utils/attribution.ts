@@ -23,6 +23,26 @@ function cleanPagesVisited(value: unknown): string[] {
         .slice(0, 25);
 }
 
+function cleanEmailTouchpoints(value: unknown): Array<{ campaign: string; topic: string | null; url: string; timestamp: string }> {
+    if (!Array.isArray(value)) return [];
+    const out: Array<{ campaign: string; topic: string | null; url: string; timestamp: string }> = [];
+    for (const item of value) {
+        if (!item || typeof item !== "object") continue;
+        const tp = item as Record<string, unknown>;
+        const campaign = cleanString(tp.campaign, 150);
+        const url = cleanString(tp.url, 300);
+        if (!campaign && !url) continue;
+        out.push({
+            campaign: campaign || "email",
+            topic: cleanNullableString(tp.topic, 80),
+            url: url || "/",
+            timestamp: cleanString(tp.timestamp, 60) || new Date().toISOString(),
+        });
+        if (out.length >= 25) break;
+    }
+    return out;
+}
+
 function cleanLastTouch(raw: unknown): Record<string, any> | null {
     if (!raw || typeof raw !== "object") return null;
     const lt = raw as Record<string, unknown>;
@@ -88,6 +108,8 @@ export function normalizeAttribution(
         msclkid: cleanNullableString(raw.msclkid, 150),
         fbclid: cleanNullableString(raw.fbclid, 150),
         liFatId: cleanNullableString(raw.liFatId, 150),
+        emailContactId: cleanNullableString(raw.emailContactId, 128),
+        emailTouchpoints: cleanEmailTouchpoints(raw.emailTouchpoints),
         pagesVisited,
         pageCount: cleanPositiveInt(raw.pageCount, 500) ?? (pagesVisited.length > 0 ? pagesVisited.length : null),
         visitCount: cleanPositiveInt(raw.visitCount, 1000) ?? 1,
@@ -132,6 +154,11 @@ export function formatAttributionSummary(
         parts.push(keyword ? `${sourcePart} ("${keyword}")` : sourcePart);
     } else if (keyword) {
         parts.push(`"${keyword}"`);
+    }
+    if (Array.isArray(attr.emailTouchpoints) && attr.emailTouchpoints.length > 0) {
+        const lastTp = attr.emailTouchpoints[attr.emailTouchpoints.length - 1];
+        const campaignLabel = lastTp?.campaign || attr.utmCampaign || "email_journey";
+        parts.push(`${campaignLabel} (${attr.emailTouchpoints.length} email click${attr.emailTouchpoints.length === 1 ? "" : "s"})`);
     }
     if (page) parts.push(page);
 

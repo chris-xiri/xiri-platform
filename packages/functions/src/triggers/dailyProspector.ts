@@ -14,7 +14,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as crypto from "crypto";
-import { db } from "../utils/firebase";
+import { db, admin } from "../utils/firebase";
 import { prospectAndEnrich } from "../agents/prospector";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { generateProspectingConfig, getConfigSummary } from "../utils/prospectingTargets";
@@ -22,6 +22,7 @@ import { enqueueLeadSequence } from "../utils/leadSequenceEngine";
 import { parseAddress } from "../utils/emailUtils";
 import { isUsBusinessHoliday } from "../utils/scheduleUtils";
 import { SerperDailyCapError } from "../agents/sourcer";
+import { sendLeadChatNotification } from "../utils/leadChatWebhook";
 import { isOrthodonticPractice, type EnrichedProspect } from "@xiri/shared";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -76,10 +77,20 @@ interface ProspectingConfig {
     locations: string[];
     dailyTarget: number;
     maxDailyOutreach?: number;
+    maxMonthlyOutreach?: number;
+    monthlySoftAlertThreshold?: number;
     autoEnrollEnabled?: boolean;
     autoEnrollMinIcp?: number;
     enabled: boolean;
     excludePatterns: string[];
+    tamSaturation?: {
+        consecutiveHighDupeRuns: number;
+        lastDupeRate: number;
+        totalUniquePractices: number;
+        estimatedMetroNyTam: number;
+        exhausted: boolean;
+        notifiedAt?: any;
+    };
     lastRunAt?: FirebaseFirestore.Timestamp;
     lastRunStats?: {
         discovered: number;
@@ -841,11 +852,86 @@ async function runDailyPipeline(options?: { isScheduled?: boolean }) {
             locationYield
         };
 
+        // ── Metro NY Dental & Ortho TAM Saturation Tracker ──
+        const prevTam = config.tamSaturation || {
+            consecutiveHighDupeRuns: 0,
+            lastDupeRate: 0,
+            totalUniquePractices: 0,
+            estimatedMetroNyTam: 1700,
+            exhausted: false,
+        };
+        const dupeRate = totalDiscovered > 0 ? Number((duplicatesSkipped / totalDiscovered).toFixed(4)) : 0;
+        let consecutiveHighDupeRuns = prevTam.consecutiveHighDupeRuns || 0;
+        if (totalDiscovered >= 20) {
+            consecutiveHighDupeRuns = dupeRate >= 0.85 ? consecutiveHighDupeRuns + 1 : 0;
+        }
+        let totalUniquePractices = prevTam.totalUniquePractices || 0;
+        try {
+            const countSnap = await db.collection("prospect_queue").count().get();
+            totalUniquePractices = countSnap.data().count;
+        } catch {
+            // fallback to previous count
+        }
+
+        const newlyExhausted = consecutiveHighDupeRuns >= 3 && !prevTam.notifiedAt;
+        const tamSaturation = {
+            consecutiveHighDupeRuns,
+            lastDupeRate: dupeRate,
+            totalUniquePractices,
+            estimatedMetroNyTam: prevTam.estimatedMetroNyTam || 1700,
+            exhausted: Boolean(prevTam.exhausted || newlyExhausted),
+            ...(newlyExhausted ? { notifiedAt: new Date() } : prevTam.notifiedAt ? { notifiedAt: prevTam.notifiedAt } : {}),
+        };
+
         await db.collection("prospecting_config").doc("default").set({
             ...config,
+            ...(newlyExhausted ? { enabled: false } : {}),
+            tamSaturation,
             lastRunAt: new Date(),
             lastRunStats: stats,
         }, { merge: true });
+
+        if (newlyExhausted) {
+            const pctDupe = Math.round(dupeRate * 100);
+            const title = `📍 Metro NY Dental & Ortho TAM Reached (${totalUniquePractices.toLocaleString()} Practices)`;
+            const subtitle = `Duplicate rate hit ${pctDupe}% for 3 straight weekday runs — daily scraping auto-paused`;
+            const bodyNote = `We've discovered ${totalUniquePractices.toLocaleString()} unique Metro NY private dental & orthodontic practices, and Serper Places returned ${pctDupe}% duplicates for 3 consecutive runs. Scheduled dailyProspector scraping has been auto-paused to save Serper credits. Ready to expand to Northern NJ / Connecticut or add our next medical vertical (dermatology, urgent care, PT, optometry)!`;
+
+            try {
+                await sendLeadChatNotification({
+                    cardId: `tam-exhausted-${batchDate}`,
+                    title,
+                    subtitle,
+                    fallbackText: `${title}: ${bodyNote}`,
+                    source: "TAM Saturation Tracker",
+                    notes: bodyNote,
+                    crmUrl: "https://app.xiri.ai/sales/prospects",
+                });
+            } catch (chatErr) {
+                logger.warn("[DailyProspector] TAM exhaustion Google Chat alert failed:", chatErr);
+            }
+
+            try {
+                await db.collection("mail_queue").add({
+                    to: "chris@xiri.ai",
+                    subject: title,
+                    templateType: "system_alert",
+                    templateData: {
+                        html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 580px; color: #1e293b; line-height: 1.6;">
+                            <h2 style="margin: 0 0 8px;">${title}</h2>
+                            <p style="color: #475569; margin: 0 0 16px;">${subtitle}</p>
+                            <p>${bodyNote}</p>
+                        </div>`,
+                    },
+                    status: "pending",
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                });
+            } catch (mailErr) {
+                logger.warn("[DailyProspector] TAM exhaustion email alert failed:", mailErr);
+            }
+
+            logger.warn(`[DailyProspector] TAM saturation reached (${totalUniquePractices} practices, ${pctDupe}% dupes × 3 runs) — auto-paused scraping & notified Chris.`);
+        }
 
         // Mark run as complete for UI
         await statusRef.set({
@@ -945,6 +1031,8 @@ export const updateProspectingConfig = onCall({
     if (data.locations) update.locations = data.locations;
     if (data.dailyTarget !== undefined) update.dailyTarget = data.dailyTarget;
     if (data.maxDailyOutreach !== undefined) update.maxDailyOutreach = data.maxDailyOutreach;
+    if (data.maxMonthlyOutreach !== undefined) update.maxMonthlyOutreach = data.maxMonthlyOutreach;
+    if (data.monthlySoftAlertThreshold !== undefined) update.monthlySoftAlertThreshold = data.monthlySoftAlertThreshold;
     if (data.autoEnrollEnabled !== undefined) update.autoEnrollEnabled = data.autoEnrollEnabled;
     if (data.autoEnrollMinIcp !== undefined) update.autoEnrollMinIcp = data.autoEnrollMinIcp;
     if (data.enabled !== undefined) update.enabled = data.enabled;

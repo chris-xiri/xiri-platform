@@ -5,6 +5,7 @@ import { DASHBOARD_CORS } from "../utils/cors";
 import { cancelLeadTasks } from "../utils/queueUtils";
 import { sendLeadChatNotification } from "../utils/leadChatWebhook";
 import { normalizeAttribution, formatAttributionSummary } from "../utils/attribution";
+import { recordCampaignMetric } from "../utils/emailAttribution";
 import { buildAuditConfirmationEmail, buildInternalNotificationEmail } from "../triggers/onAuditSubmitted";
 
 function cleanString(value: unknown, maxLen = 500): string {
@@ -51,6 +52,9 @@ export const createAuditLead = onCall({
     const serviceWindow = cleanString(data.serviceWindow, 100);
     const transitionDate = cleanString(data.transitionDate, 100);
     const scopeBrief = cleanString(data.scopeBrief, 2000);
+    const contactName = cleanString(data.contactName ?? data.name, 150);
+    const contactPhone = cleanString(data.contactPhone ?? data.phone, 40);
+    const contactRole = cleanString(data.contactRole ?? data.role, 100) || "Facility Manager";
     const rawAttr = (data.attribution && typeof data.attribution === "object") ? data.attribution : {};
 
     if (!zip && !address) {
@@ -72,6 +76,9 @@ export const createAuditLead = onCall({
         zipCode: zip || null,
         zip: zip || null,
         email: email || null,
+        ...(contactName ? { name: contactName, contactName } : {}),
+        ...(contactPhone ? { phone: contactPhone, contactPhone } : {}),
+        ...(contactRole ? { role: contactRole, contactRole } : {}),
         serviceInterest: service,
         facilityType: facilityType || null,
         address: address || null,
@@ -90,14 +97,15 @@ export const createAuditLead = onCall({
     if (email) {
         const contactRef = db.collection("contacts").doc();
         contactId = contactRef.id;
+        const { firstName, lastName } = splitName(contactName);
         batch.set(contactRef, {
-            name: businessName || email.split("@")[0] || "Facility Contact",
-            firstName: "",
-            lastName: "",
+            name: contactName || businessName || email.split("@")[0] || "Facility Contact",
+            firstName,
+            lastName,
             email,
-            phone: null,
-            role: "Facility Manager",
-            title: "Facility Manager",
+            phone: contactPhone || null,
+            role: contactRole,
+            title: contactRole,
             companyId: leadId,
             companyName: businessName || "Audit Prospect",
             isPrimary: true,
@@ -123,6 +131,9 @@ export const createAuditLead = onCall({
         source: "audit_wizard",
         zipCode: zip || null,
         email: email || null,
+        ...(contactName ? { name: contactName, contactName } : {}),
+        ...(contactPhone ? { phone: contactPhone, contactPhone } : {}),
+        ...(contactRole ? { role: contactRole, contactRole } : {}),
         serviceInterest: service,
         facilityType: facilityType || null,
         businessName: businessName || null,
@@ -140,23 +151,101 @@ export const createAuditLead = onCall({
 
     await batch.commit();
 
-    // If this email already exists in our outbound SDR funnel, halt their cold sequence immediately
+    // If this email OR tracked email contactId (`xid`) already exists in our outbound journey,
+    // halt their automated sequence immediately and record closed-loop multi-touch conversion attribution.
+    const attributedCompanyIds = new Set<string>();
+    const attributedContactIds = new Set<string>();
+    const lastEmailCampaign =
+        (Array.isArray(attribution.emailTouchpoints) && attribution.emailTouchpoints.length > 0
+            ? attribution.emailTouchpoints[attribution.emailTouchpoints.length - 1]?.campaign
+            : null) ||
+        attribution.utmCampaign ||
+        null;
+
+    if (attribution.emailContactId) {
+        try {
+            const xidContactDoc = await db.collection("contacts").doc(attribution.emailContactId).get();
+            if (xidContactDoc.exists) {
+                attributedContactIds.add(xidContactDoc.id);
+                const existingCompanyId = xidContactDoc.data()?.companyId;
+                if (existingCompanyId && existingCompanyId !== leadId) {
+                    attributedCompanyIds.add(existingCompanyId);
+                }
+            }
+        } catch (xidErr) {
+            logger.warn("[AuditWizard] Could not resolve xid contact:", xidErr);
+        }
+    }
+
     if (email) {
         try {
             const existingContacts = await db.collection("contacts").where("email", "==", email).get();
             for (const cDoc of existingContacts.docs) {
+                if (cDoc.id !== contactId) attributedContactIds.add(cDoc.id);
                 const existingCompanyId = cDoc.data()?.companyId;
                 if (existingCompanyId && existingCompanyId !== leadId) {
-                    await cancelLeadTasks(db, existingCompanyId);
-                    await db.collection("companies").doc(existingCompanyId).set({
-                        status: "qualified",
-                        outreachStatus: "CONVERTED_AUDIT",
-                        updatedAt: new Date(),
-                    }, { merge: true });
+                    attributedCompanyIds.add(existingCompanyId);
                 }
             }
         } catch (haltErr) {
-            logger.warn("[AuditWizard] Could not halt matching cold funnel tasks:", haltErr);
+            logger.warn("[AuditWizard] Could not query matching email contacts:", haltErr);
+        }
+    }
+
+    for (const existingCompanyId of attributedCompanyIds) {
+        try {
+            await cancelLeadTasks(db, existingCompanyId);
+            await db.collection("companies").doc(existingCompanyId).set({
+                status: "qualified",
+                outreachStatus: "CONVERTED_JOURNEY",
+                convertedAt: new Date(),
+                convertedLeadId: leadId,
+                conversionAttribution: {
+                    formSource,
+                    conversionPage: attribution.conversionPage,
+                    lastEmailCampaign,
+                    emailTouchpoints: attribution.emailTouchpoints || [],
+                },
+                updatedAt: new Date(),
+            }, { merge: true });
+
+            await db.collection("lead_activities").add({
+                leadId: existingCompanyId,
+                contactId: attribution.emailContactId || null,
+                type: "CONVERSION_ATTRIBUTED",
+                description: `Converted via ${formSource} (${attribution.conversionPage})${lastEmailCampaign ? ` — attributed to ${lastEmailCampaign}` : ""}`,
+                createdAt: new Date(),
+                metadata: {
+                    convertedLeadId: leadId,
+                    formSource,
+                    conversionPage: attribution.conversionPage,
+                    lastEmailCampaign,
+                    emailTouchpoints: attribution.emailTouchpoints || [],
+                },
+            });
+        } catch (haltErr) {
+            logger.warn(`[AuditWizard] Could not halt/attribute company ${existingCompanyId}:`, haltErr);
+        }
+    }
+
+    for (const matchedCid of attributedContactIds) {
+        try {
+            await db.collection("contacts").doc(matchedCid).set({
+                convertedAt: new Date(),
+                convertedLeadId: leadId,
+                conversionPage: attribution.conversionPage,
+                updatedAt: new Date(),
+            }, { merge: true });
+        } catch (cErr) {
+            logger.warn(`[AuditWizard] Could not mark contact ${matchedCid} converted:`, cErr);
+        }
+    }
+
+    if (lastEmailCampaign && (attributedContactIds.size > 0 || attribution.channel === "email")) {
+        try {
+            await recordCampaignMetric(db, lastEmailCampaign, "converted", { isUnique: true });
+        } catch (mErr) {
+            logger.warn(`[AuditWizard] Could not record campaign conversion for ${lastEmailCampaign}:`, mErr);
         }
     }
 

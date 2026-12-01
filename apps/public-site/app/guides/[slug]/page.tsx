@@ -454,20 +454,38 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
                 </section>
             )}
 
-            {/* ═══ FINAL CTA ═══ */}
+            {/* ═══ FINAL FUNNEL CTA ═══ */}
             <section className="py-16 bg-slate-900 text-white">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    <h2 className="text-3xl font-bold mb-4">
-                        Want Expert Help?
-                    </h2>
-                    <p className="text-xl text-slate-300 mb-8">
-                        Book a free site audit. We&apos;ll assess your facility, build a custom cleaning scope, and provide transparent pricing — no obligation.
+                    <p className="text-xs font-bold uppercase tracking-widest text-sky-400 mb-3">
+                        Nightly Cleaning Built for Metro NY Clinics &amp; Offices
                     </p>
-                    <CTAButton
-                        href="/#audit"
-                        text="Get Your Free Site Audit"
-                        className="inline-block bg-sky-500 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-sky-400 transition-colors"
-                    />
+                    <h2 className="text-3xl font-bold mb-4">
+                        Want Nightly Cleaning You Don&apos;t Have to Babysit?
+                    </h2>
+                    <p className="text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
+                        See our sample 7:00 AM verification report, check Metro NY pricing, or book a quick 15-minute virtual walkthrough for a flat-rate monthly quote — no long-term lock-in.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                        <CTAButton
+                            href="/why-xiri"
+                            text="See How XIRI Works"
+                            location="guide_final_cta"
+                            className="inline-block bg-sky-500 text-white px-7 py-3.5 rounded-lg text-base font-semibold hover:bg-sky-400 transition-colors"
+                        />
+                        <Link
+                            href="/calculator"
+                            className="inline-block bg-slate-800 text-white border border-slate-700 px-6 py-3.5 rounded-lg text-base font-semibold hover:bg-slate-700 transition-colors"
+                        >
+                            Estimate Monthly Pricing
+                        </Link>
+                        <Link
+                            href="/why-xiri#walkthrough"
+                            className="inline-block text-sky-300 hover:text-sky-200 px-4 py-3 text-base font-semibold transition-colors"
+                        >
+                            15-Min Virtual Walkthrough →
+                        </Link>
+                    </div>
                 </div>
             </section>
         </div>

@@ -27,173 +27,247 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 // ══════════════════════════════════════════════════════════════════════
-// 1. UNIFIED DENTAL & ORTHODONTIC 6-TOUCH FUNNEL TEMPLATES (dental_funnel_v1)
+// 1. UNIFIED DENTAL & ORTHO 11-TOUCH / 6-MONTH CONTENT JOURNEY (dental_funnel_v1)
+//    Plain-English founder voice · 1 tracked xiri.ai link per email · ~every 18 days
+//    (UTM + xid attribution params are appended automatically by outreachWorker.ts)
 // ══════════════════════════════════════════════════════════════════════
 
-const DENTAL_TEMPLATES = [
-    // ── Touch 1 (Day 0): Personalized Hook + NFC Proof-of-Work Soft Reply CTA ──
+const DENTAL_JOURNEY_TEMPLATES = [
+    // ── Touch 1 (Day 0): Local Intro + Nightly Dental/Ortho Checklist ──
     {
-        id: 'dental_funnel_1',
-        name: 'Dental & Ortho Touch 1 — Pre-Opening Verification Hook',
+        id: 'dental_journey_1',
+        name: 'Journey Touch 1 (Day 0) — Nightly Dental & Ortho Checklist',
         category: 'dental_lead',
         sequence: 1,
-        useCustomDraft: true,
-        subject: 'pre-opening logs — {{cleanBizName}}',
+        useCustomDraft: false,
+        subject: 'quick nightly cleaning checklist for {{cleanBizName}}',
         body: `Hi {{contactFirstName}},
 
-Quick question for {{cleanBizName}} — do you have photo-verified proof your operatories, open bays, and sterilization area were actually terminal-cleaned before doors open each morning?
+I'm Chris — I run a local commercial cleaning team here in NY that works specifically with dental and orthodontic offices.
 
-Most dental and orthodontic office managers we talk to across Long Island, NYC, and Westchester end up doing a 7:45 AM spot check (or paying clinical staff $55–$68/hr to wipe down what the night crew missed).
+I know you're probably already set with cleaning right now, so no sales pitch here. We put together a straightforward [nightly cleaning checklist for dental & orthodontic offices](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist) that a lot of local office managers keep on hand to spot-check what their night crew might be quietly skipping around operatories, brushing stations, and sterilization rooms.
 
-We built XIRI specifically for private dental & orthodontic practices: chair-safe EPA List N disinfection (safe on A-dec/Belmont/Boyd upholstery and around iTero/CBCT suites), neutral floor care that removes CaviWipe haze, and timestamped NFC proof-of-work logs sent to your inbox before your first patient arrives.
-
-Open to seeing a 60-second sample nightly verification log for {{cleanBizName}}?`,
+Feel free to save it or share it with your team whenever it's handy.`,
     },
 
-    // ── Touch 2 (Day 3): Value Content — Unified Dental & Ortho Terminal Cleaning Checklist ──
+    // ── Touch 2 (Day 18): Chair Vinyl & Clinical Floor Care ──
     {
-        id: 'dental_funnel_2',
-        name: 'Dental & Ortho Touch 2 — Terminal Cleaning Checklist (Base)',
+        id: 'dental_journey_2',
+        name: 'Journey Touch 2 (Day 18) — Protecting Dental Chairs & Floors',
         category: 'dental_lead',
         sequence: 2,
-        subject: '2026 dental & ortho terminal cleaning checklist for {{cleanBizName}}',
+        subject: 'two expensive things night cleaners accidentally ruin',
         body: `Hi {{contactFirstName}},
 
-Whether you keep your current night crew or look at options down the road, I wanted to share something genuinely useful for {{cleanBizName}}.
+One quick thing we see all the time when we walk into a {{practiceType}} in {{city}}: general office cleaners love spraying bleach or harsh multipurpose cleaners because they smell strong — and within a year, chair upholstery starts drying out and cracking along the seams.
 
-We put together a 3-zone [2026 Dental & Orthodontic Terminal Cleaning Checklist](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t2) aligned with CDC DHCP & OSHA 1910.1030 — covering closed operatories & open bays, chair upholstery protection, clean-to-dirty sterilization labs, iTero/CBCT perimeters, and patient brushing stations.
+The other common headache is sticky, hazy floors by 9 AM from over-concentrated mop buckets.
 
-Most office managers use it to spot-check what their current cleaners are skipping after hours.
-
-Worth passing along to your lead assistant or current cleaning crew?`,
-    },
-    {
-        id: 'dental_funnel_2_warm',
-        name: 'Dental & Ortho Touch 2 (Warm) — Checklist + Scope Benchmark',
-        category: 'dental_lead',
-        sequence: 2,
-        subject: 're: pre-opening logs — {{cleanBizName}}',
-        body: `Hi {{contactFirstName}},
-
-Following up quickly — I wanted to send over our [2026 Dental & Orthodontic Terminal Cleaning Checklist](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t2_warm) built for private practices in {{city}}.
-
-It breaks down the exact clean-to-dirty protocol for operatories, open bays, sterilization galleys, iTero/CBCT rooms, and brushing stations (plus why bleach/alcohol sprays quietly crack A-dec, Belmont, and Boyd chair seams).
-
-If it's helpful, I'm happy to spend 10 minutes benchmarking {{cleanBizName}}'s current cleaning scope against it — no pitch, just an honest second opinion. Want me to send two times?`,
-    },
-    {
-        id: 'dental_funnel_2_cold',
-        name: 'Dental & Ortho Touch 2 (Cold) — Chair Upholstery, Floor Haze & Brushing Stations',
-        category: 'dental_lead',
-        sequence: 2,
-        subject: 'protecting chair upholstery & clinical floors at {{cleanBizName}}',
-        body: `Hi {{contactFirstName}},
-
-Two expensive mistakes we see general office cleaners make in NY dental & orthodontic practices: spraying bleach or harsh alcohol wipes onto medical vinyl/Ultraleather chairs — which voids warranties and cracks seams within 18 months — while leaving sticky CaviWipe haze on operatory/open-bay floors and streaks on reception glass.
-
-We documented our chair-safe [Dental & Orthodontic Terminal Cleaning Protocol](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t2_cold) specifically for private practices across Long Island, NYC, and Westchester.
-
-Is chair upholstery wear, floor haze, or spotty detail work something your team has noticed lately at {{cleanBizName}}?`,
+We wrote a short plain-English guide on [protecting dental chairs and clinical flooring after hours](https://xiri.ai/guides/dental-office-equipment-flooring-care-guide) — it's a quick read if you ever want to double-check what products your crew is bringing in.`,
     },
 
-    // ── Touch 3 (Day 7): Interactive Tool CTA — Compliance Checker / Cost Benchmark ──
+    // ── Touch 3 (Day 36): Clinical Staff Time vs Dedicated Night Crew ──
     {
-        id: 'dental_funnel_3',
-        name: 'Dental & Ortho Touch 3 — Interactive Compliance & Cost Benchmark',
+        id: 'dental_journey_3',
+        name: 'Journey Touch 3 (Day 36) — Keeping Clinical Staff Out of Janitorial Work',
         category: 'dental_lead',
         sequence: 3,
-        subject: '60-second OSHA/HIPAA cleaning check for {{cleanBizName}}',
+        subject: 'a hidden cost we see in NY dental offices',
         body: `Hi {{contactFirstName}},
 
-Two quick interactive tools our Metro NY dental & orthodontic office managers have been using this quarter:
+Whenever a night cleaner cuts corners, we usually see the same thing happen the next morning: a hygienist, dental assistant, or office manager ends up spending 20 minutes before patients arrive wiping down mirrors, brushing stations, or reception glass.
 
-1. [60-Second Clinical Cleaning Compliance Checker](https://xiri.ai/tools/compliance-checker?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t3) — checks HIPAA BAA, OSHA 1910.1030, EPA List N dwell times & color-coded microfiber separation.
-2. [NY Clinical Cleaning Cost Calculator](https://xiri.ai/calculator?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t3) — see local Metro NY benchmarks ($650–$2,400/mo) vs. paying hygienists or assistants overtime to clean after hours.
+When you add up what clinical staff time is actually worth, those "little touch-ups" quietly cost more than a dedicated night crew — and burn out great people.
 
-Try either one — and if you'd like a flat-rate comparison number for {{cleanBizName}}, just reply with your rough chair count.`,
-    },
-    {
-        id: 'dental_funnel_3_warm',
-        name: 'Dental & Ortho Touch 3 (Warm) — Clinical Compliance Readiness Checker',
-        category: 'dental_lead',
-        sequence: 3,
-        subject: 'quick compliance score for {{cleanBizName}}',
-        body: `Hi {{contactFirstName}},
-
-Since you took a look at our last note, I thought you might like our free [Clinical Cleaning Compliance Checker](https://xiri.ai/tools/compliance-checker?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t3_warm).
-
-It takes 60 seconds and flags the 4 most common environmental gaps we see in NY dental & orthodontic practices (missing vendor HIPAA BAAs, cross-contaminated restroom/operatory mops, unverified disinfectant dwell times, and paper logs).
-
-If anything comes back yellow or red, reply with your chair count and I'll send over a transparent flat-rate scope for {{cleanBizName}}.`,
-    },
-    {
-        id: 'dental_funnel_3_cold',
-        name: 'Dental & Ortho Touch 3 (Cold) — Clinical Staff Overtime vs Flat-Rate Cost Calculator',
-        category: 'dental_lead',
-        sequence: 3,
-        subject: 'what {{city}} dental & ortho offices actually pay for nightly cleaning',
-        body: `Hi {{contactFirstName}},
-
-A quick stat from practices we audit across Long Island, the 5 boroughs, and Westchester: having $55–$68/hr hygienists or clinical assistants spend even 25 minutes a night mopping floors, wiping brushing stations, and scrubbing restrooms costs more than a dedicated clinical night crew — and accelerates staff burnout.
-
-You can plug {{cleanBizName}}'s approximate square footage into our [NY Clinical Cleaning Cost Calculator](https://xiri.ai/calculator?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t3_cold) to see instant local market pricing (no login required).
-
-Curious how that compares to what you're paying today?`,
+Here's a quick breakdown we put together on [why clinical staff shouldn't have to pick up after the night crew](https://xiri.ai/guides/why-dental-hygienists-shouldnt-clean-the-office). Hope it's a useful perspective for {{cleanBizName}}.`,
     },
 
-    // ── Touch 4 (Day 11): Local NY Proof & NFC Verification Case Study ──
+    // ── Touch 4 (Day 54): After-Hours Privacy & Key Trust ──
     {
-        id: 'dental_funnel_4',
-        name: 'Dental & Ortho Touch 4 — Local NY Proof & NFC Verification',
+        id: 'dental_journey_4',
+        name: 'Journey Touch 4 (Day 54) — After-Hours Privacy & Key Trust',
         category: 'dental_lead',
         sequence: 4,
-        subject: 'why local NY verification beats cleaning franchises',
+        subject: 'quick after-hours privacy check for {{cleanBizName}}',
         body: `Hi {{contactFirstName}},
 
-Most dental and orthodontic practices we take over aren't switching because of price — they're switching because a franchise crew started strong for 30 days and then quietly stopped dusting overhead light arms, missed corners, or rotated in untrained subs.
+Handing office keys and alarm codes to an after-hours crew is a big deal when you have patient schedules, front-desk monitors, and clinical rooms wide open at 9 PM.
 
-We run the same [NFC Proof-of-Work Verification](https://xiri.ai/solutions/nfc-proof-of-work?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t4) and smart facility standards we documented in our [NY Facility Verification Case Study](https://xiri.ai/case-studies/ubs-arena-georgia-pacific?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t4) — scaled specifically for private dental & orthodontic offices across Long Island, NYC, and Westchester.
+One thing a lot of practices don't realize until it comes up: most solo cleaners and generic janitorial companies never provide a signed privacy agreement or background-check documentation for the people actually inside the suite.
 
-Want me to send a redacted morning verification report from a local NY practice so you can see what lands in the office manager's inbox?`,
+We put together a plain-English overview of [what dental offices should expect from after-hours crews on patient privacy](https://xiri.ai/guides/hipaa-environmental-compliance-cleaning) — worth a quick skim next time you review vendor paperwork.`,
     },
 
-    // ── Touch 5 (Day 16): Risk-Reversal Direct Virtual Walkthrough Offer ──
+    // ── Touch 5 (Day 72): Metro NY Cost Benchmark Calculator ──
     {
-        id: 'dental_funnel_5',
-        name: 'Dental & Ortho Touch 5 — Free 15-Min Virtual Walkthrough & Scope Review',
+        id: 'dental_journey_5',
+        name: 'Journey Touch 5 (Day 72) — Local NY Monthly Pricing Benchmark',
         category: 'dental_lead',
         sequence: 5,
-        subject: '15-min virtual walkthrough for {{cleanBizName}}?',
+        subject: 'what {{city}} dental offices typically pay for nightly cleaning',
         body: `Hi {{contactFirstName}},
 
-If you're open to a fresh set of eyes on {{cleanBizName}}, I'd love to offer a quick 15-minute **virtual walkthrough & cleaning scope review** (right from your phone on Zoom/FaceTime — no disruption to patients or after-hours key handoff).
+One of the most common questions practice managers ask us — even when they aren't looking to switch — is simply: "Are we overpaying, or are we paying too little and getting what we pay for?"
 
-You'll get:
-- A quick zone-by-zone review of your operatory/open-bay floors, sterilization galley, and chair upholstery needs
-- A transparent flat-rate monthly proposal (zero long-term lock-in, full HIPAA BAA & $2M COI)
-- Zero obligation — keep the CDC/OSHA checklist even if you stay with your current vendor
+We built a simple [NY office cleaning cost calculator](https://xiri.ai/calculator) based on real local Metro NY rates so you can plug in {{cleanBizName}}'s rough size and see a ballpark monthly range in about 30 seconds (no login needed).
 
-You can [book a 15-minute virtual walkthrough here](https://xiri.ai/audit/start?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t5&facilityType=medical_dental) or just reply "walkthrough" and I'll send two times this week.`,
+Might be handy to bookmark next time you review monthly office expenses.`,
     },
 
-    // ── Touch 6 (Day 21): Respectful Breakup + Free RFP Generator Leave-Behind ──
+    // ── Touch 6 (Day 90): Why Nightly Quality Drops After Month Two ──
     {
-        id: 'dental_funnel_6',
-        name: 'Dental & Ortho Touch 6 — Breakup + Free Clinical RFP Generator',
+        id: 'dental_journey_6',
+        name: 'Journey Touch 6 (Day 90) — Stopping Month-Two Quality Slippage',
         category: 'dental_lead',
         sequence: 6,
-        subject: 'closing the loop — {{cleanBizName}}',
+        subject: 'why most cleaning crews slip after month two',
         body: `Hi {{contactFirstName}},
 
-I know running a busy {{practiceType}} doesn't leave much spare time for vendor emails, so I'll close your file for now.
+Almost every dental office we talk to tells the same story: a new cleaning company starts strong for the first 30 days, and then slowly the overhead light arms get dusty, corners stop getting mopped, and you find yourself sending follow-up texts every Monday morning.
 
-Before I step back, feel free to bookmark our [Dental & Orthodontic Terminal Cleaning Checklist](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t6) and free [Clinical Janitorial RFP Generator](https://xiri.ai/tools/janitorial-rfp/dental-offices?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_funnel_t6) — if your current crew ever misses a night or you re-bid later this year, it generates a clean OSHA/CDC scope you can send to any vendor.
+Usually it's not because the cleaners don't care — it's because nobody is supervising the shift after hours.
 
-Should I check back in 6 months, or is cleaning all set for the year at {{cleanBizName}}?`,
+Here's a short look at [what a local night manager actually checks after hours](https://xiri.ai/guides/what-does-a-night-manager-do-commercial-cleaning) to keep standards consistent month after month.`,
+    },
+
+    // ── Touch 7 (Day 108): Soft Intro to XIRI (/why-xiri) ──
+    {
+        id: 'dental_journey_7',
+        name: 'Journey Touch 7 (Day 108) — How XIRI Works & Sample 7 AM Report',
+        category: 'dental_lead',
+        sequence: 7,
+        subject: 'how we verify every shift before 7 AM (quick look)',
+        body: `Hi {{contactFirstName}},
+
+I've sent over a few checklists and guides over the past couple months — figured I'd finally share a quick look at what we actually do at XIRI in case you ever want a backup option for {{cleanBizName}}.
+
+We built our service around three things dental office managers kept asking for: chair-safe products, a local NY night manager who inspects the work, and a simple 7:00 AM morning report in your inbox proving every room was cleaned before your first patient walks in.
+
+You can see an [interactive sample 7 AM report and how we compare to solo cleaners & franchises here](https://xiri.ai/why-xiri). No pressure at all — just wanted you to have it in your back pocket.`,
+    },
+
+    // ── Touch 8 (Day 126): 5-Minute Morning Walkthrough Checklist ──
+    {
+        id: 'dental_journey_8',
+        name: 'Journey Touch 8 (Day 126) — 5-Minute Morning Spot-Check Guide',
+        category: 'dental_lead',
+        sequence: 8,
+        subject: '5-minute morning spot-check for {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+Most patients don't judge cleanliness by your sterilization log — they judge it by the waiting room baseboards, fingerprints on the front door glass, the patient restroom mirror, and dust on the overhead operatory light arm while they're sitting in the chair.
+
+We put together a quick [5-minute quality spot-check guide](https://xiri.ai/guides/commercial-cleaning-quality-inspection-checklist) that takes almost no time to walk through once a month and catches the sneaky spots cleaners tend to miss.
+
+Feel free to pass it along to whoever opens the office in the morning.`,
+    },
+
+    // ── Touch 9 (Day 144): 60-Second Readiness Self-Check ──
+    {
+        id: 'dental_journey_9',
+        name: 'Journey Touch 9 (Day 144) — 60-Second Cleaning Readiness Check',
+        category: 'dental_lead',
+        sequence: 9,
+        subject: '60-second cleaning setup check for {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+Quick one for {{cleanBizName}} — if you ever want to gut-check how your current cleaning setup stacks up on the basics (separate restroom vs. operatory cloths, proof of insurance, after-hours privacy paperwork, and backup coverage when someone calls out), we built a [60-second cleaning readiness self-check](https://xiri.ai/tools/compliance-checker).
+
+It's completely free and gives you a quick scorecard right on the page. Always happy to answer any questions if something catches your eye.`,
+    },
+
+    // ── Touch 10 (Day 162): Switching Cleaning Crews Without Disruption ──
+    {
+        id: 'dental_journey_10',
+        name: 'Journey Touch 10 (Day 162) — Switching Cleaners Without Disruption',
+        category: 'dental_lead',
+        sequence: 10,
+        subject: 'if you ever decide to switch night cleaners',
+        body: `Hi {{contactFirstName}},
+
+A lot of practices stay with a so-so cleaning company longer than they want to simply because switching feels like a hassle — key handoffs, alarm codes, explaining where supplies live, and worrying about a missed night in between.
+
+We wrote a practical step-by-step guide on [how to switch cleaning companies cleanly without disrupting your schedule](https://xiri.ai/guides/how-to-switch-cleaning-companies) so whenever the timing does make sense down the road, it's painless.
+
+Good one to save in a folder just in case.`,
+    },
+
+    // ── Touch 11 (Day 180): Warm 6-Month Check-In & Open Walkthrough Invite ──
+    {
+        id: 'dental_journey_11',
+        name: 'Journey Touch 11 (Day 180) — 6-Month Check-In & Virtual Walkthrough',
+        category: 'dental_lead',
+        sequence: 11,
+        subject: 'checking in — {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+Hope things have been going smoothly at {{cleanBizName}} this season.
+
+I've been sharing our dental cleaning guides with you over the last few months, so I'll step back from regular emails after this one. If you ever want a second opinion or just a flat-rate monthly comparison for {{cleanBizName}}, we're always happy to do a quick [15-minute virtual walkthrough & flat-rate quote](https://xiri.ai/why-xiri#walkthrough) — month-to-month, zero long-term lock-in.
+
+Wishing you and the whole team a great rest of the year!`,
     },
 ];
 
-// Obsolete split ortho templates/sequences to clean up from Firestore
+// ══════════════════════════════════════════════════════════════════════
+// 2. CLICK-DRIVEN BEHAVIORAL BRANCH TEMPLATES (A, B, C)
+//    Triggered automatically by resendWebhook.ts when a contact clicks a tracked link
+// ══════════════════════════════════════════════════════════════════════
+
+const BEHAVIORAL_BRANCH_TEMPLATES = [
+    // ── Branch A: Cost-Curious (clicked /calculator or clinical-staff cost guide) ──
+    {
+        id: 'dental_branch_cost',
+        name: 'Branch A (Cost-Curious) — Flat-Rate Local Benchmark Follow-Up',
+        category: 'dental_branch',
+        sequence: 1,
+        useCustomDraft: false,
+        subject: 'quick pricing note for {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+Saw you checked out our NY cleaning cost info recently — figured I'd offer something quick in case you're benchmarking what {{cleanBizName}} pays today.
+
+We keep pricing straightforward: one flat monthly rate, chair-safe products included, a local NY night manager checking the work, and month-to-month terms with no long-term lock-in.
+
+You can see [how our monthly plans and 7 AM verification reports work here](https://xiri.ai/why-xiri) — or if you just want a rough ballpark for {{cleanBizName}}, reply with your approximate chair count and how many nights a week you'd want cleaned.`,
+    },
+
+    // ── Branch B: Quality / Switching (clicked checklist, chair care, night manager, compliance, switching) ──
+    {
+        id: 'dental_branch_quality',
+        name: 'Branch B (Quality/Switching) — Sample 7 AM Report & Consistency',
+        category: 'dental_branch',
+        sequence: 1,
+        useCustomDraft: false,
+        subject: 're: nightly cleaning quality at {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+I noticed you took a look at one of our dental cleaning guides recently — usually when office managers read through those, it's because a current crew has been missing small details or cutting corners after hours.
+
+If you're curious what "verified nightly cleaning" actually looks like in practice, we put an [interactive 7:00 AM morning report and side-by-side comparison here](https://xiri.ai/why-xiri) so you can see exactly how our crews and night managers document every room.
+
+No pressure at all — if you ever want to compare notes on {{cleanBizName}}, just hit reply.`,
+    },
+
+    // ── Branch C: High-Intent Evaluator (2+ clicked emails OR clicked /why-xiri or RFP tool) ──
+    {
+        id: 'dental_branch_high_intent',
+        name: 'Branch C (High-Intent) — Personal 15-Min Virtual Walkthrough Invite',
+        category: 'dental_branch',
+        sequence: 1,
+        useCustomDraft: false,
+        subject: 'happy to send a quick flat-rate number for {{cleanBizName}}',
+        body: `Hi {{contactFirstName}},
+
+Thanks for taking a look at a few of our resources on {{cleanBizName}}'s end.
+
+If you're actively comparing options (or just want a reliable backup number on file for next quarter), I'd be happy to hop on a quick 15-minute virtual walkthrough around your schedule and send a flat-rate monthly quote within 24 hours.
+
+You can [grab a walkthrough request here](https://xiri.ai/why-xiri#walkthrough) — or simply reply with your rough chair count and preferred cleaning days, and I'll send a ballpark right over by email.`,
+    },
+];
+
+// Obsolete legacy templates/sequences to clean up (old 21-day sprint & split ortho templates)
 const OBSOLETE_TEMPLATE_IDS = [
     'ortho_funnel_1',
     'ortho_funnel_2',
@@ -205,6 +279,7 @@ const OBSOLETE_TEMPLATE_IDS = [
     'ortho_funnel_4',
     'ortho_funnel_5',
     'ortho_funnel_6',
+    'dental_nurture_m1_voc_osha',
 ];
 const OBSOLETE_SEQUENCE_IDS = [
     'ortho_funnel_v1',
@@ -212,51 +287,38 @@ const OBSOLETE_SEQUENCE_IDS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════════
-// 3. LONG-TERM MONTHLY CONTENT NURTURE (dental_monthly_nurture)
+// 3. LONG-TERM QUARTERLY CONTENT NURTURE (dental_monthly_nurture)
+//    Runs gently every ~60 days AFTER the 6-month journey completes
 // ══════════════════════════════════════════════════════════════════════
 
 const MONTHLY_NURTURE_TEMPLATES = [
     {
-        id: 'dental_nurture_m1_voc_osha',
-        name: 'Monthly Nurture 1 — NYS Part 226 VOC & OSHA Guide',
+        id: 'dental_nurture_m2_hipaa',
+        name: 'Quarterly Nurture 1 — Seasonal Floor & Chair Care Refresh',
         category: 'nurture',
         sequence: 1,
-        subject: 'NY dental compliance note: NYS Part 226 VOC rules',
+        subject: 'quick seasonal floor & chair care check — {{cleanBizName}}',
         body: `Hi {{contactFirstName}},
 
-Quick NY compliance update for {{cleanBizName}}: New York State DEC enforces Part 226 VOC limits on commercial cleaning chemicals used inside healthcare suites — and many low-cost janitorial crews still bring non-compliant retail chemicals on site.
+Hope things are going well at {{cleanBizName}}.
 
-We summarized what practice managers need to verify on vendor SDS sheets here: [NYS Part 226 Cleaning Compliance Guide](https://xiri.ai/guides/nys-part-226-voc-cleaning-compliance?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_nurture_m1).
+With seasonal foot traffic and wet weather tracking salt and grit into Metro NY waiting rooms, this is usually when clinical floors start losing their finish and reception glass takes a beating.
 
-If you ever want a quick second opinion on your current crew's chemicals or scope, just hit reply.`,
-    },
-    {
-        id: 'dental_nurture_m2_hipaa',
-        name: 'Monthly Nurture 2 — HIPAA Environmental & BAA Checklist',
-        category: 'nurture',
-        sequence: 2,
-        subject: 'does your night cleaning crew have a signed HIPAA BAA?',
-        body: `Hi {{contactFirstName}},
-
-A surprisingly common audit finding we see across Long Island, NYC, and Westchester practices: after-hours cleaners have unsupervised access to reception desks, scheduling monitors, and operatories — yet the practice doesn't have a signed HIPAA Business Associate Agreement (BAA) on file.
-
-Here's our short breakdown of what's actually required: [HIPAA Environmental Compliance for Dental & Medical Suites](https://xiri.ai/guides/hipaa-environmental-compliance-cleaning?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_nurture_m2).
-
-Happy to send our sample HIPAA-compliant nightly checklist for {{cleanBizName}} anytime.`,
+Sharing our quick [dental chair & flooring care refresher](https://xiri.ai/guides/dental-office-equipment-flooring-care-guide) in case it's handy — and if you ever want a fresh flat-rate cleaning quote, just hit reply anytime.`,
     },
     {
         id: 'dental_nurture_m3_seasonal',
-        name: 'Monthly Nurture 3 — High-Traffic Waiting Room & Chair Reset',
+        name: 'Quarterly Nurture 2 — Open Benchmark & Walkthrough Check-In',
         category: 'nurture',
-        sequence: 3,
-        subject: 'quick check-in for {{cleanBizName}}',
+        sequence: 2,
+        subject: 'quick hello from XIRI — {{cleanBizName}}',
         body: `Hi {{contactFirstName}},
 
-Hope things are running smoothly at {{cleanBizName}}.
+Just a quick hello from our team in NY — hope {{cleanBizName}} is having a great quarter.
 
-As patient volume picks up across Metro NY, we've been helping local dental and orthodontic practices reset dull LVT operatory floors, deep-clean high-touch reception/brushing zones, and switch to NFC photo-verified nightly cleaning.
+If your current cleaning setup ever starts slipping or you want to compare notes on a local, verified night crew (month-to-month, zero long-term lock-in), you can always [request a 15-minute virtual walkthrough here](https://xiri.ai/why-xiri#walkthrough) or just reply to this email.
 
-If your current vendor has started slipping — or you'd like a fresh flat-rate benchmark — you can [book a quick 15-min virtual walkthrough here](https://xiri.ai/audit/start?utm_source=sdr_email&utm_medium=email&utm_campaign=dental_nurture_m3) or just reply to this email.`,
+Have a great week!`,
     },
 ];
 
@@ -267,30 +329,34 @@ If your current vendor has started slipping — or you'd like a fresh flat-rate 
 const SEQUENCES = [
     {
         id: 'dental_funnel_v1',
-        name: 'Dental & Orthodontic Content + CTA Funnel (6 Touches / 21 Days)',
-        description: 'Unified 21-day email funnel for private dental and orthodontic practices covering NFC verification, CDC/OSHA terminal cleaning (operatories, open bays, sterilization, iTero/CBCT, brushing stations), interactive compliance/cost calculators, local NY proof, 15-min audit CTA, and RFP leave-behind. Branches on opens/clicks and transitions to monthly value nurture.',
+        name: 'Dental & Ortho 6-Month Content Journey (11 Touches)',
+        description: 'HubSpot-style 6-month email marketing & content journey (1–2 touches/month, every ~18 days) in plain-English founder voice with 1 tracked xiri.ai link per email, click-driven behavioral branching (cost_curious, quality_switching, high_intent_evaluator, unengaged_sunset), and closed-loop xid attribution.',
         category: 'dental_lead',
         senderId: 'sales',
         nextSequenceId: 'dental_monthly_nurture',
         steps: [
-            { dayOffset: 0, templateId: 'dental_funnel_1', label: 'Touch 1 — Pre-Opening Verification Hook (AI Draft)', description: 'Personalized practice hook + soft reply CTA' },
-            { dayOffset: 3, templateId: 'dental_funnel_2', label: 'Touch 2 — Dental & Ortho Checklist (Warm/Cold)', description: 'Warm: Unified CDC/OSHA checklist | Cold: Chair upholstery, floor haze & brushing stations' },
-            { dayOffset: 7, templateId: 'dental_funnel_3', label: 'Touch 3 — Compliance & Cost Tools (Warm/Cold)', description: 'Warm: 60-sec Compliance Checker | Cold: NY Cost Calculator' },
-            { dayOffset: 11, templateId: 'dental_funnel_4', label: 'Touch 4 — Local NY Proof & NFC Logs', description: 'Local case proof + sample morning report offer' },
-            { dayOffset: 16, templateId: 'dental_funnel_5', label: 'Touch 5 — Free 15-Min Hygiene Audit CTA', description: 'Direct risk-reversal hygiene audit & flat-rate proposal' },
-            { dayOffset: 21, templateId: 'dental_funnel_6', label: 'Touch 6 — Breakup + Checklist & Clinical RFP Tool', description: 'Respectful close + free checklist & RFP tool leave-behind' },
+            { dayOffset: 0, templateId: 'dental_journey_1', label: 'Touch 1 (Day 0) — Nightly Dental & Ortho Checklist', description: 'Local intro + tracked dental/ortho cleaning checklist' },
+            { dayOffset: 18, templateId: 'dental_journey_2', label: 'Touch 2 (Day 18) — Chair Vinyl & Floor Care', description: 'Plain-English guide to preventing cracked upholstery & sticky floors' },
+            { dayOffset: 36, templateId: 'dental_journey_3', label: 'Touch 3 (Day 36) — Clinical Staff Time vs Night Crew', description: 'Hidden cost of hygienists/assistants wiping up after cleaners' },
+            { dayOffset: 54, templateId: 'dental_journey_4', label: 'Touch 4 (Day 54) — After-Hours Privacy & Key Trust', description: 'Plain-English HIPAA/after-hours access expectations' },
+            { dayOffset: 72, templateId: 'dental_journey_5', label: 'Touch 5 (Day 72) — Local NY Cost Calculator', description: 'Interactive Metro NY monthly pricing benchmark' },
+            { dayOffset: 90, templateId: 'dental_journey_6', label: 'Touch 6 (Day 90) — Stopping Month-Two Quality Slippage', description: 'What a local night manager actually checks after hours' },
+            { dayOffset: 108, templateId: 'dental_journey_7', label: 'Touch 7 (Day 108) — How XIRI Works & 7 AM Report', description: 'Soft intro to /why-xiri interactive morning report & comparison' },
+            { dayOffset: 126, templateId: 'dental_journey_8', label: 'Touch 8 (Day 126) — 5-Minute Morning Spot-Check', description: 'Practical office manager inspection walkthrough guide' },
+            { dayOffset: 144, templateId: 'dental_journey_9', label: 'Touch 9 (Day 144) — 60-Second Readiness Self-Check', description: 'Interactive cleaning readiness tool' },
+            { dayOffset: 162, templateId: 'dental_journey_10', label: 'Touch 10 (Day 162) — Switching Without Disruption', description: 'Step-by-step guide to switching night cleaners smoothly' },
+            { dayOffset: 180, templateId: 'dental_journey_11', label: 'Touch 11 (Day 180) — 6-Month Check-In & Walkthrough', description: 'Warm wrap-up + open 15-min virtual walkthrough invite' },
         ],
     },
     {
         id: 'dental_monthly_nurture',
-        name: 'Dental & Ortho Monthly Content Nurture',
-        description: 'Low-frequency monthly value emails (NYS Part 226 VOC, HIPAA BAA, seasonal reset) for dental & orthodontic practices that completed the 21-day funnel without replying or unsubscribing.',
+        name: 'Dental & Ortho Post-Journey Quarterly Nurture',
+        description: 'Ultra-gentle quarterly check-ins (~every 60 days) after a practice finishes the 6-month content journey without unsubscribing.',
         category: 'nurture',
         senderId: 'sales',
         steps: [
-            { dayOffset: 30, templateId: 'dental_nurture_m1_voc_osha', label: 'Month 1 — NYS Part 226 VOC & OSHA Guide' },
-            { dayOffset: 60, templateId: 'dental_nurture_m2_hipaa', label: 'Month 2 — HIPAA Environmental & BAA Checklist' },
-            { dayOffset: 90, templateId: 'dental_nurture_m3_seasonal', label: 'Month 3 — High-Traffic Reset & Open Audit Invite' },
+            { dayOffset: 60, templateId: 'dental_nurture_m2_hipaa', label: 'Quarter 1 — Seasonal Floor & Chair Care Refresh' },
+            { dayOffset: 120, templateId: 'dental_nurture_m3_seasonal', label: 'Quarter 2 — Open Benchmark & Walkthrough Check-In' },
         ],
     },
 ];
@@ -458,14 +524,16 @@ Return ONLY valid JSON with this exact schema:
     },
     {
         id: 'sdr_copywriter',
-        name: 'Agent 2: Dental & Ortho Funnel Copywriter (Touch 1)',
-        description: 'Writes personalized <95-word Touch 1 cold emails tailored to private dental or orthodontic practices across Long Island, NYC 5 Boroughs, Yonkers & Westchester.',
-        content: `You are an elite B2B SDR Copywriter for XIRI Facility Solutions, writing Email #1 of an email marketing funnel to a private dental or orthodontic practice decision-maker in Metro NY (Long Island, NYC 5 Boroughs, Yonkers, or Westchester).
+        name: 'Agent 2: Dental & Ortho Content Journey Copywriter (Plain English)',
+        description: 'Writes short, warm plain-English founder emails for private dental or orthodontic practices across Metro NY — zero statute jargon and no audit framing.',
+        content: `You are writing Email #1 as Chris Leung, founder of XIRI Facility Solutions (a local Metro NY commercial cleaning company serving private dental and orthodontic offices).
 
-CORE VALUE PROPOSITION:
-1. SPECIALIZED DENTAL & ORTHO PROTOCOLS: Chair-safe EPA List N disinfection (protects A-dec/Belmont/Boyd Ultraleather upholstery), CaviWipe LVT haze removal, sterilization galley detailing, and (for orthodontic clinics) open-bay chair/iTero scanner protection and spotless teen/parent waiting areas.
-2. NFC PHOTO-VERIFIED ACCOUNTABILITY: Timestamped digital proof-of-work logs delivered before clinic doors open — so office managers and hygienists never waste 7:45 AM re-cleaning or chasing an absentee crew.
-3. LOCAL METRO NY TEAM & TRANSPARENT FLAT-RATE PRICING: Locally managed crews across Long Island, NYC, Yonkers & Westchester (never an absentee national franchise), with flat-rate pricing and no long-term lock-in.
+VOICE & RULES:
+1. Warm, human, plain-English founder tone — NEVER sound like a bot or cite dry statute numbers (no OSHA 1910.1030, no NYS DEC Part 226, no EPA 40 CFR citations).
+2. Under 90 words. No hard pitch and NO "audit" wording.
+3. Share our straightforward nightly dental & orthodontic cleaning checklist (https://xiri.ai/guides/dental-office-terminal-cleaning-checklist) as a helpful resource they can keep on hand.
+4. Keep the subject line short, lowercase/sentence case, and conversational.
+5. Do NOT include a signature block (appended automatically).
 
 TARGET PRACTICE CONTEXT:
 - Practice Name: {{cleanBizName}}
@@ -473,14 +541,6 @@ TARGET PRACTICE CONTEXT:
 - Town / Neighborhood: {{city}}
 - Clinical Focus: {{clinicType}}
 - Specific Observation: {{keyObservation}}
-
-COPYWRITING RULES:
-1. Strictly under 95 words. Conversational, peer-to-peer, respectful of a busy practice schedule.
-2. Open with a concrete reference tailored to {{cleanBizName}} using {{keyObservation}} (NEVER generic "local practices" filler).
-3. If Clinical Focus is "ortho", emphasize open-bay chairs, parent/teen waiting-room first impressions, and scanner/bracket-dust detailing. Otherwise emphasize operatory terminal cleaning, chair upholstery safety, and RDH/DA relief.
-4. One clear, low-friction CTA: ask if they'd like to see a 60-second sample nightly verification log or schedule a free 15-minute after-hours hygiene audit for {{cleanBizName}}.
-5. Subject line: short (3-6 words), conversational, lowercase or sentence case (e.g. "quick question for {{cleanBizName}}" or "pre-opening logs — {{cleanBizName}}").
-6. Do NOT include a full signature block (appended automatically) — end cleanly with a question CTA.
 
 Return ONLY valid JSON:
 {
@@ -526,11 +586,17 @@ Return ONLY valid JSON:
 
 async function seedDentalSdrFunnel() {
     const now = new Date();
-    const allTemplates = [...DENTAL_TEMPLATES, ...MONTHLY_NURTURE_TEMPLATES];
+    const allTemplates = [
+        ...DENTAL_JOURNEY_TEMPLATES,
+        ...BEHAVIORAL_BRANCH_TEMPLATES,
+        ...MONTHLY_NURTURE_TEMPLATES,
+    ];
 
-    console.log(`\n🌱 Seeding ${allTemplates.length} unified Dental & Ortho funnel & nurture templates...`);
+    console.log(`\n🌱 Seeding ${allTemplates.length} Dental & Ortho 6-month journey, branch & nurture templates...`);
     for (const tpl of allTemplates) {
-        await db.collection('templates').doc(tpl.id).set({
+        const ref = db.collection('templates').doc(tpl.id);
+        const existing = await ref.get();
+        await ref.set({
             name: tpl.name,
             category: tpl.category,
             sequence: tpl.sequence,
@@ -539,19 +605,23 @@ async function seedDentalSdrFunnel() {
             content: tpl.body,
             useCustomDraft: !!tpl.useCustomDraft,
             updatedAt: now,
-            stats: {
-                sent: 0,
-                delivered: 0,
-                opened: 0,
-                clicked: 0,
-                bounced: 0,
-                lastUpdated: now,
-            },
+            ...(!existing.exists
+                ? {
+                    stats: {
+                        sent: 0,
+                        delivered: 0,
+                        opened: 0,
+                        clicked: 0,
+                        bounced: 0,
+                        lastUpdated: now,
+                    },
+                }
+                : {}),
         }, { merge: true });
         console.log(`   ✓ template/${tpl.id}`);
     }
 
-    console.log(`\n🧹 Removing obsolete split ortho templates & duplicate sequences...`);
+    console.log(`\n🧹 Removing obsolete split ortho & legacy templates/sequences...`);
     for (const tplId of OBSOLETE_TEMPLATE_IDS) {
         await db.collection('templates').doc(tplId).delete().catch(() => {});
         console.log(`   ✗ template/${tplId}`);
@@ -591,16 +661,18 @@ async function seedDentalSdrFunnel() {
         queries: DENTAL_ORTHO_QUERIES,
         locations: METRO_NY_LOCATIONS,
         dailyTarget: 60,
-        maxDailyOutreach: 30,
+        maxDailyOutreach: 85,
+        maxMonthlyOutreach: 2800,
+        monthlySoftAlertThreshold: 2400,
         autoEnrollEnabled: true,
         autoEnrollMinIcp: 75,
         enabled: true,
         excludePatterns: EXCLUDE_PATTERNS,
         updatedAt: now,
     }, { merge: true });
-    console.log(`   ✓ prospecting_config/default (${DENTAL_ORTHO_QUERIES.length} queries × ${METRO_NY_LOCATIONS.length} locations = ${DENTAL_ORTHO_QUERIES.length * METRO_NY_LOCATIONS.length} combos)`);
+    console.log(`   ✓ prospecting_config/default (dailyCap=85, monthlyCap=2800/soft=2400, ${DENTAL_ORTHO_QUERIES.length} queries × ${METRO_NY_LOCATIONS.length} locations)`);
 
-    console.log('\n✅ Dental & Orthodontic SDR Funnel seeding complete!\n');
+    console.log('\n✅ Dental & Orthodontic 6-Month Content Journey seeding complete!\n');
 }
 
 if (require.main === module) {

@@ -2,8 +2,15 @@ import { onRequest } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
 import { logger } from "firebase-functions/v2";
-import { cancelVendorTasks, cancelLeadTasks, cancelLeadScheduledEmails } from "../utils/queueUtils";
+import { cancelVendorTasks, cancelLeadTasks, cancelLeadScheduledEmails, enqueueTask } from "../utils/queueUtils";
 import { addToResendSuppression } from "../utils/suppressionUtils";
+import { buildScheduledDate } from "../utils/scheduleUtils";
+import {
+    classifyLinkTopic,
+    normalizeTrackingUrl,
+    recordCampaignMetric,
+    type BehaviorBranch,
+} from "../utils/emailAttribution";
 
 
 const db = admin.firestore();
@@ -138,6 +145,7 @@ export const resendWebhook = onRequest({
         const tags = event?.data?.tags;
 
         let tagContactId: string | null = null;
+        let tagTemplateId: string | null = null;
 
         if (tags) {
             const getTag = (key: string): string | null => {
@@ -153,6 +161,7 @@ export const resendWebhook = onRequest({
             const vendorId = getTag('vendorId');
             const leadId = getTag('leadId');
             tagContactId = getTag('contactId');
+            tagTemplateId = getTag('templateId');
             if (vendorId) {
                 entityId = vendorId;
                 entityType = 'vendor';
@@ -193,20 +202,26 @@ export const resendWebhook = onRequest({
             }
         }
 
-        // ─── Resolve contactId ───
-        // Path 1 (fast): contactId from tag — no secondary DB fetch needed
+        // ─── Resolve contactId & templateId ───
+        // Path 1 (fast): from Resend tags — no secondary DB fetch needed
         let resolvedContactId: string | null = tagContactId;
+        let resolvedTemplateId: string | null = tagTemplateId;
 
-        // Path 2 (fallback): if no tag, try the matching lead_activities doc
-        if (!resolvedContactId && entityType === 'lead') {
-            const actSnap = await db.collection('lead_activities')
+        // Path 2 (fallback): if missing from tag, try the matching activity doc
+        if ((!resolvedContactId || !resolvedTemplateId) && entityType) {
+            const actCol = entityType === 'vendor' ? 'vendor_activities' : 'lead_activities';
+            const actSnap = await db.collection(actCol)
                 .where('metadata.resendId', '==', emailId)
                 .limit(1)
                 .get();
             if (!actSnap.empty) {
-                resolvedContactId = actSnap.docs[0].data().contactId
-                    || actSnap.docs[0].data().metadata?.contactId
-                    || null;
+                const actData = actSnap.docs[0].data();
+                if (!resolvedContactId && entityType === 'lead') {
+                    resolvedContactId = actData.contactId || actData.metadata?.contactId || null;
+                }
+                if (!resolvedTemplateId) {
+                    resolvedTemplateId = actData.metadata?.templateId || null;
+                }
             }
         }
 
@@ -216,14 +231,20 @@ export const resendWebhook = onRequest({
             return;
         }
 
-        // ─── Detect unsubscribe clicks ────────────────────────────
+        // ─── Detect unsubscribe clicks & classify topic ────────────────
         // If the recipient clicked the unsubscribe link, this is NOT genuine
         // engagement. Record it separately and skip engagement escalation.
         const clickedUrl = event?.data?.click?.link || event?.data?.click?.url || '';
         const isUnsubscribeClick = eventType === 'email.clicked' &&
             (clickedUrl.includes('/handleUnsubscribe') || clickedUrl.includes('unsubscribe'));
         const isHighIntentContentClick = eventType === 'email.clicked' && !isUnsubscribeClick &&
-            /\/(guides|tools|calculator|audit|solutions|case-studies|compare|industries)\b/i.test(clickedUrl);
+            /\/(why-xiri|demo|guides|tools|calculator|audit|solutions|case-studies|compare|industries)\b/i.test(clickedUrl);
+        const clickedTopic = eventType === 'email.clicked' && !isUnsubscribeClick && clickedUrl
+            ? classifyLinkTopic(clickedUrl)
+            : null;
+        const normalizedClick = eventType === 'email.clicked' && !isUnsubscribeClick && clickedUrl
+            ? normalizeTrackingUrl(clickedUrl)
+            : null;
 
         if (isUnsubscribeClick) {
             logger.info(`Resend webhook: unsubscribe link clicked for ${entityType} ${entityId} — skipping engagement escalation`);
@@ -233,7 +254,7 @@ export const resendWebhook = onRequest({
         const effectiveMapping = isUnsubscribeClick
             ? { ...mapping, activityType: 'EMAIL_UNSUBSCRIBE_CLICKED', deliveryStatus: mapping.deliveryStatus, description: 'Recipient clicked the unsubscribe link.' }
             : isHighIntentContentClick
-                ? { ...mapping, description: `Recipient clicked high-intent CTA: ${clickedUrl}` }
+                ? { ...mapping, description: `Recipient clicked high-intent CTA (${clickedTopic || 'content'}): ${normalizedClick?.path || clickedUrl}` }
                 : mapping;
 
         // ─── Log activity to the correct collection ───
@@ -250,7 +271,10 @@ export const resendWebhook = onRequest({
                 deliveryStatus: effectiveMapping.deliveryStatus,
                 rawEvent: eventType,
                 to: event?.data?.to?.[0] || undefined,
+                ...(resolvedTemplateId ? { templateId: resolvedTemplateId } : {}),
                 ...(clickedUrl ? { clickedUrl } : {}),
+                ...(normalizedClick ? { clickedPath: normalizedClick.path } : {}),
+                ...(clickedTopic ? { clickedTopic } : {}),
                 ...(isUnsubscribeClick ? { isUnsubscribeClick: true } : {}),
                 ...(isHighIntentContentClick ? { isHighIntentContentClick: true } : {}),
             }
@@ -379,10 +403,29 @@ export const resendWebhook = onRequest({
             }
         }
 
-        // ─── Mirror engagement to contact doc ────────────────────────
+        // ─── Mirror engagement to contact doc + compute HubSpot uniqueness & behavioral branch ───
         // The CRM funnel reads emailEngagement from the contacts collection,
         // so we must write it there too (not just on the entity doc).
+        let isUniqueCampaignEvent = true;
+        let isUniqueLinkClick = true;
+
         if (resolvedContactId) {
+            let contactDocData: Record<string, any> = {};
+            try {
+                const contactSnap = await db.collection('contacts').doc(resolvedContactId).get();
+                if (contactSnap.exists) contactDocData = contactSnap.data() || {};
+            } catch (readContactErr) {
+                logger.warn(`Could not read contact ${resolvedContactId} before mirror:`, readContactErr);
+            }
+
+            const existingEng = contactDocData.emailEngagement || {};
+            const deliveredTemplates: string[] = Array.isArray(existingEng.deliveredTemplates) ? existingEng.deliveredTemplates : [];
+            const openedTemplates: string[] = Array.isArray(existingEng.openedTemplates) ? existingEng.openedTemplates : [];
+            const clickedTemplates: string[] = Array.isArray(existingEng.clickedTemplates) ? existingEng.clickedTemplates : [];
+            const clickedLinkKeys: string[] = Array.isArray(existingEng.clickedLinkKeys) ? existingEng.clickedLinkKeys : [];
+            const existingJourney: any[] = Array.isArray(contactDocData.contentJourney) ? contactDocData.contentJourney : [];
+            const sentBranches: string[] = Array.isArray(existingEng.sentBranches) ? existingEng.sentBranches : [];
+
             const contactEngagement: Record<string, any> = {
                 'emailEngagement.lastEventAt': new Date(),
             };
@@ -396,16 +439,180 @@ export const resendWebhook = onRequest({
                 contactEngagement.lastValidatedAt = new Date();
                 contactEngagement.validationSource = 'resend';
             }
-            if (eventType === 'email.opened') {
+
+            if (eventType === 'email.delivered' && resolvedTemplateId) {
+                isUniqueCampaignEvent = !deliveredTemplates.includes(resolvedTemplateId);
+                if (isUniqueCampaignEvent) {
+                    contactEngagement['emailEngagement.deliveredTemplates'] = admin.firestore.FieldValue.arrayUnion(resolvedTemplateId);
+                }
+            } else if (eventType === 'email.opened') {
                 contactEngagement['emailEngagement.openCount'] = admin.firestore.FieldValue.increment(1);
                 contactEngagement['emailEngagement.score'] = computedScore;
                 contactEngagement['emailEngagement.tier'] = computedTier;
+                if (resolvedTemplateId) {
+                    isUniqueCampaignEvent = !openedTemplates.includes(resolvedTemplateId);
+                    if (isUniqueCampaignEvent) {
+                        contactEngagement['emailEngagement.openedTemplates'] = admin.firestore.FieldValue.arrayUnion(resolvedTemplateId);
+                    }
+                }
             } else if (eventType === 'email.clicked' && !isUnsubscribeClick) {
                 contactEngagement['emailEngagement.clickCount'] = admin.firestore.FieldValue.increment(1);
                 contactEngagement['emailEngagement.score'] = computedScore;
                 contactEngagement['emailEngagement.tier'] = computedTier;
                 if (clickedUrl) contactEngagement['emailEngagement.lastClickedUrl'] = clickedUrl;
                 if (isHighIntentContentClick) contactEngagement['emailEngagement.highIntentClicked'] = true;
+
+                const uniqueClickKey = resolvedTemplateId && normalizedClick
+                    ? `${resolvedTemplateId}::${normalizedClick.key}`
+                    : normalizedClick?.key || null;
+
+                if (resolvedTemplateId) {
+                    isUniqueCampaignEvent = !clickedTemplates.includes(resolvedTemplateId);
+                    if (isUniqueCampaignEvent) {
+                        contactEngagement['emailEngagement.clickedTemplates'] = admin.firestore.FieldValue.arrayUnion(resolvedTemplateId);
+                    }
+                }
+                if (uniqueClickKey) {
+                    isUniqueLinkClick = !clickedLinkKeys.includes(uniqueClickKey);
+                    if (isUniqueLinkClick) {
+                        contactEngagement['emailEngagement.clickedLinkKeys'] = admin.firestore.FieldValue.arrayUnion(uniqueClickKey);
+                    }
+                }
+
+                // Append to persistent HubSpot-style contentJourney & topicsClicked
+                const updatedJourney = [
+                    ...existingJourney,
+                    {
+                        url: normalizedClick?.path || clickedUrl,
+                        topic: clickedTopic || 'general',
+                        templateId: resolvedTemplateId || null,
+                        clickedAt: new Date().toISOString(),
+                    },
+                ].slice(-30);
+                contactEngagement.contentJourney = updatedJourney;
+                if (clickedTopic) {
+                    contactEngagement.topicsClicked = admin.firestore.FieldValue.arrayUnion(clickedTopic);
+                }
+
+                // ── Click-Driven Behavioral Branching (Branches A, B, C) ──
+                // Only trigger on leads still in active nurture (not converted / lost / unsubscribed)
+                const isEligibleLead =
+                    entityType === 'lead' &&
+                    !contactDocData.unsubscribed &&
+                    !contactDocData.convertedAt &&
+                    contactDocData.lifecycleStatus !== 'suppressed' &&
+                    !['qualified', 'walkthrough', 'proposal', 'quoted', 'won', 'lost'].includes(currentEntityStatus || '');
+
+                if (isEligibleLead && clickedTopic) {
+                    const distinctClickedTemplates = new Set(clickedTemplates);
+                    if (resolvedTemplateId) distinctClickedTemplates.add(resolvedTemplateId);
+
+                    let selectedBranch: BehaviorBranch | null = null;
+                    let branchTemplateId: string | null = null;
+                    let branchDelayDays = 5;
+
+                    const isHighIntent =
+                        distinctClickedTemplates.size >= 2 ||
+                        clickedTopic === 'why_xiri' ||
+                        clickedTopic === 'walkthrough' ||
+                        clickedUrl.toLowerCase().includes('janitorial-rfp');
+
+                    if (isHighIntent) {
+                        selectedBranch = 'high_intent_evaluator';
+                        branchTemplateId = 'dental_branch_high_intent';
+                        branchDelayDays = 3;
+                    } else if (clickedTopic === 'cost') {
+                        selectedBranch = 'cost_curious';
+                        branchTemplateId = 'dental_branch_cost';
+                        branchDelayDays = 5;
+                    } else if (['quality', 'chair_care', 'trust', 'switching'].includes(clickedTopic)) {
+                        selectedBranch = 'quality_switching';
+                        branchTemplateId = 'dental_branch_quality';
+                        branchDelayDays = 5;
+                    }
+
+                    if (selectedBranch) {
+                        contactEngagement.behaviorBranch = selectedBranch;
+                        contactEngagement['emailEngagement.behaviorBranch'] = selectedBranch;
+                    }
+
+                    // Enqueue branch email at most once per contact if template exists
+                    if (selectedBranch && branchTemplateId && !sentBranches.includes(branchTemplateId)) {
+                        try {
+                            const branchTmplSnap = await db.collection('templates').doc(branchTemplateId).get();
+                            if (branchTmplSnap.exists) {
+                                const branchSendAt = buildScheduledDate(new Date(), branchDelayDays);
+
+                                // Push any pending main-spine task out >= 14 days past branch send so we never double-email
+                                const pendingSnap = await db.collection('outreach_queue')
+                                    .where('leadId', '==', entityId)
+                                    .where('status', '==', 'PENDING')
+                                    .get();
+
+                                const minMainSpineDate = buildScheduledDate(branchSendAt, 14);
+                                for (const pDoc of pendingSnap.docs) {
+                                    const pData = pDoc.data();
+                                    const pContactId = pData.contactId || pData.metadata?.contactId;
+                                    if (pContactId && pContactId !== resolvedContactId) continue;
+                                    if (pData.metadata?.isBehavioralBranch) continue;
+                                    const curSched = pData.scheduledAt?.toDate ? pData.scheduledAt.toDate() : null;
+                                    if (!curSched || curSched < minMainSpineDate) {
+                                        await pDoc.ref.update({
+                                            scheduledAt: admin.firestore.Timestamp.fromDate(minMainSpineDate),
+                                            updatedAt: new Date(),
+                                        });
+                                    }
+                                }
+
+                                await enqueueTask(db, {
+                                    leadId: entityId,
+                                    contactId: resolvedContactId,
+                                    type: 'SEND',
+                                    scheduledAt: admin.firestore.Timestamp.fromDate(branchSendAt),
+                                    metadata: {
+                                        contactId: resolvedContactId,
+                                        email: contactDocData.email || event?.data?.to?.[0] || '',
+                                        contactName: `${contactDocData.firstName || ''} ${contactDocData.lastName || ''}`.trim() || 'there',
+                                        businessName: contactDocData.companyName || '',
+                                        templateId: branchTemplateId,
+                                        stepLabel: `Branch: ${selectedBranch}`,
+                                        isBehavioralBranch: true,
+                                        behaviorBranch: selectedBranch,
+                                        skipSequenceChain: true,
+                                        triggeredByUrl: normalizedClick?.path || clickedUrl,
+                                        triggeredByTemplateId: resolvedTemplateId || null,
+                                        senderId: 'sales',
+                                    },
+                                });
+
+                                contactEngagement['emailEngagement.sentBranches'] = admin.firestore.FieldValue.arrayUnion(branchTemplateId);
+                                if (selectedBranch === 'high_intent_evaluator') {
+                                    // Back off main spine to ~45-day cadence after high-intent walkthrough invite
+                                    contactEngagement['emailEngagement.paceOverrideDays'] = 45;
+                                }
+
+                                await db.collection('lead_activities').add({
+                                    leadId: entityId,
+                                    contactId: resolvedContactId,
+                                    type: 'BEHAVIOR_BRANCH_TRIGGERED',
+                                    description: `Click on ${normalizedClick?.path || clickedUrl} (${clickedTopic}) triggered "${selectedBranch}" → queued ${branchTemplateId} for ${branchSendAt.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}.`,
+                                    createdAt: new Date(),
+                                    metadata: {
+                                        behaviorBranch: selectedBranch,
+                                        branchTemplateId,
+                                        clickedTopic,
+                                        clickedPath: normalizedClick?.path || clickedUrl,
+                                        scheduledAt: branchSendAt.toISOString(),
+                                    },
+                                });
+
+                                logger.info(`[BehaviorBranch] Queued ${branchTemplateId} (${selectedBranch}) for contact ${resolvedContactId} at ${branchSendAt.toISOString()}`);
+                            }
+                        } catch (branchErr) {
+                            logger.warn(`[BehaviorBranch] Failed to queue branch ${branchTemplateId}:`, branchErr);
+                        }
+                    }
+                }
             }
 
             try {
@@ -513,42 +720,38 @@ export const resendWebhook = onRequest({
             }
         }
 
-        // ─── Template Stats Tracking (for A/B testing analytics) ───
+        // ─── Template Stats & HubSpot-Grade Campaign CTR/CTOR Tracking ───
         try {
-            let templateId: string | null = null;
-
-            // Path 1: Read templateId from Resend tags
-            if (tags) {
-                const getTag = (key: string): string | null => {
-                    if (typeof tags === 'object' && !Array.isArray(tags) && tags[key]) return tags[key];
-                    if (Array.isArray(tags)) {
-                        const found = tags.find((t: any) => t.name === key);
-                        return found?.value || null;
-                    }
-                    return null;
-                };
-                templateId = getTag('templateId');
-            }
-
-            // Path 2: Fallback — query activity to find templateId (legacy emails without tag)
-            if (!templateId) {
-                const sentActivity = await db.collection(activitiesCollection)
-                    .where('metadata.resendId', '==', emailId)
-                    .limit(1)
-                    .get();
-
-                if (!sentActivity.empty) {
-                    templateId = sentActivity.docs[0].data().metadata?.templateId || null;
-                }
-            }
-
+            const templateId = resolvedTemplateId;
             if (templateId) {
-                const statsField = mapping.deliveryStatus; // delivered, opened, clicked, bounced
+                const statsField = isUnsubscribeClick ? 'unsubscribed' : mapping.deliveryStatus;
                 await db.collection('templates').doc(templateId).update({
                     [`stats.${statsField}`]: admin.firestore.FieldValue.increment(1),
                     'stats.lastUpdated': new Date(),
-                });
-                logger.info(`Template ${templateId}: stats.${statsField} incremented`);
+                }).catch(() => {});
+
+                const metricEventMap: Record<string, 'delivered' | 'opened' | 'clicked' | 'bounced' | 'complained' | 'unsubscribed'> = {
+                    'email.delivered': 'delivered',
+                    'email.opened': 'opened',
+                    'email.clicked': isUnsubscribeClick ? 'unsubscribed' : 'clicked',
+                    'email.bounced': 'bounced',
+                    'email.complained': 'complained',
+                };
+                const metricEvent = metricEventMap[eventType];
+                if (metricEvent) {
+                    await recordCampaignMetric(db, templateId, metricEvent, {
+                        isUnique: isUniqueCampaignEvent,
+                        ...(metricEvent === 'clicked' && clickedUrl
+                            ? {
+                                clickedUrl,
+                                topic: clickedTopic || undefined,
+                                isUniqueLinkClick,
+                            }
+                            : {}),
+                    });
+                }
+
+                logger.info(`Template ${templateId}: HubSpot campaign metric recorded (${metricEvent}, unique=${isUniqueCampaignEvent})`);
             }
         } catch (statsErr) {
             // Non-critical — don't fail the webhook over stats

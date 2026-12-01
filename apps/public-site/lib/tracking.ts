@@ -103,6 +103,13 @@ export interface AttributionSnapshot {
     firstTouchTimestamp: string;
 }
 
+export interface EmailTouchpoint {
+    campaign: string;
+    topic: string | null;
+    url: string;
+    timestamp: string;
+}
+
 export interface LeadAttributionPayload {
     source: string;
     formSource: string;
@@ -126,6 +133,8 @@ export interface LeadAttributionPayload {
     msclkid: string | null;
     fbclid: string | null;
     liFatId: string | null;
+    emailContactId: string | null;
+    emailTouchpoints: EmailTouchpoint[];
     pagesVisited: string[];
     pageCount: number;
     visitCount: number;
@@ -164,6 +173,8 @@ const LAST_TOUCH_STORAGE_KEY = 'xiri_last_touch_attribution_v1';
 const SESSION_JOURNEY_KEY = 'xiri_session_journey_v1';
 const VISIT_COUNT_KEY = 'xiri_visit_count_v1';
 const VISIT_COUNTED_SESSION_KEY = 'xiri_visit_counted_v1';
+const EMAIL_CONTACT_ID_KEY = 'xiri_email_xid_v1';
+const EMAIL_TOUCHPOINTS_KEY = 'xiri_email_touchpoints_v1';
 const FIRST_TOUCH_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
 // Custom Event for Debug Overlay
@@ -613,9 +624,83 @@ function readStoredSnapshot(storage: Storage, key: string): AttributionSnapshot 
     }
 }
 
+function getStoredEmailContactId(): string | null {
+    if (typeof window === 'undefined') return null;
+    try {
+        const val = localStorage.getItem(EMAIL_CONTACT_ID_KEY);
+        return val && val.trim() ? val.trim() : null;
+    } catch {
+        return null;
+    }
+}
+
+function getStoredEmailTouchpoints(): EmailTouchpoint[] {
+    if (typeof window === 'undefined') return [];
+    try {
+        const raw = localStorage.getItem(EMAIL_TOUCHPOINTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function captureEmailJourneyParams(): void {
+    if (typeof window === 'undefined') return;
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const xid = (params.get('xid') || '').trim().slice(0, 128);
+        const utmSource = (params.get('utm_source') || '').trim().toLowerCase();
+        const utmMedium = (params.get('utm_medium') || '').trim().toLowerCase();
+        const utmCampaign = (params.get('utm_campaign') || '').trim().slice(0, 150);
+        const utmContent = (params.get('utm_content') || '').trim().slice(0, 80);
+
+        if (xid && /^[a-zA-Z0-9_-]{4,128}$/.test(xid)) {
+            localStorage.setItem(EMAIL_CONTACT_ID_KEY, xid);
+            if (typeof (window as any).clarity === 'function') {
+                try {
+                    (window as any).clarity('set', 'email_contact_id', xid);
+                } catch {
+                    // ignore clarity errors
+                }
+            }
+        }
+
+        const isEmailLanding = Boolean(xid) || utmMedium === 'email' || utmSource === 'email_journey';
+        if (isEmailLanding) {
+            const currentPath = window.location.pathname || '/';
+            const nowIso = new Date().toISOString();
+            const existing = getStoredEmailTouchpoints();
+            const last = existing[existing.length - 1];
+            const isRecentDuplicate =
+                last &&
+                last.campaign === (utmCampaign || 'email') &&
+                last.url === currentPath &&
+                Date.now() - new Date(last.timestamp).getTime() < 5 * 60 * 1000;
+
+            if (!isRecentDuplicate) {
+                const updated = [
+                    ...existing,
+                    {
+                        campaign: utmCampaign || 'email',
+                        topic: utmContent || null,
+                        url: currentPath,
+                        timestamp: nowIso,
+                    },
+                ].slice(-25);
+                localStorage.setItem(EMAIL_TOUCHPOINTS_KEY, JSON.stringify(updated));
+            }
+        }
+    } catch {
+        // ignore storage errors
+    }
+}
+
 export function captureFirstTouchAttribution(): AttributionSnapshot | null {
     if (typeof window === 'undefined') return null;
     try {
+        captureEmailJourneyParams();
         incrementVisitCountIfNewSession();
         const currentSnapshot = buildSnapshotFromCurrentPage();
 
@@ -735,6 +820,8 @@ export function buildLeadAttributionPayload(options?: {
         msclkid: primary?.msclkid || null,
         fbclid: primary?.fbclid || null,
         liFatId: primary?.liFatId || null,
+        emailContactId: getStoredEmailContactId(),
+        emailTouchpoints: getStoredEmailTouchpoints(),
         pagesVisited: journey.length > 0 ? journey : [conversionPage].filter(Boolean),
         pageCount: Math.max(journey.length, 1),
         visitCount,

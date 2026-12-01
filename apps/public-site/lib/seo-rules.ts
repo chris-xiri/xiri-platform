@@ -8,6 +8,7 @@ export const SEO_ROBOTS_DISALLOW = [
 
 export const SITEMAP_STATIC_ROUTES = [
     "",
+    "/why-xiri",
     "/case-studies/ubs-arena-georgia-pacific",
     "/contractors",
     "/directory/locations",

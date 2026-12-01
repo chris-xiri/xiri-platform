@@ -6,6 +6,8 @@ import { skipToWeekday, DEFAULT_SEND_HOUR_UTC, buildScheduledDate, isUsBusinessH
 import { sendEmail, parseAddress } from "../utils/emailUtils";
 import { getFacilityPhrases, cleanBusinessName, isOrthodonticPractice } from '@xiri/shared';
 import { extractContactFirstName } from "../utils/leadSequenceEngine";
+import { decorateEmailLinksWithTracking, recordCampaignMetric } from "../utils/emailAttribution";
+import { sendLeadChatNotification } from "../utils/leadChatWebhook";
 
 // ── Smart fallbacks for unresolved merge variables ─────────────────
 const SMART_FALLBACKS: Record<string, string> = {
@@ -139,22 +141,37 @@ export const processOutreachQueue = onSchedule({
 
     const isLeadSendWindow = etHour >= 9 && etHour < 16;
 
-    // ── Max Daily Outreach Limit Guard (default 25 per weekday) ──
+    // ── Resend Free Plan Daily (85/day) & Monthly (2,800/mo, alert at 2,400) Guard ──
     const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    let maxDailyOutreach = 25;
+    const monthStr = todayStr.slice(0, 7); // YYYY-MM
+    let maxDailyOutreach = 85;
+    let maxMonthlyOutreach = 2800;
+    let monthlySoftAlertThreshold = 2400;
     try {
         const configDoc = await db.collection("prospecting_config").doc("default").get();
-        if (configDoc.exists && typeof configDoc.data()?.maxDailyOutreach === 'number') {
-            maxDailyOutreach = configDoc.data()!.maxDailyOutreach;
+        if (configDoc.exists) {
+            const cfg = configDoc.data()!;
+            if (typeof cfg.maxDailyOutreach === 'number') maxDailyOutreach = cfg.maxDailyOutreach;
+            if (typeof cfg.maxMonthlyOutreach === 'number') maxMonthlyOutreach = cfg.maxMonthlyOutreach;
+            if (typeof cfg.monthlySoftAlertThreshold === 'number') monthlySoftAlertThreshold = cfg.monthlySoftAlertThreshold;
         }
     } catch (cfgErr) {
-        logger.warn("[OutreachWorker] Could not read maxDailyOutreach, defaulting to 25:", cfgErr);
+        logger.warn("[OutreachWorker] Could not read outreach caps, using Resend Free defaults (85/day, 2800/mo):", cfgErr);
     }
 
     const dailyStatsRef = db.collection("prospecting_config").doc("outreach_daily_stats");
-    const dailyStatsDoc = await dailyStatsRef.get();
+    const monthlyStatsRef = db.collection("prospecting_config").doc("outreach_monthly_stats");
+    const [dailyStatsDoc, monthlyStatsDoc] = await Promise.all([dailyStatsRef.get(), monthlyStatsRef.get()]);
     const statsData = dailyStatsDoc.exists ? dailyStatsDoc.data() : null;
+    const monthlyData = monthlyStatsDoc.exists ? monthlyStatsDoc.data() : null;
     let sentToday = statsData?.date === todayStr ? (statsData?.sentCount || 0) : 0;
+    let sentThisMonth = monthlyData?.month === monthStr ? (monthlyData?.sentCount || 0) : 0;
+
+    if (sentThisMonth >= maxMonthlyOutreach) {
+        logger.warn(`[OutreachWorker] Monthly Resend Free guard reached (${sentThisMonth}/${maxMonthlyOutreach} in ${monthStr}). Holding outreach until next month or plan upgrade.`);
+        await maybeAlertResendMonthlyThreshold(monthStr, sentThisMonth, maxMonthlyOutreach, monthlySoftAlertThreshold);
+        return;
+    }
 
     if (sentToday >= maxDailyOutreach) {
         logger.info(`[OutreachWorker] Daily outreach cap reached (${sentToday}/${maxDailyOutreach} sent on ${todayStr}). Deferring remaining queue items to next weekday.`);
@@ -168,7 +185,7 @@ export const processOutreachQueue = onSchedule({
             return;
         }
 
-        logger.info(`Found ${tasks.length} tasks to process (${sentToday}/${maxDailyOutreach} sent today).`);
+        logger.info(`Found ${tasks.length} tasks to process (${sentToday}/${maxDailyOutreach} today, ${sentThisMonth}/${maxMonthlyOutreach} in ${monthStr}).`);
 
         for (const task of tasks) {
             try {
@@ -178,9 +195,9 @@ export const processOutreachQueue = onSchedule({
                     continue;
                 }
 
-                // Check daily outreach cap BEFORE claiming lead tasks so nothing gets stuck IN_PROGRESS
-                if (task.leadId && sentToday >= maxDailyOutreach) {
-                    logger.info(`[OutreachWorker] Daily outreach cap reached (${sentToday}/${maxDailyOutreach}). Deferring remaining lead tasks.`);
+                // Check daily & monthly outreach caps BEFORE claiming lead tasks so nothing gets stuck IN_PROGRESS
+                if (task.leadId && (sentToday >= maxDailyOutreach || sentThisMonth >= maxMonthlyOutreach)) {
+                    logger.info(`[OutreachWorker] Outreach cap reached (today=${sentToday}/${maxDailyOutreach}, month=${sentThisMonth}/${maxMonthlyOutreach}). Deferring remaining lead tasks.`);
                     continue;
                 }
 
@@ -192,9 +209,16 @@ export const processOutreachQueue = onSchedule({
                 }
 
                 if (task.leadId) {
-                    // ── Lead Outreach (template + engagement-branched funnel) ──
-                    const didSend = await handleLeadSend(task);
-                    if (didSend) sentToday++;
+                    // ── Lead Outreach (6-month content journey + behavioral branches) ──
+                    const didSend = await handleLeadSend(task, {
+                        monthStr,
+                        maxMonthlyOutreach,
+                        monthlySoftAlertThreshold,
+                    });
+                    if (didSend) {
+                        sentToday++;
+                        sentThisMonth++;
+                    }
                 } else {
                     // ── Vendor Outreach (existing) ──
                     if (task.type === 'GENERATE') {
@@ -673,7 +697,96 @@ function renderLeadEmailHtml(body: string): string {
     return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; font-size: 14px; line-height: 1.7;">${withAllLinks.replace(/\n/g, '<br/>')}</div>`;
 }
 
-async function handleLeadSend(task: QueueItem): Promise<boolean> {
+/**
+ * Atomically check & fire once-per-month Resend Free alerts (80% soft warning & 100% hard pause)
+ * via BOTH Google Chat and email to chris@xiri.ai.
+ */
+async function maybeAlertResendMonthlyThreshold(
+    monthStr: string,
+    sentThisMonth: number,
+    maxMonthlyOutreach: number,
+    softAlertThreshold: number,
+): Promise<void> {
+    const crossedHard = sentThisMonth >= maxMonthlyOutreach;
+    const crossedSoft = sentThisMonth >= softAlertThreshold;
+    if (!crossedSoft && !crossedHard) return;
+
+    const monthlyStatsRef = db.collection("prospecting_config").doc("outreach_monthly_stats");
+    let alertLevel: 'hard' | 'soft' | null = null;
+
+    try {
+        await db.runTransaction(async (txn) => {
+            const snap = await txn.get(monthlyStatsRef);
+            const data = snap.exists && snap.data()?.month === monthStr ? snap.data()! : { month: monthStr, sentCount: sentThisMonth };
+
+            if (crossedHard && !data.alerted100) {
+                alertLevel = 'hard';
+                txn.set(monthlyStatsRef, { month: monthStr, alerted100: true, alerted80: true, lastAlertAt: new Date() }, { merge: true });
+            } else if (crossedSoft && !data.alerted80) {
+                alertLevel = 'soft';
+                txn.set(monthlyStatsRef, { month: monthStr, alerted80: true, lastAlertAt: new Date() }, { merge: true });
+            }
+        });
+    } catch (err) {
+        logger.warn('[ResendGuard] Failed to check/set monthly alert flag:', err);
+        return;
+    }
+
+    if (!alertLevel) return;
+
+    const isHard = alertLevel === 'hard';
+    const pct = Math.round((sentThisMonth / 3000) * 100);
+    const title = isHard
+        ? `🛑 Resend Free Cap Reached (${sentThisMonth}/${maxMonthlyOutreach})`
+        : `⚠️ Resend Free Approaching Cap (${sentThisMonth}/3,000 — ${pct}%)`;
+    const subtitle = isHard
+        ? `Outbound email journey PAUSED for ${monthStr} to protect transactional headroom`
+        : `Monthly outbound volume crossed ${softAlertThreshold.toLocaleString()} emails in ${monthStr}`;
+    const bodyNote = isHard
+        ? `We've sent ${sentThisMonth.toLocaleString()} outreach emails in ${monthStr} (hard pause at ${maxMonthlyOutreach.toLocaleString()} to leave 200 emails for transactional alerts on Resend Free's 3,000/mo plan). Upgrade to Resend Pro ($20/mo for 50,000/mo) and raise maxMonthlyOutreach in prospecting_config/default to resume immediately.`
+        : `We've sent ${sentThisMonth.toLocaleString()} outreach emails in ${monthStr} (${pct}% of Resend Free's 3,000/mo limit). Outbound will automatically pause at ${maxMonthlyOutreach.toLocaleString()} to protect transactional emails. Consider upgrading to Resend Pro ($20/mo for 50,000/mo) when ready.`;
+
+    try {
+        await sendLeadChatNotification({
+            cardId: `resend-cap-${monthStr}-${alertLevel}`,
+            title,
+            subtitle,
+            fallbackText: `${title}: ${bodyNote}`,
+            source: 'Resend Free Monthly Guard',
+            notes: bodyNote,
+            crmUrl: 'https://resend.com/settings/billing',
+        });
+    } catch (chatErr) {
+        logger.warn('[ResendGuard] Google Chat alert failed:', chatErr);
+    }
+
+    try {
+        await db.collection('mail_queue').add({
+            to: 'chris@xiri.ai',
+            subject: title,
+            templateType: 'system_alert',
+            templateData: {
+                html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 580px; color: #1e293b; line-height: 1.6;">
+                    <h2 style="margin: 0 0 8px;">${title}</h2>
+                    <p style="color: #475569; margin: 0 0 16px;">${subtitle}</p>
+                    <p>${bodyNote}</p>
+                    <p style="margin-top: 20px;"><a href="https://resend.com/settings/billing" style="background: #0284c7; color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600;">Open Resend Billing</a></p>
+                </div>`,
+            },
+            status: 'pending',
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+    } catch (mailErr) {
+        logger.warn('[ResendGuard] Email alert queue write failed:', mailErr);
+    }
+
+    logger.warn(`[ResendGuard] Fired ${alertLevel} monthly alert (${sentThisMonth}/${maxMonthlyOutreach} in ${monthStr})`);
+}
+
+async function handleLeadSend(
+    task: QueueItem,
+    monthlyQuota?: { monthStr: string; maxMonthlyOutreach: number; monthlySoftAlertThreshold: number }
+): Promise<boolean> {
     logger.info(`[LeadOutreach] Processing task ${task.id} for lead ${task.leadId}`);
 
     // ── Resolve lead document from companies OR leads ──
@@ -753,11 +866,12 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
         engagement.lastEvent === 'clicked'
     );
 
+    const isBehavioralBranch = Boolean(task.metadata?.isBehavioralBranch);
     let resolvedTemplateId = baseTemplateId;
-    let branchTag: 'warm' | 'cold' | 'base' = 'base';
+    let branchTag: 'warm' | 'cold' | 'base' | 'behavioral' = isBehavioralBranch ? 'behavioral' : 'base';
     let templateDoc = null as FirebaseFirestore.DocumentSnapshot | null;
 
-    if (stepIndex >= 1) {
+    if (!isBehavioralBranch && stepIndex >= 1) {
         const branchSuffix = isWarm ? '_warm' : '_cold';
         const candidateId = `${baseTemplateId}${branchSuffix}`;
         const candidateDoc = await db.collection('templates').doc(candidateId).get();
@@ -860,6 +974,13 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
     // Strip duplicate trailing "Best,\nChris" if signature is appended by sendEmail()
     body = body.replace(/\n+(?:Best|Thanks|Regards),?\s*\n+Chris(?:\s+Leung)?\s*$/i, '').trim();
 
+    // Decorate all xiri.ai links with HubSpot-grade UTM + closed-loop contact attribution (`xid`)
+    body = decorateEmailLinksWithTracking(body, {
+        templateId: resolvedTemplateId,
+        sequenceId: task.metadata?.sequenceId || null,
+        contactId: contactId || null,
+    });
+
     const htmlBody = renderLeadEmailHtml(body);
 
     const leadSenderId = task.metadata?.senderId || 'sales';
@@ -934,10 +1055,13 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
         await db.collection('contacts').doc(contactId).set(contactUpdates, { merge: true });
     }
 
-    // ── Increment daily outreach counter atomically (resets cleanly when ET date rolls over) ──
+    // ── Increment daily & monthly outreach counters atomically (Resend Free Guard) ──
     try {
         const todayStr = now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const curMonthStr = monthlyQuota?.monthStr || todayStr.slice(0, 7);
         const statsRef = db.collection("prospecting_config").doc("outreach_daily_stats");
+        const monthlyRef = db.collection("prospecting_config").doc("outreach_monthly_stats");
+
         await db.runTransaction(async (txn) => {
             const snap = await txn.get(statsRef);
             const data = snap.exists ? snap.data()! : {};
@@ -948,11 +1072,35 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
                 lastSentAt: now,
             }, { merge: true });
         });
+
+        let newMonthlyCount = 0;
+        await db.runTransaction(async (txn) => {
+            const snap = await txn.get(monthlyRef);
+            const data = snap.exists ? snap.data()! : {};
+            const isSameMonth = data.month === curMonthStr;
+            const currentCount = isSameMonth ? (data.sentCount || 0) : 0;
+            newMonthlyCount = currentCount + 1;
+            txn.set(monthlyRef, {
+                month: curMonthStr,
+                sentCount: newMonthlyCount,
+                ...(isSameMonth ? {} : { alerted80: false, alerted100: false }),
+                lastSentAt: now,
+            }, { merge: true });
+        });
+
+        if (monthlyQuota) {
+            await maybeAlertResendMonthlyThreshold(
+                curMonthStr,
+                newMonthlyCount,
+                monthlyQuota.maxMonthlyOutreach,
+                monthlyQuota.monthlySoftAlertThreshold,
+            );
+        }
     } catch (counterErr) {
-        logger.warn('Daily outreach counter update failed:', counterErr);
+        logger.warn('Daily/monthly outreach counter update failed:', counterErr);
     }
 
-    // ── Increment template stats.sent ──
+    // ── Increment template stats.sent & HubSpot campaign stats ──
     try {
         await db.collection('templates').doc(resolvedTemplateId).update({
             'stats.sent': admin.firestore.FieldValue.increment(1),
@@ -962,8 +1110,17 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
         logger.warn('Template stats.sent update failed:', statsErr);
     }
 
-    // ── Chain Next Step in Sequence (or Transition to Monthly Nurture) ──
-    if (sequenceId) {
+    try {
+        await recordCampaignMetric(db, resolvedTemplateId, 'sent', {
+            sequenceId,
+            subject,
+        });
+    } catch (campErr) {
+        logger.warn('HubSpot campaign sent metric update failed:', campErr);
+    }
+
+    // ── Chain Next Step in Sequence (skip for one-off behavioral branch emails) ──
+    if (sequenceId && !task.metadata?.skipSequenceChain) {
         try {
             const seqDoc = await db.collection('sequences').doc(sequenceId).get();
             if (seqDoc.exists) {
@@ -974,7 +1131,28 @@ async function handleLeadSend(task: QueueItem): Promise<boolean> {
                 if (nextIndex < steps.length) {
                     const currentDay = steps[stepIndex]?.dayOffset ?? 0;
                     const nextStep = steps[nextIndex];
-                    const deltaDays = Math.max(1, (nextStep.dayOffset ?? (currentDay + 3)) - currentDay);
+                    let deltaDays = Math.max(1, (nextStep.dayOffset ?? (currentDay + 18)) - currentDay);
+
+                    // Branch D (Unengaged Sunset): after 5 touches (~3 months) with 0 opens & 0 clicks,
+                    // automatically stretch cadence to 45 days to protect sender reputation.
+                    const openCount = Number(engagement.openCount || engagement.openedCount || 0);
+                    const clickCount = Number(engagement.clickCount || engagement.clickedCount || 0);
+                    const paceOverrideDays = Number(engagement.paceOverrideDays || 0);
+
+                    if (paceOverrideDays > deltaDays) {
+                        deltaDays = paceOverrideDays;
+                        logger.info(`[LeadOutreach] Applying contact paceOverrideDays=${deltaDays} for ${toEmail}`);
+                    } else if (stepIndex >= 4 && openCount === 0 && clickCount === 0) {
+                        deltaDays = Math.max(deltaDays, 45);
+                        if (contactId) {
+                            await db.collection('contacts').doc(contactId).set({
+                                behaviorBranch: 'unengaged_sunset',
+                                'emailEngagement.behaviorBranch': 'unengaged_sunset',
+                            }, { merge: true }).catch(() => {});
+                        }
+                        logger.info(`[LeadOutreach] Branch D (unengaged_sunset): stretching cadence to ${deltaDays} days for ${toEmail}`);
+                    }
+
                     const nextSendAt = buildScheduledDate(now, deltaDays);
 
                     await enqueueTask(db, {
