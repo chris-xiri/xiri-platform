@@ -1168,6 +1168,18 @@ async function handleLeadSend(
                         logger.info(`[LeadOutreach] Branch D (unengaged_sunset): stretching cadence to ${deltaDays} days for ${toEmail}`);
                     }
 
+                    // Smooth out cascade waves: deterministic -1 to +3 day stagger across 5 weekdays
+                    // so a large Touch 1 batch fans out evenly instead of piling onto one single day.
+                    if (deltaDays >= 7) {
+                        const seedStr = `${contactId || task.leadId || toEmail}:${nextIndex}`;
+                        let hash = 0;
+                        for (let i = 0; i < seedStr.length; i++) {
+                            hash = ((hash * 31) + seedStr.charCodeAt(i)) | 0;
+                        }
+                        const staggerDays = (Math.abs(hash) % 5) - 1; // -1, 0, +1, +2, +3 days
+                        deltaDays = Math.max(7, deltaDays + staggerDays);
+                    }
+
                     const nextSendAt = buildScheduledDate(now, deltaDays);
 
                     await enqueueTask(db, {
