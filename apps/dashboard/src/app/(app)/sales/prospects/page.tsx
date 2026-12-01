@@ -29,8 +29,6 @@ import {
 } from 'lucide-react';
 import type { ProspectingConfig, QueuedProspect, ClientTriggerConfig } from './components/types';
 import { ConfigPanel } from './components/ConfigPanel';
-import { RecommendationsPanel } from './components/RecommendationsPanel';
-import type { RecommendationAction } from './components/RecommendationsPanel';
 import {
     DEFAULT_UI_SDR_PROFILER_PROMPT,
     DEFAULT_UI_SDR_COPYWRITER_PROMPT,
@@ -1030,66 +1028,6 @@ export default function ProspectsPage() {
         }
     };
 
-    // ── Apply/dismiss AI recommendations ────────────────────────────
-
-    const handleApplyRecommendation = async (action: RecommendationAction, id: string) => {
-        const configRef = doc(db, 'prospecting_config', 'default');
-        try {
-            // Apply the recommended mutation to local state + Firestore
-            switch (action.type) {
-                case 'remove_query':
-                    setEditQueries(prev => prev.filter(q => q !== action.query));
-                    await setDoc(configRef, { queries: editQueries.filter(q => q !== action.query) }, { merge: true });
-                    break;
-                case 'add_query':
-                    if (!editQueries.includes(action.query)) {
-                        const next = [...editQueries, action.query];
-                        setEditQueries(next);
-                        await setDoc(configRef, { queries: next }, { merge: true });
-                    }
-                    break;
-                case 'add_queries': {
-                    const next = [...new Set([...editQueries, ...action.queries])];
-                    setEditQueries(next);
-                    await setDoc(configRef, { queries: next }, { merge: true });
-                    break;
-                }
-                case 'remove_location':
-                    setEditLocations(prev => prev.filter(l => l !== action.location));
-                    await setDoc(configRef, { locations: editLocations.filter(l => l !== action.location) }, { merge: true });
-                    break;
-                case 'add_location':
-                    if (!editLocations.includes(action.location)) {
-                        const next = [...editLocations, action.location];
-                        setEditLocations(next);
-                        await setDoc(configRef, { locations: next }, { merge: true });
-                    }
-                    break;
-                case 'add_exclude': {
-                    const next = [...editExclude, action.pattern];
-                    setEditExclude(next);
-                    await setDoc(configRef, { excludePatterns: next }, { merge: true });
-                    break;
-                }
-            }
-            // Mark as applied (same as dismissed — prevents re-showing)
-            handleDismissRecommendation(id);
-            toast({ title: 'Recommendation applied' });
-        } catch (err) {
-            toast({ title: 'Failed to apply recommendation', description: String(err), variant: 'destructive' });
-        }
-    };
-
-    const handleDismissRecommendation = async (id: string) => {
-        const dismissed = [...(config?.dismissedRecommendations || []), id];
-        setConfig(prev => prev ? { ...prev, dismissedRecommendations: dismissed } : prev);
-        try {
-            await setDoc(doc(db, 'prospecting_config', 'default'), { dismissedRecommendations: dismissed }, { merge: true });
-        } catch (err) {
-            console.error('Failed to persist dismissed recommendation:', err);
-        }
-    };
-
     // ── Inline contact edit save ─────────────────────────────────
 
     const handleStartEditContact = (p: QueuedProspect) => {
@@ -1236,15 +1174,6 @@ export default function ProspectsPage() {
                 onResetDentalPrompts={handleResetDentalPrompts}
             />
 
-            {/* AI Recommendations Panel */}
-            {config && (
-                <RecommendationsPanel
-                    config={config}
-                    prospects={prospects}
-                    onApply={handleApplyRecommendation}
-                    onDismiss={handleDismissRecommendation}
-                />
-            )}
             {/* Progress banner */}
             {(polling || (runStatus && runStatus.running)) && runStatus && (
                 <div className="rounded-lg border bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900 p-4">
