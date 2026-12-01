@@ -41,7 +41,61 @@ interface EnrichmentResult {
 }
 
 const TIMEOUT_MS = 15000; // 15s for slow small-biz sites
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+/**
+ * Decode Cloudflare's XOR-obfuscated email hex string (`data-cfemail` or `#<hex>`).
+ */
+function decodeCloudflareEmail(hex: string): string | null {
+    if (!hex || hex.length < 6 || hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+    try {
+        const key = parseInt(hex.slice(0, 2), 16);
+        let decoded = '';
+        for (let i = 2; i < hex.length; i += 2) {
+            const charCode = parseInt(hex.slice(i, i + 2), 16) ^ key;
+            decoded += String.fromCharCode(charCode);
+        }
+        const cleaned = decoded.trim().toLowerCase();
+        return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(cleaned) ? cleaned : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Decode common dental/healthcare website email obfuscations directly from HTML:
+ *   1. Sesame Communications (`<a class="email" rel="local|domain.tld">` or `data-email="local|domain.tld"`)
+ *   2. Cloudflare Email Protection (`data-cfemail="<hex>"` or `/cdn-cgi/l/email-protection#<hex>`)
+ *   3. HTML-entity `@` (`&#64;`, `&#x40;`, `&commat;`)
+ */
+function decodeObfuscatedEmails(html: string): string[] {
+    if (!html) return [];
+    const found = new Set<string>();
+
+    // 1. Sesame Communications pipe-delimited emails: rel="nhportho|gmail.com" / data-email="user|domain.com"
+    const sesameRe = /(?:rel|data-email)=["']([a-zA-Z0-9._%+-]+)\|([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})["']/gi;
+    let m: RegExpExecArray | null;
+    while ((m = sesameRe.exec(html)) !== null) {
+        const candidate = `${m[1]}@${m[2]}`.trim().toLowerCase();
+        if (candidate.includes('@')) found.add(candidate);
+    }
+
+    // 2. Cloudflare email protection hex strings
+    const cfRe = /(?:data-cfemail=["']|email-protection#)([0-9a-fA-F]{6,})/gi;
+    while ((m = cfRe.exec(html)) !== null) {
+        const decoded = decodeCloudflareEmail(m[1]);
+        if (decoded) found.add(decoded);
+    }
+
+    // 3. HTML entity-encoded '@' (&#64;, &#x40;, &commat;)
+    const entityDecoded = html.replace(/&#0*64;|&#x0*40;|&commat;/gi, '@');
+    if (entityDecoded !== html) {
+        const entityMatches = entityDecoded.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+        for (const em of entityMatches) found.add(em.trim().toLowerCase());
+    }
+
+    return Array.from(found);
+}
 
 /**
  * Fetch a page with error handling and timeout
@@ -49,7 +103,13 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 async function fetchPage(url: string): Promise<{ html: string; $: cheerio.CheerioAPI } | null> {
     try {
         const response = await fetch(url, {
-            headers: { 'User-Agent': USER_AGENT },
+            headers: {
+                'User-Agent': USER_AGENT,
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9',
+                'Cache-Control': 'no-cache',
+            },
+            redirect: 'follow',
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok) return null;
@@ -98,6 +158,7 @@ export async function scrapeWebsite(
 
             additionalPageCache.push({ url: pageUrl, $: page.$, html: page.html });
 
+            const pageStructured = extractStructuredData(page.$);
             const pagePatterns = extractFromPatterns(page.$, page.html);
             const pageLinks = extractMailtoAndTel(page.$);
 
@@ -106,8 +167,9 @@ export async function scrapeWebsite(
 
             contactPageResults.push({
                 ...pagePatterns,
-                email: pageLinks.email || pagePatterns.email,
-                phone: pageLinks.phone || pagePatterns.phone,
+                email: pageStructured.email || pageLinks.email || pagePatterns.email,
+                phone: pageStructured.phone || pageLinks.phone || pagePatterns.phone,
+                address: pageStructured.address || pagePatterns.address,
             });
 
             allAdditionalHtml += `\n<!-- PAGE: ${pageUrl} -->\n` + page.html + '\n';
@@ -249,14 +311,29 @@ function extractMailtoAndTel($: cheerio.CheerioAPI): { email?: string; phone?: s
 
     // mailto: links — prefer personal over generic
     const allMailtos: { email: string; isPersonal: boolean }[] = [];
+    const pushEmail = (rawAddr: string) => {
+        const addr = rawAddr.replace(/^mailto:/i, '').split('?')[0].trim().toLowerCase();
+        if (!addr.match(/^(noreply|no-reply|support|webmaster|bounce|mailer-daemon)@/i) && addr.includes('@')) {
+            const isPersonal = !addr.match(/^(info|contact|hello|office|admin|sales|team|service|services|marketing)@/i);
+            allMailtos.push({ email: addr, isPersonal });
+        }
+    };
+
     $('a[href^="mailto:"]').each((_, elem) => {
         const href = $(elem).attr('href');
-        if (href) {
-            const addr = href.replace('mailto:', '').split('?')[0].trim().toLowerCase();
-            if (!addr.match(/^(noreply|no-reply|support|webmaster|bounce|mailer-daemon)@/i) && addr.includes('@')) {
-                const isPersonal = !addr.match(/^(info|contact|hello|office|admin|sales|team|service|services|marketing)@/i);
-                allMailtos.push({ email: addr, isPersonal });
-            }
+        if (href) pushEmail(href);
+    });
+
+    // Also inspect Sesame (`rel="user|domain.com"`) & Cloudflare (`data-cfemail`) anchors
+    $('a[rel*="|"], a[data-email*="|"], [data-cfemail]').each((_, elem) => {
+        const rel = $(elem).attr('rel') || $(elem).attr('data-email') || '';
+        const pipeMatch = rel.match(/^([a-zA-Z0-9._%+-]+)\|([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/);
+        if (pipeMatch) pushEmail(`${pipeMatch[1]}@${pipeMatch[2]}`);
+
+        const cfHex = $(elem).attr('data-cfemail');
+        if (cfHex) {
+            const decoded = decodeCloudflareEmail(cfHex);
+            if (decoded) pushEmail(decoded);
         }
     });
 
@@ -307,7 +384,14 @@ function extractStructuredData($: cheerio.CheerioAPI): Partial<ScrapedData> {
     data.phone = $('meta[property="og:phone_number"]').attr('content') ||
         $('meta[name="contact:phone"]').attr('content');
 
-    // Schema.org structured data (check for arrays too)
+    // Schema.org structured data (handles @graph arrays, array @type, and medical/dental schemas)
+    const ACCEPTED_SCHEMA_TYPES = new Set([
+        'Organization', 'LocalBusiness', 'MedicalBusiness', 'Dentist', 'MedicalClinic',
+        'MedicalOrganization', 'Physician', 'HealthAndBeautyBusiness', 'DiagnosticLab',
+        'Hospital', 'CleaningService', 'ProfessionalService', 'HomeAndConstructionBusiness',
+        'ContactPoint',
+    ]);
+
     $('script[type="application/ld+json"]').each((_, elem) => {
         try {
             let jsonItems = JSON.parse($(elem).html() || '{}');
@@ -316,19 +400,42 @@ function extractStructuredData($: cheerio.CheerioAPI): Partial<ScrapedData> {
             if (!Array.isArray(jsonItems)) jsonItems = [jsonItems];
 
             for (const json of jsonItems) {
-                const type = json['@type'];
-                if (type === 'Organization' || type === 'LocalBusiness' ||
-                    type === 'CleaningService' || type === 'ProfessionalService' ||
-                    type === 'HomeAndConstructionBusiness') {
-                    data.email = data.email || json.email;
-                    data.phone = data.phone || json.telephone;
-                    data.businessName = data.businessName || json.name;
-                    if (json.address) {
-                        data.address = typeof json.address === 'string'
-                            ? json.address
-                            : [json.address.streetAddress, json.address.addressLocality,
-                            json.address.addressRegion, json.address.postalCode]
-                                .filter(Boolean).join(', ');
+                if (!json || typeof json !== 'object') continue;
+                const rawType = json['@type'];
+                const types: string[] = Array.isArray(rawType) ? rawType : rawType ? [String(rawType)] : [];
+                const isBusinessNode = types.some(t => ACCEPTED_SCHEMA_TYPES.has(t));
+
+                if (isBusinessNode || json.email) {
+                    const rawEmail = typeof json.email === 'string'
+                        ? json.email.replace(/^mailto:/i, '').trim()
+                        : Array.isArray(json.email) && typeof json.email[0] === 'string'
+                            ? json.email[0].replace(/^mailto:/i, '').trim()
+                            : undefined;
+                    if (rawEmail && rawEmail.includes('@')) {
+                        data.email = data.email || rawEmail;
+                    }
+                    // Also check nested contactPoint.email
+                    const contactPoints = Array.isArray(json.contactPoint)
+                        ? json.contactPoint
+                        : json.contactPoint ? [json.contactPoint] : [];
+                    for (const cp of contactPoints) {
+                        if (!data.email && typeof cp?.email === 'string' && cp.email.includes('@')) {
+                            data.email = cp.email.replace(/^mailto:/i, '').trim();
+                        }
+                        if (!data.phone && typeof cp?.telephone === 'string') {
+                            data.phone = cp.telephone;
+                        }
+                    }
+                    if (isBusinessNode) {
+                        data.phone = data.phone || json.telephone;
+                        data.businessName = data.businessName || json.name;
+                        if (json.address) {
+                            data.address = typeof json.address === 'string'
+                                ? json.address
+                                : [json.address.streetAddress, json.address.addressLocality,
+                                json.address.addressRegion, json.address.postalCode]
+                                    .filter(Boolean).join(', ');
+                        }
                     }
                 }
             }
@@ -358,7 +465,7 @@ function extractFromPatterns($: cheerio.CheerioAPI, html: string): Partial<Scrap
 
     // Email regex — exclude common junk but keep business-relevant emails
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-    const emails = visibleHtml.match(emailRegex) || [];
+    const emails = [...(visibleHtml.match(emailRegex) || []), ...decodeObfuscatedEmails(visibleHtml)];
     const personalEmails = emails.filter(email =>
         !email.match(/^(info|admin|noreply|no-reply|support|hello|contact|webmaster|sales|marketing)@/i) &&
         !email.includes('example.com') &&
@@ -636,7 +743,7 @@ function extractDecisionMakersFromPages(
 function extractAllEmails(html: string): { email: string; type: 'personal' | 'generic' }[] {
     const visible = stripNonVisibleContent(html);
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-    const rawMatches = visible.match(emailRegex) || [];
+    const rawMatches = [...(visible.match(emailRegex) || []), ...decodeObfuscatedEmails(visible)];
     const seen = new Set<string>();
     const results: { email: string; type: 'personal' | 'generic' }[] = [];
 
