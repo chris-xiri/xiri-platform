@@ -412,6 +412,8 @@ export interface SendEmailOptions {
     templateId?: string;
     /** contactId to tag on the email for zero-lookup webhook resolution. */
     contactId?: string;
+    /** Optional A/B test variant ID ('A' | 'B') tagged on Resend for per-variant CTR tracking. */
+    variantId?: string;
     /** Schedule delivery at a future time (Resend Pro native scheduling). */
     scheduledAt?: Date;
     attachments?: any[];
@@ -464,6 +466,7 @@ export async function sendEmail(
         if (resolvedTemplateId) tags.push({ name: 'templateId', value: resolvedTemplateId });
         // contactId tag enables webhook resolution without a secondary DB fetch
         if (resolvedContactId) tags.push({ name: 'contactId', value: resolvedContactId });
+        if (options?.variantId) tags.push({ name: 'variantId', value: options.variantId });
 
         // Build Resend List-Unsubscribe header for one-click unsubscribe
         const headers: Record<string, string> = {};

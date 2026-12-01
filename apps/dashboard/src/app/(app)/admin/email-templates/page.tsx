@@ -19,10 +19,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
     Loader2, Save, Mail, Eye, EyeOff, ChevronDown, ChevronUp,
-    Check, Plus, Trash2, Search, Rocket,
+    Check, Plus, Trash2, Search, Rocket, BarChart3,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import SequenceBuilder from "@/components/email/SequenceBuilder";
+import EmailCampaignAnalytics from "@/components/email/EmailCampaignAnalytics";
 
 interface EmailTemplate {
     id: string;
@@ -48,7 +49,16 @@ function extractMergeFields(text: string): string[] {
 export default function EmailTemplatesPage() {
     const [allTemplates, setAllTemplates] = useState<EmailTemplate[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'sequences' | 'templates'>('sequences');
+    const [activeTab, setActiveTab] = useState<'analytics' | 'sequences' | 'templates'>('analytics');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const tab = new URLSearchParams(window.location.search).get('tab');
+            if (tab === 'analytics' || tab === 'sequences' || tab === 'templates') {
+                setActiveTab(tab);
+            }
+        }
+    }, []);
 
     // Templates tab state
     const [searchQuery, setSearchQuery] = useState("");
@@ -313,6 +323,17 @@ export default function EmailTemplatesPage() {
                 {/* ─── Tab Switcher ─── */}
                 <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-fit">
                     <button
+                        onClick={() => setActiveTab('analytics')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                            activeTab === 'analytics'
+                                ? 'bg-background shadow-sm text-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        <BarChart3 className="w-4 h-4" />
+                        Analytics &amp; A/B Tests
+                    </button>
+                    <button
                         onClick={() => setActiveTab('sequences')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
                             activeTab === 'sequences'
@@ -337,7 +358,9 @@ export default function EmailTemplatesPage() {
                     </button>
                 </div>
 
-                {activeTab === 'sequences' ? (
+                {activeTab === 'analytics' ? (
+                    <EmailCampaignAnalytics />
+                ) : activeTab === 'sequences' ? (
                     <SequenceBuilder />
                 ) : (
                     <>

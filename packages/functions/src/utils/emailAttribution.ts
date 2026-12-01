@@ -1,4 +1,25 @@
 import * as admin from "firebase-admin";
+import * as crypto from "crypto";
+
+export type AbVariantId = "A" | "B";
+
+/**
+ * Deterministic 50/50 (or custom weighted) A/B assignment hashed by contactId + experimentId
+ * so the same contact always maps cleanly and population splits evenly.
+ */
+export function assignAbVariant(
+    subjectKey: string,
+    experimentId: string,
+    weightA = 50
+): AbVariantId {
+    const hash = crypto
+        .createHash("sha256")
+        .update(`${experimentId}::${subjectKey}`)
+        .digest();
+    const bucket = hash.readUInt32BE(0) % 100;
+    const clampedWeightA = Math.max(0, Math.min(100, Math.round(weightA)));
+    return bucket < clampedWeightA ? "A" : "B";
+}
 
 export type EmailLinkTopic =
     | "quality"
@@ -70,6 +91,7 @@ export function decorateEmailLinksWithTracking(
         sequenceId?: string | null;
         contactId?: string | null;
         topic?: string | null;
+        variantId?: string | null;
     }
 ): string {
     if (!body) return body;
@@ -93,6 +115,9 @@ export function decorateEmailLinksWithTracking(
             }
             if (!parsed.searchParams.has("utm_content") && topic) {
                 parsed.searchParams.set("utm_content", topic);
+            }
+            if (ctx.variantId && !parsed.searchParams.has("utm_term")) {
+                parsed.searchParams.set("utm_term", `var_${ctx.variantId}`);
             }
             if (ctx.contactId && !parsed.searchParams.has("xid")) {
                 parsed.searchParams.set("xid", ctx.contactId);
@@ -139,16 +164,15 @@ export async function recordCampaignMetric(
         isUniqueLinkClick?: boolean;
         sequenceId?: string | null;
         subject?: string | null;
+        variantId?: string | null;
+        experimentId?: string | null;
     }
 ): Promise<void> {
     if (!templateId) return;
     const ref = db.collection("email_campaign_stats").doc(templateId);
     const now = new Date();
 
-    await db.runTransaction(async (txn) => {
-        const snap = await txn.get(ref);
-        const cur = snap.exists ? (snap.data() || {}) : {};
-
+    const applyCounterBlock = (cur: Record<string, any>, isUnique: boolean) => {
         let sent = Number(cur.sent || 0);
         let delivered = Number(cur.delivered || 0);
         let totalOpens = Number(cur.totalOpens || 0);
@@ -159,8 +183,6 @@ export async function recordCampaignMetric(
         let complaints = Number(cur.complaints || 0);
         let unsubscribes = Number(cur.unsubscribes || 0);
         let conversions = Number(cur.conversions || 0);
-
-        const isUnique = options?.isUnique !== false;
 
         switch (event) {
             case "sent":
@@ -191,14 +213,33 @@ export async function recordCampaignMetric(
                 break;
         }
 
-        // HubSpot standard rates:
-        // - Open Rate = uniqueOpens / delivered
-        // - CTR = uniqueClicks / delivered
-        // - CTOR (Click-to-Open Rate) = uniqueClicks / uniqueOpens
         const denomDelivered = Math.max(delivered, sent > 0 && delivered === 0 ? sent : 0);
         const openRate = denomDelivered > 0 ? Number((uniqueOpens / denomDelivered).toFixed(4)) : 0;
         const ctr = denomDelivered > 0 ? Number((uniqueClicks / denomDelivered).toFixed(4)) : 0;
         const ctor = uniqueOpens > 0 ? Number((uniqueClicks / uniqueOpens).toFixed(4)) : 0;
+
+        return {
+            sent,
+            delivered,
+            totalOpens,
+            uniqueOpens,
+            totalClicks,
+            uniqueClicks,
+            bounces,
+            complaints,
+            unsubscribes,
+            conversions,
+            openRate,
+            ctr,
+            ctor,
+        };
+    };
+
+    await db.runTransaction(async (txn) => {
+        const snap = await txn.get(ref);
+        const cur = snap.exists ? (snap.data() || {}) : {};
+        const isUnique = options?.isUnique !== false;
+        const topMetrics = applyCounterBlock(cur, isUnique);
 
         const links: Record<string, any> = { ...(cur.links || {}) };
         if (event === "clicked" && options?.clickedUrl) {
@@ -214,26 +255,26 @@ export async function recordCampaignMetric(
             };
         }
 
+        const variants: Record<string, any> = { ...(cur.variants || {}) };
+        if (options?.variantId && (options.variantId === "A" || options.variantId === "B")) {
+            const prevVar = variants[options.variantId] || {};
+            variants[options.variantId] = {
+                ...applyCounterBlock(prevVar, isUnique),
+                ...(options.experimentId ? { experimentId: options.experimentId } : prevVar.experimentId ? { experimentId: prevVar.experimentId } : {}),
+                ...(options.subject ? { lastSubject: options.subject } : prevVar.lastSubject ? { lastSubject: prevVar.lastSubject } : {}),
+                updatedAt: now,
+            };
+        }
+
         txn.set(
             ref,
             {
                 templateId,
                 ...(options?.sequenceId ? { sequenceId: options.sequenceId } : {}),
                 ...(options?.subject ? { lastSubject: options.subject } : {}),
-                sent,
-                delivered,
-                totalOpens,
-                uniqueOpens,
-                totalClicks,
-                uniqueClicks,
-                bounces,
-                complaints,
-                unsubscribes,
-                conversions,
-                openRate,
-                ctr,
-                ctor,
+                ...topMetrics,
                 links,
+                ...(Object.keys(variants).length > 0 ? { variants } : {}),
                 updatedAt: now,
                 ...(!snap.exists ? { createdAt: now } : {}),
             },

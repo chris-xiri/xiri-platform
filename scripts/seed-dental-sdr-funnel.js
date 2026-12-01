@@ -33,7 +33,7 @@ const db = admin.firestore();
 // ══════════════════════════════════════════════════════════════════════
 
 const DENTAL_JOURNEY_TEMPLATES = [
-    // ── Touch 1 (Day 0): Local Intro + Nightly Dental/Ortho Checklist ──
+    // ── Touch 1 (Day 0): Local Intro + Nightly Dental/Ortho Checklist (Wave 1 A/B Test: 50/50) ──
     {
         id: 'dental_journey_1',
         name: 'Journey Touch 1 (Day 0) — Nightly Dental & Ortho Checklist',
@@ -48,6 +48,40 @@ I'm Chris — I run a local commercial cleaning team here in NY that works speci
 I know you're probably already set with cleaning right now, so no sales pitch here. We put together a straightforward [nightly cleaning checklist for dental & orthodontic offices](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist) that a lot of local office managers keep on hand to spot-check what their night crew might be quietly skipping around operatories, brushing stations, and sterilization rooms.
 
 Feel free to save it or share it with your team whenever it's handy.`,
+        abTest: {
+            active: true,
+            experimentId: 'wave1_t1_checklist_vs_spotcheck',
+            name: 'Wave 1 — Touch 1 Hook: Direct Checklist vs. 7:45 AM Spot-Check',
+            hypothesis: 'Opening with a relatable 7:45 AM spot-check question (Variant B) will earn a higher unique CTR on the dental checklist link than a direct resource offer (Variant A).',
+            primaryMetric: 'ctr',
+            minSamplePerVariant: 100,
+            variants: {
+                A: {
+                    label: 'Control — Direct Checklist',
+                    weight: 50,
+                    subject: 'quick nightly cleaning checklist for {{cleanBizName}}',
+                    body: `Hi {{contactFirstName}},
+
+I'm Chris — I run a local commercial cleaning team here in NY that works specifically with dental and orthodontic offices.
+
+I know you're probably already set with cleaning right now, so no sales pitch here. We put together a straightforward [nightly cleaning checklist for dental & orthodontic offices](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist) that a lot of local office managers keep on hand to spot-check what their night crew might be quietly skipping around operatories, brushing stations, and sterilization rooms.
+
+Feel free to save it or share it with your team whenever it's handy.`,
+                },
+                B: {
+                    label: 'Challenger — 7:45 AM Spot-Check Curiosity',
+                    weight: 50,
+                    subject: 'what NY dental office managers spot-check before 8 AM',
+                    body: `Hi {{contactFirstName}},
+
+Quick question for {{cleanBizName}} — when your team unlocks the office in the morning, do you ever find yourself double-checking whether the night crew actually wiped the overhead light arms, got the corners around chair bases, or kept restroom cloths separate from operatories?
+
+I run a local NY cleaning team that works specifically with private dental and orthodontic offices. We put together a straightforward [nightly cleaning checklist for dental & orthodontic offices](https://xiri.ai/guides/dental-office-terminal-cleaning-checklist) that a lot of local office managers use for a quick 5-minute morning spot-check.
+
+No sales pitch — feel free to keep it handy or share it with your team whenever it's useful.`,
+                },
+            },
+        },
     },
 
     // ── Touch 2 (Day 18): Chair Vinyl & Clinical Floor Care ──
@@ -596,6 +630,7 @@ async function seedDentalSdrFunnel() {
     for (const tpl of allTemplates) {
         const ref = db.collection('templates').doc(tpl.id);
         const existing = await ref.get();
+        const existingData = existing.exists ? (existing.data() || {}) : {};
         await ref.set({
             name: tpl.name,
             category: tpl.category,
@@ -605,6 +640,10 @@ async function seedDentalSdrFunnel() {
             content: tpl.body,
             useCustomDraft: !!tpl.useCustomDraft,
             updatedAt: now,
+            // Seed default A/B test only if not already configured (so Dashboard edits/Wave 2 aren't overwritten)
+            ...(tpl.abTest && !existingData.abTest
+                ? { abTest: { ...tpl.abTest, startedAt: now } }
+                : {}),
             ...(!existing.exists
                 ? {
                     stats: {
@@ -618,7 +657,7 @@ async function seedDentalSdrFunnel() {
                 }
                 : {}),
         }, { merge: true });
-        console.log(`   ✓ template/${tpl.id}`);
+        console.log(`   ✓ template/${tpl.id}${tpl.abTest && !existingData.abTest ? ' (seeded Wave 1 A/B 50/50)' : ''}`);
     }
 
     console.log(`\n🧹 Removing obsolete split ortho & legacy templates/sequences...`);

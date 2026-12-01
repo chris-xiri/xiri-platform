@@ -79,6 +79,9 @@ export { checkNightlyStatus, generateMorningReports, sendTestMorningReport } fro
 // ── AI SEO Monitoring (weekly bot digest → Google Chat) ──
 export { weeklyAIBotDigest } from "./functions/aiSeoMonitoring";
 
+// ── Email Marketing & A/B Weekly Pulse (Friday 4:30 PM ET → Google Chat) ──
+export { weeklyEmailMarketingDigest, triggerWeeklyEmailDigest } from "./triggers/weeklyEmailMarketingDigest";
+
 // ── Clarity UX Analysis (scheduled + onCall) ──
 export { dailyClarityReport, triggerClarityReport } from "./triggers/clarityAnalysis";
 

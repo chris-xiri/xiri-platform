@@ -146,6 +146,7 @@ export const resendWebhook = onRequest({
 
         let tagContactId: string | null = null;
         let tagTemplateId: string | null = null;
+        let tagVariantId: string | null = null;
 
         if (tags) {
             const getTag = (key: string): string | null => {
@@ -162,6 +163,7 @@ export const resendWebhook = onRequest({
             const leadId = getTag('leadId');
             tagContactId = getTag('contactId');
             tagTemplateId = getTag('templateId');
+            tagVariantId = getTag('variantId');
             if (vendorId) {
                 entityId = vendorId;
                 entityType = 'vendor';
@@ -202,13 +204,14 @@ export const resendWebhook = onRequest({
             }
         }
 
-        // ─── Resolve contactId & templateId ───
+        // ─── Resolve contactId, templateId & variantId ───
         // Path 1 (fast): from Resend tags — no secondary DB fetch needed
         let resolvedContactId: string | null = tagContactId;
         let resolvedTemplateId: string | null = tagTemplateId;
+        let resolvedVariantId: string | null = tagVariantId;
 
         // Path 2 (fallback): if missing from tag, try the matching activity doc
-        if ((!resolvedContactId || !resolvedTemplateId) && entityType) {
+        if ((!resolvedContactId || !resolvedTemplateId || !resolvedVariantId) && entityType) {
             const actCol = entityType === 'vendor' ? 'vendor_activities' : 'lead_activities';
             const actSnap = await db.collection(actCol)
                 .where('metadata.resendId', '==', emailId)
@@ -221,6 +224,9 @@ export const resendWebhook = onRequest({
                 }
                 if (!resolvedTemplateId) {
                     resolvedTemplateId = actData.metadata?.templateId || null;
+                }
+                if (!resolvedVariantId) {
+                    resolvedVariantId = actData.metadata?.variantId || null;
                 }
             }
         }
@@ -272,6 +278,7 @@ export const resendWebhook = onRequest({
                 rawEvent: eventType,
                 to: event?.data?.to?.[0] || undefined,
                 ...(resolvedTemplateId ? { templateId: resolvedTemplateId } : {}),
+                ...(resolvedVariantId ? { variantId: resolvedVariantId } : {}),
                 ...(clickedUrl ? { clickedUrl } : {}),
                 ...(normalizedClick ? { clickedPath: normalizedClick.path } : {}),
                 ...(clickedTopic ? { clickedTopic } : {}),
@@ -741,6 +748,7 @@ export const resendWebhook = onRequest({
                 if (metricEvent) {
                     await recordCampaignMetric(db, templateId, metricEvent, {
                         isUnique: isUniqueCampaignEvent,
+                        variantId: resolvedVariantId,
                         ...(metricEvent === 'clicked' && clickedUrl
                             ? {
                                 clickedUrl,

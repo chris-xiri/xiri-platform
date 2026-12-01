@@ -101,6 +101,12 @@ service cloud.firestore {
     match /email_senders/{senderId} {
       allow read, write: if isAuthenticated();
     }
+    match /email_campaign_stats/{statId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /email_ab_experiments/{expId} {
+      allow read, write: if isAuthenticated();
+    }
     match /settings/{settingId} {
       allow read, write: if isAuthenticated();
     }

@@ -6,7 +6,7 @@ import { skipToWeekday, DEFAULT_SEND_HOUR_UTC, buildScheduledDate, isUsBusinessH
 import { sendEmail, parseAddress } from "../utils/emailUtils";
 import { getFacilityPhrases, cleanBusinessName, isOrthodonticPractice } from '@xiri/shared';
 import { extractContactFirstName } from "../utils/leadSequenceEngine";
-import { decorateEmailLinksWithTracking, recordCampaignMetric } from "../utils/emailAttribution";
+import { assignAbVariant, decorateEmailLinksWithTracking, recordCampaignMetric } from "../utils/emailAttribution";
 import { sendLeadChatNotification } from "../utils/leadChatWebhook";
 
 // ── Smart fallbacks for unresolved merge variables ─────────────────
@@ -940,13 +940,23 @@ async function handleLeadSend(
         if (!mergeVars[key]) mergeVars[key] = value;
     }
 
-    // ── Step 0 AI Personalized Draft blending (only for primary contact so secondary contacts get their own name) ──
+    // ── Step 0 AI Personalized Draft OR Active 50/50 A/B Test Variant Selection ──
     const allowCompanyDraft = task.metadata?.useCompanyDraft !== false && contactData?.isPrimary !== false;
     const draft = allowCompanyDraft ? (task.metadata?.outreachDraft || leadData.outreachDraft) : null;
     let subject = '';
     let body = '';
+    let abVariantId: 'A' | 'B' | null = null;
+    let abExperimentId: string | null = null;
 
-    if (stepIndex === 0 && template.useCustomDraft && draft?.subject && draft?.body) {
+    if (template.abTest?.active && template.abTest?.variants?.A && template.abTest?.variants?.B) {
+        abExperimentId = template.abTest.experimentId || `${resolvedTemplateId}_ab`;
+        const weightA = typeof template.abTest.variants.A.weight === 'number' ? template.abTest.variants.A.weight : 50;
+        abVariantId = assignAbVariant(contactId || task.leadId || toEmail, abExperimentId, weightA);
+        const chosenVariant = template.abTest.variants[abVariantId];
+        subject = chosenVariant.subject || template.subject || '';
+        body = chosenVariant.body || template.body || template.content || '';
+        logger.info(`[LeadOutreach] A/B Test "${abExperimentId}" assigned Variant ${abVariantId} (${chosenVariant.label || abVariantId}) to ${toEmail}`);
+    } else if (stepIndex === 0 && template.useCustomDraft && draft?.subject && draft?.body) {
         subject = draft.subject;
         // Safety belt: never send a broken "Hi Dr.," greeting from older drafts
         body = draft.body.replace(/^Hi Dr\.,/i, `Hi ${mergeVars.contactFirstName},`);
@@ -979,6 +989,7 @@ async function handleLeadSend(
         templateId: resolvedTemplateId,
         sequenceId: task.metadata?.sequenceId || null,
         contactId: contactId || null,
+        variantId: abVariantId,
     });
 
     const htmlBody = renderLeadEmailHtml(body);
@@ -994,6 +1005,7 @@ async function handleLeadSend(
         'lead',
         {
             contactId: contactId || undefined,
+            variantId: abVariantId || undefined,
             skipHeader: true,
         },
     );
@@ -1005,7 +1017,7 @@ async function handleLeadSend(
         contactId: contactId || null,
         type: sendResult.success ? "OUTREACH_SENT" : "OUTREACH_FAILED",
         description: sendResult.success
-            ? `Funnel Touch #${stepIndex + 1} (${branchTag}) sent to ${toEmail}: "${subject}"`
+            ? `Funnel Touch #${stepIndex + 1} (${branchTag}${abVariantId ? ` · Var ${abVariantId}` : ''}) sent to ${toEmail}: "${subject}"`
             : `Failed to send Funnel Touch #${stepIndex + 1} to ${toEmail}.`,
         createdAt: now,
         metadata: {
@@ -1016,6 +1028,7 @@ async function handleLeadSend(
             templateId: resolvedTemplateId,
             baseTemplateId,
             branch: branchTag,
+            ...(abVariantId ? { variantId: abVariantId, experimentId: abExperimentId } : {}),
             sequenceId: task.metadata?.sequenceId || null,
             sequence: stepIndex + 1,
             stepIndex,
@@ -1114,6 +1127,8 @@ async function handleLeadSend(
         await recordCampaignMetric(db, resolvedTemplateId, 'sent', {
             sequenceId,
             subject,
+            variantId: abVariantId,
+            experimentId: abExperimentId,
         });
     } catch (campErr) {
         logger.warn('HubSpot campaign sent metric update failed:', campErr);
