@@ -51,4 +51,4 @@ Imagine a surveyor walking your facility right now. Would your cleaning logs hol
 4. **Review cleaning logs**
 5. **Ask about disinfectant contact time**
 
-[**Get a Compliance-Ready Scope →**](/#audit)
+[**Get a Compliance-Ready Scope →**](/why-xiri)

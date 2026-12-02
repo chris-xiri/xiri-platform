@@ -118,4 +118,4 @@ Yes. The most impactful form of building maintenance automation is a structured 
 
 A facilities management company coordinates all the services required to maintain a commercial building — including cleaning, HVAC maintenance, pest control, floor care, handyman services, and waste management. For small buildings that can't justify hiring a full-time facilities manager ($65,000–$95,000/year), a managed facilities service provides the same coordination under a single monthly invoice. The key differentiator between vendors is whether they verify service completion and provide documentation for compliance audits.
 
-[**Get Your Free Facility Audit →**](/services/preventive-maintenance)
+[**Book a 15-Minute Walkthrough →**](/services/preventive-maintenance)

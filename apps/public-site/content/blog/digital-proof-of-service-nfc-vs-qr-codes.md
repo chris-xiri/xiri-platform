@@ -7,7 +7,7 @@ category: "Building Tech"
 leadMagnet:
     magnetName: "Digital Proof of Service Audit"
     title: "Tired of Unverified Cleaning & Paper Logs?"
-    description: "Get a free facility audit from XIRI. Learn how NFC checkpoint verification and digital shift logs guarantee 100% cleaning accountability."
+    description: "See how XIRI's NFC checkpoint verification and 7:00 AM digital shift summaries guarantee nightly cleaning accountability."
     ctaText: "Discover NFC Verified Cleaning →"
     variant: "dark"
 ---
@@ -63,4 +63,4 @@ At XIRI Facility Solutions, we embed NFC digital proof of service into every con
 
 Upgrade your commercial facility to managed, tech-enabled janitorial services with unalterable NFC proof of service.
 
-[**Book Your Free Facility Audit →**](/calculator)
+[**Estimate Your Monthly Cleaning Cost →**](/calculator)

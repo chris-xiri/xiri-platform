@@ -38,4 +38,4 @@ Related resources:
 - [How to Evaluate a Commercial Cleaning Company](/blog/how-to-evaluate-commercial-cleaning-company)
 - [Commercial Cleaning Quality Inspection Checklist](/guides/commercial-cleaning-quality-inspection-checklist)
 
-[**Need a tenant-facing SLA format for your property? →**](/#audit)
+[**Need a tenant-facing SLA format for your property? →**](/why-xiri)

@@ -20,7 +20,7 @@
       "title": "The Outsourced Alternative",
       "content": "Outsourcing facility management to a service like XIRI replaces the need for an in-house hire while adding capabilities a single employee can't provide:",
       "items": [
-        "Dedicated FSM — Your Facility Solutions Manager functions as your building manager, conducting weekly site visits and managing all vendors",
+        "Dedicated Account Manager — Your XIRI account manager functions as your building manager, conducting weekly site visits and managing all vendors",
         "Night Coverage — Night Managers audit contractor work at midnight, 365 nights per year — something no single employee can do",
         "Vendor Network — We've already sourced, vetted, and insured contractors across every trade. No recruiting needed",
         "Backup Coverage — If a vendor no-shows, we auto-dispatch a backup. No scrambling, no missed cleans",
@@ -48,7 +48,7 @@
     }
   ],
   "calloutTitle": "See What Outsourcing Looks Like for Your Facility",
-  "calloutContent": "We'll conduct a free site audit, identify every service your facility needs, and show you a transparent monthly cost that replaces the need for an in-house hire — with better coverage, verified quality, and one invoice.",
+  "calloutContent": "We'll walk your facility (in person or virtually), identify every service your facility needs, and show you a transparent monthly cost that replaces the need for an in-house hire — with better coverage, verified quality, and one invoice.",
   "relatedServices": [
     "janitorial-services",
     "commercial-cleaning",
@@ -60,7 +60,7 @@
   "faqs": [
     {
       "question": "Can XIRI fully replace an in-house facility manager?",
-      "answer": "For most single-tenant buildings — yes. Your FSM handles weekly site visits, vendor coordination, quality control, and issue resolution. Night Managers cover overnight auditing. You get better coverage than a single employee at a lower total cost."
+      "answer": "For most single-tenant buildings — yes. Your dedicated account manager handles weekly site visits, vendor coordination, quality control, and issue resolution. Night Managers cover overnight auditing. You get better coverage than a single employee at a lower total cost."
     },
     {
       "question": "What if we have an in-house person and just want help with vendor management?",

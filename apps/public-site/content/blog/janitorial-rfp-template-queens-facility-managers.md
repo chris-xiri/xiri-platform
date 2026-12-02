@@ -45,4 +45,4 @@ Related resources:
 - [Day Porter vs Night Cleaning](/guides/day-porter-vs-night-cleaning)
 - [How to Choose a Commercial Cleaning Company](/guides/how-to-choose-commercial-cleaning-company)
 
-[**Need help structuring your scope before issuing an RFP? →**](/#audit)
+[**Need help structuring your scope before issuing an RFP? →**](/why-xiri)

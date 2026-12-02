@@ -78,4 +78,4 @@ The reason these 10 items get skipped is simple: nobody checks. If the only metr
 
 [NFC proof of work](/solutions/nfc-proof-of-work) with zone-level task checklists changes this equation. Each zone has a specific list of tasks. Each task is checked off during the clean. If "wipe door handles" is on the lobby checklist, it's tracked — not assumed.
 
-[**Get a Cleaning Company That Does All 10 →**](/#audit)
+[**Get a Cleaning Company That Does All 10 →**](/why-xiri)

@@ -33,4 +33,4 @@ You call them. Voicemail. You call again. "We'll send someone tonight." But toni
 
 Every XIRI shift is verified with [NFC proof of work](/solutions/nfc-proof-of-work). If a contractor doesn't scan in, we know immediately and dispatch a backup. You get a notification, not a surprise.
 
-[**Never Get No-Showed Again — No Contract Required →**](/#audit)
+[**Never Get No-Showed Again — No Contract Required →**](/why-xiri)

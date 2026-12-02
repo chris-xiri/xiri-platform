@@ -45,4 +45,4 @@ Related resources:
 - [What Is a Day Porter and Do You Need One?](/blog/what-is-a-day-porter-and-do-you-need-one)
 - [Janitorial vs Commercial Cleaning vs Facility Management](/guides/janitorial-vs-commercial-cleaning-vs-facility-management)
 
-[**Need a day porter scope tailored to your building traffic? →**](/#audit)
+[**Need a day porter scope tailored to your building traffic? →**](/why-xiri)

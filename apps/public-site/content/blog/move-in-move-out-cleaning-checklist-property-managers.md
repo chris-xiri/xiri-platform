@@ -102,4 +102,4 @@ Key questions for your cleaning vendor:
 
 Want this as a printable PDF you can hand to tenants at lease signing? Include it as an addendum to your lease agreement — it sets expectations upfront and eliminates "I didn't know I had to clean the oven" arguments at move-out.
 
-[**Get Professional Turnover Cleaning With Verified Documentation →**](/#audit)
+[**Get Professional Turnover Cleaning With Verified Documentation →**](/why-xiri)

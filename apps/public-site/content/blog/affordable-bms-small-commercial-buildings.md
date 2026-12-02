@@ -138,4 +138,4 @@ The ROI of affordable building management approaches depends on your current mai
 
 Choose a BMS if your building is over 50,000 sq ft, you have 10+ HVAC zones, annual energy costs exceed $50,000, and you have on-site engineering staff to operate the system. Choose a managed preventive maintenance program if your building is under 50,000 sq ft, you currently manage multiple vendors separately, and you want a single point of accountability for all building services. Many small building owners combine both approaches — a preventive maintenance program for hands-on service coordination plus smart thermostats for basic HVAC monitoring — at a total cost of $10,000–$40,000/year versus $80,000–$400,000+ for enterprise BMS.
 
-[**Get a Free Facility Audit →**](/services/preventive-maintenance)
+[**Book a 15-Minute Walkthrough →**](/services/preventive-maintenance)

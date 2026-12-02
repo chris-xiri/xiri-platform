@@ -32,4 +32,4 @@ Aerosols from drills. Amalgam waste from fillings. Sterilization areas that can'
 
 Don't wait for an OSHA inspection or a patient complaint to find out if your current cleaners are cutting corners. No matter where your practice is located in the US, you can get a free, custom compliance scope built for your facility.
 
-[**Start Your Free Dental Office Audit →**](/calculator)
+[**Estimate Your Monthly Cleaning Cost →**](/calculator)

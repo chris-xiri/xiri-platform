@@ -71,12 +71,12 @@ The entire reason XIRI exists is so that office managers don't have to become ja
 
 | Your Current Reality | With XIRI |
 |---------------------|-----------|
-| You do the morning walkthrough | Our FSM does nightly audits |
+| You do the morning walkthrough | Our Night Manager runs nightly inspections |
 | You email about missed areas | [NFC proof of work](/solutions/nfc-proof-of-work) catches gaps automatically |
 | You order supplies | Supplies included, restocking tracked |
-| You manage complaints | One text to your FSM — response within hours |
+| You manage complaints | One text to your dedicated manager — response within hours |
 | You compile cleaning records | [Digital compliance log](/solutions/digital-compliance-log) is always current |
 
 You get your 3 hours/week back. Your boss stops hearing about dirty restrooms. And you go back to actually managing the office.
 
-[**Stop Being the Cleaning Inspector →**](/#audit)
+[**Stop Being the Cleaning Inspector →**](/why-xiri)

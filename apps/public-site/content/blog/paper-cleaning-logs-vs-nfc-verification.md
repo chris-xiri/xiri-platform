@@ -64,7 +64,7 @@ All because "we have cleaning logs" wasn't enough when the inspector asked to se
 
 Switching from paper to NFC doesn't require changing cleaning companies (though it's a good opportunity to evaluate). Here's what the transition looks like with XIRI:
 
-1. **Site walkthrough** — Your FSM identifies and maps zones (30 minutes)
+1. **Site walkthrough** — Your Night Manager identifies and maps zones (30 minutes)
 2. **Tags installed** — NFC stickers placed in each zone
 3. **Cleaners briefed** — "Tap each tag when you enter the zone" (5-minute explanation)
 4. **Compliance log active** — Your facility gets a public URL showing real-time cleaning data

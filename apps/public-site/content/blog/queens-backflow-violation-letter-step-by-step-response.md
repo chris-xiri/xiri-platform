@@ -36,4 +36,4 @@ Use these companion pages:
 - [Queens Backflow Violation Help](/guides/queens-backflow-violation-help)
 - [Queens Failed Backflow Test: What to Do](/guides/queens-failed-backflow-test-what-to-do)
 
-[**Need help clearing a Queens notice? →**](/#audit)
+[**Need help clearing a Queens notice? →**](/why-xiri)

@@ -6,7 +6,7 @@ import { Hero } from '@/components/Hero';
 import { CTAButton } from '@/components/CTAButton';
 import { JsonLd } from '@/components/JsonLd';
 import seoData from '@/data/seo-data.json';
-import { CheckCircle, ArrowRight, MapPin, Shield } from 'lucide-react';
+import { CheckCircle, ArrowRight, MapPin, Shield, Clock } from 'lucide-react';
 import { AuthorityBreadcrumb, PILLAR_HREF, PILLAR_ANCHOR_TEXT } from '@/components/AuthorityBreadcrumb';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -251,6 +251,127 @@ export default async function GuidePage({ params }: Props) {
     );
 }
 
+// ─── READABILITY & RICH TEXT HELPERS ──────────────────────────────
+
+function renderInlineRichText(text: string): React.ReactNode {
+    const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return parts.map((part, idx) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return (
+                <strong key={idx} className="font-semibold text-slate-900">
+                    {part.slice(2, -2)}
+                </strong>
+            );
+        }
+        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+            return (
+                <em key={idx} className="italic text-slate-800">
+                    {part.slice(1, -1)}
+                </em>
+            );
+        }
+        return part;
+    });
+}
+
+function renderChecklistItem(item: string): React.ReactNode {
+    const dashIdx = item.indexOf(' — ');
+    if (dashIdx > 0 && dashIdx < 95) {
+        const lead = item.slice(0, dashIdx).replace(/^\*\*|\*\*$/g, '');
+        const rest = item.slice(dashIdx + 3);
+        return (
+            <span>
+                <strong className="font-semibold text-slate-900">{renderInlineRichText(lead)}</strong>
+                <span className="text-slate-400 mx-1.5">—</span>
+                <span className="text-slate-700">{renderInlineRichText(rest)}</span>
+            </span>
+        );
+    }
+    return <span className="text-slate-700">{renderInlineRichText(item)}</span>;
+}
+
+function estimateGuideReadTime(guide: GuideData): number {
+    const chunks: string[] = [guide.heroSubtitle || '', guide.calloutContent || ''];
+    for (const s of guide.sections || []) {
+        chunks.push(s.title, s.content || '');
+        if (s.items) chunks.push(...s.items);
+    }
+    for (const f of guide.faqs || []) {
+        chunks.push(f.question, f.answer);
+    }
+    const words = chunks.join(' ').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(2, Math.ceil(words / 220));
+}
+
+function GuideSectionsContent({ sections }: { sections: GuideData['sections'] }) {
+    return (
+        <>
+            {sections.length >= 3 && (
+                <nav
+                    aria-label="In this guide"
+                    className="mb-10 rounded-xl border border-slate-200 bg-slate-50/80 p-5"
+                >
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                        In This Guide
+                    </p>
+                    <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                        {sections.map((section, i) => (
+                            <li key={i}>
+                                <a
+                                    href={`#section-${i}`}
+                                    className="text-slate-700 hover:text-sky-700 hover:underline flex items-baseline gap-2 leading-snug"
+                                >
+                                    <span className="text-xs font-semibold text-sky-600 tabular-nums">
+                                        {i + 1}.
+                                    </span>
+                                    <span>{section.title}</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+            )}
+            {sections.map((section, i) => {
+                const paragraphs = (section.content || '')
+                    .split(/\n\n+/)
+                    .map(p => p.trim())
+                    .filter(Boolean);
+                return (
+                    <section
+                        key={i}
+                        id={`section-${i}`}
+                        className="mb-12 scroll-mt-24 pb-2"
+                    >
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4 tracking-tight">
+                            {section.title}
+                        </h2>
+                        <div className="space-y-4 mb-5">
+                            {paragraphs.map((para, pIdx) => (
+                                <p key={pIdx} className="text-[17px] text-slate-600 leading-relaxed">
+                                    {renderInlineRichText(para)}
+                                </p>
+                            ))}
+                        </div>
+                        {section.items && section.items.length > 0 && (
+                            <ul className="space-y-3 mt-4">
+                                {section.items.map((item, j) => (
+                                    <li
+                                        key={j}
+                                        className="flex gap-3 items-start rounded-lg bg-slate-50/70 border border-slate-100 px-4 py-3 text-[15.5px] leading-relaxed"
+                                    >
+                                        <CheckCircle className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
+                                        <div>{renderChecklistItem(item)}</div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                );
+            })}
+        </>
+    );
+}
+
 // ═══════════════════════════════════════════════════════════════════
 //  GUIDE HUB VIEW (existing guide pages)
 // ═══════════════════════════════════════════════════════════════════
@@ -261,6 +382,7 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
     );
 
     const isRegulationGuide = (REGULATION_GUIDE_SLUGS as readonly string[]).includes(slug);
+    const readMinutes = estimateGuideReadTime(guide);
 
     return (
         <div className="min-h-screen bg-white">
@@ -353,7 +475,9 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
             <Hero
                 title={guide.heroTitle}
                 subtitle={guide.heroSubtitle}
-                ctaText="Get a Free Site Audit"
+                ctaText="See How XIRI Works"
+                ctaLink="/why-xiri"
+                secondaryCta={{ text: "Estimate Monthly Pricing", href: "/calculator" }}
             />
 
             {/* ═══ GUIDE CONTENT ═══ */}
@@ -366,6 +490,11 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
                             <span className="font-medium text-slate-700">Chris Leung</span>
                             <span className="text-slate-400">· Founder & CEO</span>
                         </div>
+                        <span className="text-slate-300">|</span>
+                        <span className="inline-flex items-center gap-1 text-slate-600">
+                            <Clock className="w-3.5 h-3.5 text-slate-400" />
+                            {readMinutes} min read
+                        </span>
                         {guide.dateModified && (
                             <>
                                 <span className="text-slate-300">|</span>
@@ -374,25 +503,11 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
                         )}
                     </div>
                     {/* Authority Funnel: Hub link within first 200 words */}
-                    <p className="text-sm text-slate-600 mb-8 bg-sky-50 border border-sky-200 rounded-lg px-4 py-3">
-                        This guide is part of our <Link href={PILLAR_HREF} className="text-sky-700 font-semibold hover:underline">{PILLAR_ANCHOR_TEXT}</Link> resource library — helping facility managers stay compliant across OSHA, HIPAA, CMS, and state regulations.
+                    <p className="text-sm text-slate-600 mb-8 bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 leading-relaxed">
+                        Part of our <Link href={PILLAR_HREF} className="text-sky-700 font-semibold hover:underline">{PILLAR_ANCHOR_TEXT}</Link> resource library for Long Island, NYC, and Westchester clinics and offices.{' '}
+                        <Link href="/why-xiri" className="text-sky-700 font-medium hover:underline">See how XIRI verifies nightly cleaning →</Link>
                     </p>
-                    {guide.sections.map((section, i) => (
-                        <div key={i} className="mb-12">
-                            <h2 className="text-2xl font-bold text-slate-900 mb-4">{section.title}</h2>
-                            <p className="text-lg text-slate-600 mb-4 leading-relaxed">{section.content}</p>
-                            {section.items && (
-                                <ul className="space-y-3 mt-4">
-                                    {section.items.map((item, j) => (
-                                        <li key={j} className="flex gap-3 items-start">
-                                            <CheckCircle className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
-                                            <span className="text-slate-700">{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    ))}
+                    <GuideSectionsContent sections={guide.sections} />
                 </div>
             </article>
 
@@ -406,7 +521,15 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
                             </div>
                             <div>
                                 <h3 className="font-bold text-sky-900 text-lg mb-2">{guide.calloutTitle}</h3>
-                                <p className="text-sky-800">{guide.calloutContent}</p>
+                                <p className="text-sky-800 leading-relaxed mb-3">{renderInlineRichText(guide.calloutContent || '')}</p>
+                                <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+                                    <Link href="/why-xiri" className="text-sky-700 hover:text-sky-900 hover:underline">
+                                        See how XIRI works →
+                                    </Link>
+                                    <Link href="/calculator" className="text-slate-700 hover:text-slate-900 hover:underline">
+                                        Estimate monthly pricing →
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -608,7 +731,9 @@ function RegulationLocationView({
             <Hero
                 title={locTitle}
                 subtitle={`${guide.heroSubtitle} Serving facilities in ${location.city} and throughout ${location.county} County.`}
-                ctaText={`Get a Quote for ${location.city}`}
+                ctaText="See How XIRI Works"
+                ctaLink="/why-xiri"
+                secondaryCta={{ text: "Estimate Monthly Pricing", href: "/calculator" }}
             />
 
             {/* ═══ TRUST BAR ═══ */}
@@ -677,22 +802,7 @@ function RegulationLocationView({
                         This {location.city} guide is part of our <Link href={PILLAR_HREF} className="text-sky-700 font-semibold hover:underline">{PILLAR_ANCHOR_TEXT}</Link> resource library.
                         <Link href={`/guides/${guideSlug}`} className="text-sky-600 hover:underline ml-2">← View the full {guide.heroTitle} guide</Link>
                     </p>
-                    {guide.sections.map((section, i) => (
-                        <div key={i} className="mb-12">
-                            <h2 className="text-2xl font-bold text-slate-900 mb-4">{section.title}</h2>
-                            <p className="text-lg text-slate-600 mb-4 leading-relaxed">{section.content}</p>
-                            {section.items && (
-                                <ul className="space-y-3 mt-4">
-                                    {section.items.map((item, j) => (
-                                        <li key={j} className="flex gap-3 items-start">
-                                            <CheckCircle className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
-                                            <span className="text-slate-700">{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    ))}
+                    <GuideSectionsContent sections={guide.sections} />
                 </div>
             </article>
 
@@ -706,7 +816,15 @@ function RegulationLocationView({
                             </div>
                             <div>
                                 <h3 className="font-bold text-sky-900 text-lg mb-2">{guide.calloutTitle}</h3>
-                                <p className="text-sky-800">{guide.calloutContent}</p>
+                                <p className="text-sky-800 leading-relaxed mb-3">{renderInlineRichText(guide.calloutContent || '')}</p>
+                                <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+                                    <Link href="/why-xiri" className="text-sky-700 hover:text-sky-900 hover:underline">
+                                        See how XIRI works →
+                                    </Link>
+                                    <Link href="/calculator" className="text-slate-700 hover:text-slate-900 hover:underline">
+                                        Estimate monthly pricing →
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -813,17 +931,25 @@ function RegulationLocationView({
             <section className="py-16 bg-slate-900 text-white">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <h2 className="text-3xl font-bold mb-4">
-                        Need Compliant Cleaning in {location.city}?
+                        Need Verified Nightly Cleaning in {location.city}?
                     </h2>
-                    <p className="text-xl text-slate-300 mb-8">
-                        Book a free site audit. We&apos;ll walk your facility, build a regulation-specific cleaning scope, and match you with vetted contractors in {location.county} County.
+                    <p className="text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
+                        See our sample 7:00 AM verification report, estimate monthly pricing for {location.county} County, or book a quick 15-minute virtual walkthrough — no long-term lock-in.
                     </p>
-                    <CTAButton
-                        href="/#audit"
-                        text="Get Your Free Site Audit"
-                        location={`${location.city}, ${location.state}`}
-                        className="inline-block bg-sky-500 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-sky-400 transition-colors"
-                    />
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                        <CTAButton
+                            href="/why-xiri"
+                            text="See How XIRI Works"
+                            location={`${location.city}, ${location.state}`}
+                            className="inline-block bg-sky-500 text-white px-7 py-3.5 rounded-lg text-base font-semibold hover:bg-sky-400 transition-colors"
+                        />
+                        <Link
+                            href="/calculator"
+                            className="inline-block bg-slate-800 text-white border border-slate-700 px-6 py-3.5 rounded-lg text-base font-semibold hover:bg-slate-700 transition-colors"
+                        >
+                            Estimate Monthly Pricing
+                        </Link>
+                    </div>
                 </div>
             </section>
         </div>

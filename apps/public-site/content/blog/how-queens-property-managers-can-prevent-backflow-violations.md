@@ -40,4 +40,4 @@ Related resources:
 - [Queens Backflow Compliance Deadlines](/guides/queens-backflow-compliance-deadlines)
 - [Queens Backflow Reinspection Guide](/guides/queens-backflow-reinspection-guide)
 
-[**Build your Queens compliance calendar →**](/#audit)
+[**Build your Queens compliance calendar →**](/why-xiri)

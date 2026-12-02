@@ -39,4 +39,4 @@ Nassau County cleaning costs run 15-25% above national averages due to higher pr
 
 We're based here. We serve Great Neck, New Hyde Park, Albertson, Farmingdale, and dozens of other Long Island communities. Our contractors are your neighbors.
 
-[**Check If We Cover Your Area →**](/#audit)
+[**Check If We Cover Your Area →**](/why-xiri)

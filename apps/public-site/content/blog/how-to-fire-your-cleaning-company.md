@@ -86,4 +86,4 @@ If you're on your 2nd or 3rd cleaning company, the problem might not be the comp
 
 We don't lock you in. Month-to-month, always. Every shift is verified with [NFC zone tracking](/solutions/nfc-proof-of-work). You get a [compliance log](/solutions/digital-compliance-log) showing exactly what was cleaned. And if something's wrong, you text one person — not a ticket system.
 
-[**Get a No-Obligation Cleaning Scope →**](/#audit)
+[**Get a No-Obligation Cleaning Scope →**](/why-xiri)

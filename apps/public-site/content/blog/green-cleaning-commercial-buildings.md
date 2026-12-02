@@ -38,4 +38,4 @@ The product cost is higher, but the total cost of ownership is often lower when 
 - **LEED v4.1** — Building certification (cleaning contributes points)
 - **ISSA CIMS-GB** — Cleaning company green certification
 
-[**Ask About Green Cleaning →**](/#audit)
+[**Ask About Green Cleaning →**](/why-xiri)

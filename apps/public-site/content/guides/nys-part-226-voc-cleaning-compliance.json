@@ -50,7 +50,7 @@
     }
   ],
   "calloutTitle": "How XIRI Handles VOC Compliance",
-  "calloutContent": "We maintain a centralized chemical inventory for every facility we manage. Every product is verified against Part 226 limits before deployment, and our contractors are prohibited from substituting products without FSM approval. For sensitive environments — labs, medical offices, and daycares — we default to Green Seal certified, low-VOC products that exceed Part 226 requirements.",
+  "calloutContent": "We maintain a centralized chemical inventory for every facility we manage. Every product is verified against Part 226 limits before deployment, and our contractors are prohibited from substituting products without management approval. For sensitive environments — labs, medical offices, and daycares — we default to Green Seal certified, low-VOC products that exceed Part 226 requirements.",
   "relatedServices": [
     "commercial-cleaning",
     "janitorial-services",
