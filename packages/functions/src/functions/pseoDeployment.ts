@@ -169,14 +169,16 @@ function findLocationMatch<T extends { slug: string }>(nudgeSlug: string, locati
     return sorted.find(l => normalized.includes(l.slug)) ?? null;
 }
 
-type RouteFamily = "services" | "industries" | "locations" | "unknown";
+type RouteFamily = "services" | "industries" | "locations" | "contractors" | "unknown";
 
 function getRouteFamily(slug: string): RouteFamily {
     const normalized = normalizeTargetSlug(slug);
+    if (normalized.startsWith("contractors/")) return "contractors";
+    // Town-specific routes (including legacy services/*-in-* and solutions/*-in-*) MUST be treated
+    // as location-scoped so a single-town nudge can NEVER overwrite a global service/industry record.
+    if (normalized.startsWith("locations/") || normalized.includes("-in-")) return "locations";
     if (normalized.startsWith("services/")) return "services";
     if (normalized.startsWith("industries/")) return "industries";
-    if (normalized.startsWith("contractors/")) return "locations";
-    if (normalized.includes("-in-")) return "locations";
     return "unknown";
 }
 
@@ -255,32 +257,31 @@ function applySeoDataChanges(
             continue;
         }
 
-        if (family === "unknown") {
-            pushSkip(nudge, "target_not_found", `unsupported target route "${slug}"`);
+        if (family === "unknown" || family === "contractors") {
+            pushSkip(
+                nudge,
+                "target_not_found",
+                family === "contractors"
+                    ? `contractor route "${slug}" must use seo-overrides.json, not client seo-data.json`
+                    : `unsupported target route "${slug}"`
+            );
             continue;
         }
 
         let found = false;
 
-        // Try to find in industries (template-level)
-        if ((family === "industries" || family === "locations") && seoData.industries) {
+        // Try to find in industries (template-level ONLY — never for town-specific "-in-" routes)
+        if (family === "industries" && !slug.includes("-in-") && seoData.industries) {
             const industrySlug = getEntitySlug(slug, "industries");
             for (const industry of seoData.industries) {
-                if (industrySlug && (industry.slug === industrySlug || slug.includes(industry.slug))) {
+                if (industrySlug && industry.slug === industrySlug) {
                     if (!PSEO_DEPLOYABLE_FIELDS.industries.has(field as any)) {
                         pushSkip(nudge, "unsupported_field", `unsupported field "${field}" for industries`);
                         found = true;
                         break;
                     }
-                    // Direct field mapping
                     if (field in industry) {
                         industry[field] = value;
-                        found = true;
-                    } else if (field === "metaTitle") {
-                        industry.heroTitle = value; // Map metaTitle → heroTitle 
-                        found = true;
-                    } else if (field === "metaDescription") {
-                        industry.heroSubtitle = value; // Map metaDescription → heroSubtitle
                         found = true;
                     }
                     if (found) break;
@@ -288,11 +289,11 @@ function applySeoDataChanges(
             }
         }
 
-        // Template-level services support (required for lead pSEO reliability)
-        if (!found && (family === "services" || family === "locations") && seoData.services) {
+        // Template-level services support ONLY — never allow a town-specific "-in-" nudge to mutate a global service
+        if (!found && family === "services" && !slug.includes("-in-") && seoData.services) {
             const serviceSlug = getEntitySlug(slug, "services");
             for (const service of seoData.services) {
-                if (serviceSlug && (service.slug === serviceSlug || slug.includes(service.slug))) {
+                if (serviceSlug && service.slug === serviceSlug) {
                     if (!PSEO_DEPLOYABLE_FIELDS.services.has(field as any)) {
                         pushSkip(nudge, "unsupported_field", `unsupported field "${field}" for services`);
                         found = true;
@@ -301,20 +302,14 @@ function applySeoDataChanges(
                     if (field in service) {
                         service[field] = value;
                         found = true;
-                    } else if (field === "metaTitle") {
-                        service.heroTitle = value;
-                        found = true;
-                    } else if (field === "metaDescription") {
-                        service.heroSubtitle = value;
-                        found = true;
                     }
                     if (found) break;
                 }
             }
         }
 
-        // Instance-level: match locations by scanning known slugs
-        if (!found && seoData.locations) {
+        // Instance-level: match locations ONLY for location-scoped client routes (never contractors)
+        if (!found && family === "locations" && seoData.locations) {
             const location = findLocationMatch(slug, seoData.locations);
             if (location) {
                 if (!PSEO_DEPLOYABLE_FIELDS.locations.has(field as any)) {
@@ -599,7 +594,7 @@ export const deployApprovedNudges = onCall({
         skippedByReason,
         unsupportedFields,
         expansionQueue,
-    } = applySeoDataChanges(seoDataRaw, nudges);
+    } = applySeoDataChanges(seoDataRaw, nonMetaNudges);
 
     if (skipped.length !== skippedByReason.length) {
         throw new HttpsError("internal", "Deploy aborted: skipped nudges must include explicit reason codes.");

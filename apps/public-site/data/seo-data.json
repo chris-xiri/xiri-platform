@@ -855,8 +855,8 @@
           "answer": "Yes. We maintain digital logs with timestamps, chemical SDS sheets, and Night Manager audit photos. Your FSM can generate a compliance report on demand for any survey or inspection."
         }
       ],
-      "heroTitle": "Medical Office Cleaning Jericho—$1M+ Insured | XIRI",
-      "heroSubtitle": "Jericho medical office cleaning, nightly verified. OSHA/HIPAA compliant, $1M insured. Serving Nassau County. Get a free quote."
+      "heroTitle": "Professional Medical Office Cleaning",
+      "heroSubtitle": "Nightly NFC-verified terminal cleaning for medical offices across Nassau, Suffolk, and Queens — CDC/OSHA compliant and $1M insured."
     },
     {
       "slug": "urgent-care-cleaning",
@@ -1147,7 +1147,7 @@
       "slug": "commercial-cleaning",
       "targetFacilityType": "other",
       "name": "Commercial Cleaning",
-      "shortDescription": "Verified commercial cleaning in Baldwin, Nassau County. Insured, bonded, and OSHA compliant. Serving Long Island businesses.",
+      "shortDescription": "Consistent, customized nightly cleaning tailored to your facility type and business hours.",
       "longDescription": "Every facility is different — a medical waiting room has different needs than a car dealership showroom. Generic cleaning packages miss the details that matter. We build a custom scope for your specific facility, deploy trained crews who learn your space, and verify quality through nightly Night Manager audits. The result: consistently clean, zero surprises, one invoice.",
       "valueProps": [
         {
@@ -1198,8 +1198,8 @@
           "answer": "Absolutely. Your FSM does quarterly scope reviews and adjusts frequency, tasks, and crew size based on seasonal changes, tenant turnover, or evolving needs."
         }
       ],
-      "heroTitle": "Commercial Cleaning Port Washington—$1M Insured | XIRI",
-      "heroSubtitle": "Old Bethpage commercial cleaning: nightly proof-of-service. Serving Oyster Bay & Nassau County. $1M insured. Request a free walkthrough."
+      "heroTitle": "Commercial Cleaning Services",
+      "heroSubtitle": "Customized nightly commercial cleaning across Long Island and Queens with NFC zone verification, $1M insured crews, and one monthly invoice."
     },
     {
       "slug": "day-porter",
@@ -1319,7 +1319,7 @@
       "slug": "janitorial-services",
       "targetFacilityType": "other",
       "name": "Janitorial Services",
-      "shortDescription": "Bellmore Janitorial Services: Vetted, insured commercial cleaning. Serving North Bellmore & Nassau County. Compliance-focused & nightly audited.",
+      "shortDescription": "Reliable nightly janitorial services — vacuuming, trash removal, restroom cleaning, and surface care.",
       "longDescription": "Janitorial service is the backbone of facility maintenance — and the most common source of complaints when done poorly. The difference between a forgettable cleaning company and XIRI is accountability. Your crew cleans every night, your Night Manager verifies every clean, and your FSM handles every issue before you need to make a phone call. No more chasing vendors, no more inconsistent results, no more surprise invoices.",
       "valueProps": [
         {
@@ -1370,7 +1370,8 @@
           "answer": "Yes. We offer 3, 5, or 7-night service options. Your FSM will recommend the right frequency based on your facility type, foot traffic, and budget."
         }
       ],
-      "heroTitle": "Janitorial Services Freeport—$1M+ Insured | XIRI"
+      "heroTitle": "Commercial Janitorial Services",
+      "heroSubtitle": "Reliable nightly janitorial programs across Nassau, Suffolk, and Queens with independent Night Manager audits and 7 AM proof-of-work logs."
     },
     {
       "slug": "window-cleaning",
@@ -2054,8 +2055,8 @@
           "answer": "We strictly adhere to EPA regulations regarding water runoff. Our contractors use containment berms and water recovery systems to ensure no wash water enters storm drains."
         }
       ],
-      "heroTitle": "Commercial Fleet & Auto Detailing—$1M+ Insured | XIRI",
-      "heroSubtitle": "EPA-compliant commercial auto detailing and fleet washing. Showroom quality, flexible scheduling, $1M insured. Get a free quote."
+      "heroTitle": "Commercial Fleet & Auto Detailing",
+      "heroSubtitle": "EPA-compliant commercial auto detailing and fleet washing for dealerships and corporate fleets."
     }
   ],
   "locations": [
@@ -3518,8 +3519,6 @@
           "answer": "We ensure full compliance with OSHA standards and local codes for all commercial facilities."
         }
       ],
-      "metaDescription": "Jericho dental suite sanitization, nightly verified. OSHA/HIPAA compliant, $1M insured. Serving Nassau County. Request a quote.",
-      "pageTitle": "Janitorial Subcontractor Jericho — $1M+ Insured | XIRI",
       "lastVerified": "2026-04-14"
     },
     {
