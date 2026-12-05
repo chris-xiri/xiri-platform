@@ -19,6 +19,7 @@ import { db } from "../utils/firebase";
 import { vendorProspectAndEnrich, generateQueriesForCapability } from "../agents/vendorProspector";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { SERVICE_REGIONS } from "../utils/prospectingTargets";
+import { isUsBusinessHoliday } from "../utils/scheduleUtils";
 import type { EnrichedProspect } from "@xiri/shared";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -448,6 +449,11 @@ export const dailyVendorProspector = onSchedule({
     timeoutSeconds: 540,
     memory: "1GiB",
 }, async () => {
+    const holiday = isUsBusinessHoliday(new Date());
+    if (holiday) {
+        logger.info(`[DailyVendorProspector] Skipping scheduled run — ${holiday}.`);
+        return;
+    }
     logger.info("[DailyVendorProspector] Starting scheduled run...");
     await runDailyVendorPipeline();
 });

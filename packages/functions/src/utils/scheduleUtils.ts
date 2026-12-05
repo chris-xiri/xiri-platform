@@ -44,6 +44,11 @@ export function isUsBusinessHoliday(date: Date): string | null {
     const etStr = date.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); // YYYY-MM-DD
     const [year, month, day] = etStr.split('-').map(Number);
 
+    // Annual Winter Holiday Break (Dec 21 – Jan 4 inclusive; resumes Jan 5 or next weekday)
+    if ((month === 12 && day >= 21) || (month === 1 && day <= 4)) {
+        return 'Winter Holiday Break (Dec 21 – Jan 4)';
+    }
+
     // Fixed-date holidays
     if (month === 1 && day === 1) return "New Year's Day";
     if (month === 7 && day === 4) return 'Independence Day';
@@ -90,7 +95,7 @@ export function addBusinessDays(start: Date, businessDays: number): Date {
  */
 export function skipToWeekday(date: Date): Date {
     const result = new Date(date);
-    for (let guard = 0; guard < 10; guard++) {
+    for (let guard = 0; guard < 30; guard++) {
         const day = result.getDay();
         if (day === 6) {
             result.setDate(result.getDate() + 2);

@@ -2,7 +2,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as admin from 'firebase-admin';
 import * as logger from "firebase-functions/logger";
 import { fetchPendingTasks, updateTaskStatus, enqueueTask, claimTask, QueueItem } from "../utils/queueUtils";
-import { skipToWeekday, DEFAULT_SEND_HOUR_UTC, buildScheduledDate, isUsBusinessHoliday } from "../utils/scheduleUtils";
+import { skipToWeekday, addBusinessDays, DEFAULT_SEND_HOUR_UTC, buildScheduledDate, isUsBusinessHoliday } from "../utils/scheduleUtils";
 import { sendEmail, parseAddress } from "../utils/emailUtils";
 import { getFacilityPhrases, cleanBusinessName, isOrthodonticPractice } from '@xiri/shared';
 import { extractContactFirstName } from "../utils/leadSequenceEngine";
@@ -1170,17 +1170,24 @@ async function handleLeadSend(
 
                     // Smooth out cascade waves: deterministic -1 to +3 day stagger across 5 weekdays
                     // so a large Touch 1 batch fans out evenly instead of piling onto one single day.
+                    let staggerHash = 0;
                     if (deltaDays >= 7) {
                         const seedStr = `${contactId || task.leadId || toEmail}:${nextIndex}`;
-                        let hash = 0;
                         for (let i = 0; i < seedStr.length; i++) {
-                            hash = ((hash * 31) + seedStr.charCodeAt(i)) | 0;
+                            staggerHash = ((staggerHash * 31) + seedStr.charCodeAt(i)) | 0;
                         }
-                        const staggerDays = (Math.abs(hash) % 5) - 1; // -1, 0, +1, +2, +3 days
+                        const staggerDays = (Math.abs(staggerHash) % 5) - 1; // -1, 0, +1, +2, +3 days
                         deltaDays = Math.max(7, deltaDays + staggerDays);
                     }
 
-                    const nextSendAt = buildScheduledDate(now, deltaDays);
+                    const rawTarget = new Date(now);
+                    rawTarget.setDate(rawTarget.getDate() + deltaDays);
+                    let nextSendAt = buildScheduledDate(now, deltaDays);
+                    // If the raw target fell inside a multi-day holiday pause (e.g. Dec 21 – Jan 4),
+                    // spread resumes across the first 4 open weekdays instead of bursting on Day 1.
+                    if (isUsBusinessHoliday(rawTarget)) {
+                        nextSendAt = addBusinessDays(nextSendAt, Math.abs(staggerHash) % 4);
+                    }
 
                     await enqueueTask(db, {
                         leadId: task.leadId,
