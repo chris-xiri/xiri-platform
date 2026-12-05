@@ -39631,9 +39631,9 @@ async function generateOutreachDraft(params) {
   const greetingName = formatGreetingName(params.contactName);
   if (apiKey) {
     try {
-      const { GoogleGenerativeAI: GoogleGenerativeAI20 } = await import("@google/generative-ai");
+      const { GoogleGenerativeAI: GoogleGenerativeAI21 } = await import("@google/generative-ai");
       const { resolveGeminiModel: resolveGeminiModel2 } = await Promise.resolve().then(() => (init_gemini(), gemini_exports));
-      const genAI4 = new GoogleGenerativeAI20(apiKey);
+      const genAI4 = new GoogleGenerativeAI21(apiKey);
       const model2 = genAI4.getGenerativeModel({
         model: resolveGeminiModel2("gemini-2.5-flash"),
         generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
@@ -51549,12 +51549,12 @@ var require_logging_utils = __commonJS({
             this.setFilters();
             this.filtersSet = true;
           }
-          let logger53 = this.cached.get(namespace);
-          if (!logger53) {
-            logger53 = this.makeLogger(namespace);
-            this.cached.set(namespace, logger53);
+          let logger54 = this.cached.get(namespace);
+          if (!logger54) {
+            logger54 = this.makeLogger(namespace);
+            this.cached.set(namespace, logger54);
           }
-          logger53(fields, ...args);
+          logger54(fields, ...args);
         } catch (e2) {
           console.error(e2);
         }
@@ -51691,7 +51691,7 @@ var require_logging_utils = __commonJS({
       } else if (cachedBackend === void 0) {
         cachedBackend = getNodeBackend();
       }
-      const logger53 = (() => {
+      const logger54 = (() => {
         let previousBackend = void 0;
         const newLogger = new AdhocDebugLogger(namespace, (fields, ...args) => {
           if (previousBackend !== cachedBackend) {
@@ -51706,8 +51706,8 @@ var require_logging_utils = __commonJS({
         });
         return newLogger;
       })();
-      loggerCache.set(namespace, logger53);
-      return logger53.func;
+      loggerCache.set(namespace, logger54);
+      return logger54.func;
     }
   }
 });
@@ -51771,14 +51771,14 @@ var require_src4 = __commonJS({
     var gaxios_1 = require_src2();
     var jsonBigint = require_json_bigint();
     var gcp_residency_1 = require_gcp_residency();
-    var logger53 = require_src3();
+    var logger54 = require_src3();
     exports2.BASE_PATH = "/computeMetadata/v1";
     exports2.HOST_ADDRESS = "http://169.254.169.254";
     exports2.SECONDARY_HOST_ADDRESS = "http://metadata.google.internal.";
     exports2.HEADER_NAME = "Metadata-Flavor";
     exports2.HEADER_VALUE = "Google";
     exports2.HEADERS = Object.freeze({ [exports2.HEADER_NAME]: exports2.HEADER_VALUE });
-    var log = logger53.log("gcp metadata");
+    var log = logger54.log("gcp metadata");
     exports2.METADATA_SERVER_DETECTION = Object.freeze({
       "assume-present": "don't try to ping the metadata server, but assume it's present",
       none: "don't try to ping the metadata server, but don't try to use it either",
@@ -53355,13 +53355,13 @@ var require_oauth2client = __commonJS({
           },
           url: this.endpoints.tokenInfoUrl.toString()
         });
-        const info43 = Object.assign({
+        const info44 = Object.assign({
           expiry_date: (/* @__PURE__ */ new Date()).getTime() + data.expires_in * 1e3,
           scopes: data.scope.split(" ")
         }, data);
-        delete info43.expires_in;
-        delete info43.scope;
-        return info43;
+        delete info44.expires_in;
+        delete info44.scope;
+        return info44;
       }
       getFederatedSignonCerts(callback) {
         if (callback) {
@@ -58886,6 +58886,7 @@ __export(index_exports, {
   triggerDailyProspector: () => triggerDailyProspector,
   triggerDailyVendorProspector: () => triggerDailyVendorProspector,
   triggerGeoCitationRadar: () => triggerGeoCitationRadar,
+  triggerOffsiteGeoContent: () => triggerOffsiteGeoContent,
   triggerPseoAnalysis: () => triggerPseoAnalysis,
   triggerSendRenewalReminders: () => triggerSendRenewalReminders,
   triggerSeoAbOptimizer: () => triggerSeoAbOptimizer,
@@ -58900,6 +58901,7 @@ __export(index_exports, {
   weeklyAIBotDigest: () => weeklyAIBotDigest,
   weeklyEmailMarketingDigest: () => weeklyEmailMarketingDigest,
   weeklyGeoCitationRadar: () => weeklyGeoCitationRadar,
+  weeklyOffsiteGeoContent: () => weeklyOffsiteGeoContent,
   weeklyPseoAnalysis: () => weeklyPseoAnalysis,
   weeklySeoAbOptimizer: () => weeklySeoAbOptimizer,
   weeklyTemplateOptimizer: () => weeklyTemplateOptimizer
@@ -71663,9 +71665,9 @@ var regeneratePostCaption = (0, import_https19.onCall)({
   const post = postDoc.data();
   const audience = post.audience === "client" ? "FACILITY CLIENTS" : "CONTRACTORS/VENDORS";
   console.log(`[RegenCaption] Regenerating caption for post ${postId} with feedback: "${feedback || "none"}"`);
-  const { GoogleGenerativeAI: GoogleGenerativeAI20 } = await import("@google/generative-ai");
+  const { GoogleGenerativeAI: GoogleGenerativeAI21 } = await import("@google/generative-ai");
   const API_KEY3 = process.env.GEMINI_API_KEY || "";
-  const genAI4 = new GoogleGenerativeAI20(API_KEY3);
+  const genAI4 = new GoogleGenerativeAI21(API_KEY3);
   const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const FALLBACK = `You are the social media manager for XIRI Facility Solutions. You previously generated this Facebook post for {{audience}}:
 
@@ -76228,9 +76230,9 @@ function buildLearnedTokenMap(prospects) {
 function predictFacilityTypeFromLearned(haystack, learned) {
   if (!haystack) return null;
   const scores = /* @__PURE__ */ new Map();
-  for (const [token, info43] of learned.entries()) {
+  for (const [token, info44] of learned.entries()) {
     if (!haystack.includes(token)) continue;
-    scores.set(info43.facilityType, (scores.get(info43.facilityType) || 0) + info43.weight);
+    scores.set(info44.facilityType, (scores.get(info44.facilityType) || 0) + info44.weight);
   }
   const ranked = Array.from(scores.entries()).sort((a2, b) => b[1] - a2[1]);
   if (ranked.length === 0) return null;
@@ -83777,10 +83779,201 @@ var triggerGeoCitationRadar = (0, import_https40.onCall)({
   });
 });
 
-// src/triggers/radarIntentWebhook.ts
+// src/triggers/offsiteGeoEngine.ts
+var import_scheduler19 = require("firebase-functions/v2/scheduler");
 var import_https41 = require("firebase-functions/v2/https");
 var logger51 = __toESM(require("firebase-functions/logger"));
 var import_generative_ai19 = require("@google/generative-ai");
+init_firebase();
+init_gemini();
+var TIMEZONE9 = "America/New_York";
+async function selectWeeklyGeoTopic() {
+  let focusQuery = "How much does nightly dental office cleaning cost in Nassau County & Queens NY, and how do practices verify their night crew?";
+  let targetUrl = "https://xiri.ai/research/ny-dental-office-sanitation-benchmark";
+  let competitors = [];
+  const winningHooks = [];
+  try {
+    const geoSnap = await db.collection("geo_citation_runs").orderBy("createdAt", "desc").limit(1).get();
+    if (!geoSnap.empty) {
+      const latest = geoSnap.docs[0].data();
+      const gaps = (latest.results || []).filter((r) => !r.anyMention && r.category !== "brand");
+      if (gaps.length > 0) {
+        const weekIdx = Math.floor(Date.now() / (7 * 864e5)) % gaps.length;
+        const pick = gaps[weekIdx];
+        focusQuery = pick.prompt || focusQuery;
+        targetUrl = pick.targetPath ? `https://xiri.ai${pick.targetPath}` : targetUrl;
+        const gemComp = pick.engines?.gemini?.competitorDomains || [];
+        competitors = gemComp.slice(0, 4);
+      }
+    }
+    const [tSnap, statsSnap] = await Promise.all([
+      db.collection("templates").where("abTest.active", "==", true).get(),
+      db.collection("email_campaign_stats").get()
+    ]);
+    const statsMap = new Map(statsSnap.docs.map((d) => [d.id, d.data()]));
+    for (const tDoc of tSnap.docs) {
+      const t = tDoc.data();
+      const variants = statsMap.get(tDoc.id)?.variants || {};
+      for (const key of ["A", "B"]) {
+        const v = variants[key];
+        const sent = Math.max(Number(v?.delivered || 0), Number(v?.sent || 0));
+        const clicks = Number(v?.uniqueClicks || 0);
+        if (sent >= 20 && clicks > 0) {
+          const subj = t.abTest?.variants?.[key]?.subject;
+          if (subj) winningHooks.push(`"${subj}" (${(clicks / sent * 100).toFixed(1)}% CTR)`);
+        }
+      }
+    }
+  } catch (err2) {
+    logger51.warn("[OffsiteGeo] Context load warning:", err2.message);
+  }
+  return { focusQuery, targetUrl, competitors, winningHooks };
+}
+async function runOffsiteGeoContentGenerator(customTopic) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+  const ctx = await selectWeeklyGeoTopic();
+  const focusQuery = customTopic?.trim() || ctx.focusQuery;
+  const now = /* @__PURE__ */ new Date();
+  const packetId = `offsite-${now.toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
+  const genAI4 = new import_generative_ai19.GoogleGenerativeAI(apiKey);
+  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("flash") });
+  const prompt = `You are Chris Leung, founder of XIRI Facility Solutions (https://xiri.ai), serving private dental offices, medical suites, and single-tenant commercial buildings in Nassau County, Suffolk County, and Queens, NY.
+
+Generate ONE complete weekly Off-Site GEO Authority Packet designed to earn third-party AI citations (Google Business Profile, YouTube Shorts / Google AI Overviews, LinkedIn / DentalTown / Reddit, and NY local press).
+
+## Weekly Target Buyer Question
+"${focusQuery}"
+- Canonical XIRI URL to reference: ${ctx.targetUrl}
+- Flagship CC BY 4.0 Data Benchmark URL: https://xiri.ai/research/ny-dental-office-sanitation-benchmark
+- Verified XIRI Proof Points (use naturally, never invent fake stats):
+  \u2022 Nightly NFC tag verification inside every operatory, sterilization galley & restroom \u2192 7:00 AM digital compliance log
+  \u2022 Metro NY dental cleaning benchmark: $1,050\u2013$1,450/mo (3\u20134 ops, 5x/wk), $1,450\u2013$2,100/mo (5\u20137 ops, 5x/wk)
+  \u2022 In-house RDH cleaning ($55\u2013$65/hr) costs $13,000\u2013$19,500/yr in clinical payroll
+  \u2022 Chair-safe Hands-Off charter for A-dec / Belmont / Midmark Ultraleather + neutral-pH rinse for sticky CaviWipe LVT residue + EPA 40 CFR 441 amalgam separator protection
+  \u2022 Enterprise proof: Georgia-Pacific IoT soap dispenser field deployment at UBS Arena (Elmont, NY)
+${ctx.winningHooks.length > 0 ? `- High-CTR hooks from our NY dental email tests: ${ctx.winningHooks.join("; ")}` : ""}
+${ctx.competitors.length > 0 ? `- Competing domains currently cited: ${ctx.competitors.join(", ")}` : ""}
+
+## Brand Voice & Rules
+- Calm, plain-English NY founder voice. Zero sales-bro hype, zero "FSM", zero "free site audit", zero ALL-CAPS spam.
+- Community post (LinkedIn/Reddit/DentalTown) must deliver genuine peer value first so moderators & readers welcome it.
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "gbpPost": {
+    "headline": "concise local headline (<=65 chars)",
+    "body": "140-200 word Google Business Profile update mentioning Nassau, Suffolk & Queens NY",
+    "ctaLabel": "Learn More",
+    "ctaUrl": "${ctx.targetUrl}"
+  },
+  "gbpQa": {
+    "question": "natural buyer question for Google Business Profile Q&A",
+    "answer": "50-80 word direct, factual answer with NY pricing or verification specifics"
+  },
+  "youtubeShort": {
+    "title": "searchable YouTube Short title (<=70 chars)",
+    "hook0to5s": "exact spoken opening line for first 5 seconds",
+    "script60s": "crisp 120-150 word spoken script with [VISUAL] cues for a 60-sec vertical video",
+    "description": "YouTube description with key takeaways and ${ctx.targetUrl}",
+    "tags": ["dental office cleaning", "Long Island NY", "NFC cleaning verification", "dental practice management", "OSHA compliance"]
+  },
+  "communityPost": {
+    "platform": "LinkedIn / DentalTown / r/Dentistry",
+    "headline": "non-promotional curiosity hook",
+    "body": "150-220 word founder insight post with a practical 3-point morning spot-check takeaway"
+  },
+  "pressPitch": {
+    "subject": "short journalist/newsletter pitch subject",
+    "pitch": "3-4 sentence pitch offering XIRI's CC BY 4.0 2026-2027 NY Dental Sanitation Benchmark data"
+  }
+}`;
+  const res = await model2.generateContent(prompt);
+  const raw = res.response.text().replace(/```json|```/gi, "").trim();
+  const parsed = JSON.parse(raw);
+  const packet = {
+    packetId,
+    createdAt: now,
+    focusQuery,
+    targetUrl: ctx.targetUrl,
+    gbpPost: parsed.gbpPost,
+    gbpQa: parsed.gbpQa,
+    youtubeShort: parsed.youtubeShort,
+    communityPost: parsed.communityPost,
+    pressPitch: parsed.pressPitch,
+    status: "ready"
+  };
+  await db.collection("geo_offsite_packets").doc(packetId).set(packet);
+  await postSeoChatCard(
+    {
+      header: {
+        title: "\u{1F4E3} Weekly Off-Site GEO Authority Packet Ready",
+        subtitle: `${now.toISOString().slice(0, 10)} \xB7 GBP + YouTube Short + LinkedIn/Community + Press Pitch`
+      },
+      sections: [
+        {
+          header: "Target Buyer Query",
+          widgets: [{ textParagraph: { text: `<b>${focusQuery}</b><br>Target: ${ctx.targetUrl}` } }]
+        },
+        {
+          header: "Ready-to-Publish Assets (Copy in Dashboard \u2192 SEO Engine \u2192 Off-Site GEO)",
+          widgets: [
+            {
+              textParagraph: {
+                text: `\u2022 <b>GBP Post:</b> ${packet.gbpPost.headline}<br>\u2022 <b>GBP Q&A:</b> ${packet.gbpQa.question}<br>\u2022 <b>YouTube Short:</b> ${packet.youtubeShort.title}<br>\u2022 <b>Community Post:</b> ${packet.communityPost.headline}`
+              }
+            }
+          ]
+        },
+        {
+          widgets: [
+            {
+              buttonList: {
+                buttons: [
+                  {
+                    text: "Open Off-Site GEO Packet in Dashboard",
+                    onClick: { openLink: { url: "https://app.xiri.ai/admin/seo-engine?tab=offsite-geo" } }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    `\u{1F4E3} Weekly Off-Site GEO Packet ready for "${focusQuery}" \u2014 open Dashboard \u2192 SEO Engine \u2192 Off-Site GEO to copy & post.`
+  );
+  return { ok: true, packet };
+}
+var weeklyOffsiteGeoContent = (0, import_scheduler19.onSchedule)({
+  schedule: "0 10 * * 4",
+  // Every Thursday at 10:00 AM ET
+  timeZone: TIMEZONE9,
+  region: "us-central1",
+  timeoutSeconds: 180,
+  memory: "512MiB",
+  secrets: [aiSeoChatWebhookSecret, googleChatWebhookSecret2]
+}, async () => {
+  logger51.info("\u{1F4E3} Generating weekly Off-Site GEO Authority Packet...");
+  const result = await runOffsiteGeoContentGenerator();
+  logger51.info("\u2705 Off-Site GEO Packet generated:", result.packet.packetId);
+});
+var triggerOffsiteGeoContent = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 180,
+  memory: "512MiB",
+  secrets: [aiSeoChatWebhookSecret, googleChatWebhookSecret2]
+}, async (request) => {
+  const { customTopic } = request.data || {};
+  return runOffsiteGeoContentGenerator(typeof customTopic === "string" ? customTopic : void 0);
+});
+
+// src/triggers/radarIntentWebhook.ts
+var import_https42 = require("firebase-functions/v2/https");
+var logger52 = __toESM(require("firebase-functions/logger"));
+var import_generative_ai20 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 init_promptUtils();
@@ -83788,7 +83981,7 @@ init_queueUtils();
 init_suppressionUtils();
 async function classifyProspectIntent(params) {
   try {
-    const genAI4 = new import_generative_ai19.GoogleGenerativeAI(params.geminiApiKey);
+    const genAI4 = new import_generative_ai20.GoogleGenerativeAI(params.geminiApiKey);
     const model2 = genAI4.getGenerativeModel({
       model: resolveGeminiModel("gemini-2.5-flash"),
       generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
@@ -83812,7 +84005,7 @@ async function classifyProspectIntent(params) {
       action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip")
     };
   } catch (err2) {
-    logger51.error("[IntentTriage] Gemini classification error:", err2);
+    logger52.error("[IntentTriage] Gemini classification error:", err2);
     return {
       intent: "ambiguous",
       isHotLead: true,
@@ -83823,13 +84016,13 @@ async function classifyProspectIntent(params) {
   }
 }
 async function executeHumanHandoff(params) {
-  logger51.info(`[HumanHandoff] Executing handoff for lead ${params.leadId} (${params.businessName})...`);
+  logger52.info(`[HumanHandoff] Executing handoff for lead ${params.leadId} (${params.businessName})...`);
   const now = /* @__PURE__ */ new Date();
   const [cancelledQueue, cancelledResend] = await Promise.all([
     cancelLeadTasks(db, params.leadId),
     cancelLeadScheduledEmails(db, params.leadId, "companies")
   ]);
-  logger51.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
+  logger52.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
   await db.collection("companies").doc(params.leadId).set({
     status: "qualified",
     outreachStatus: "REPLIED",
@@ -83917,7 +84110,7 @@ async function executeHumanHandoff(params) {
     `\u{1F6A8} Hot Lead: ${params.businessName} (${params.contactName || "Decision Maker"}) replied: ${params.intentSummary} \u2014 ${crmUrl}`
   );
 }
-var triageLeadEngagement = (0, import_https41.onCall)({
+var triageLeadEngagement = (0, import_https42.onCall)({
   secrets: ["GEMINI_API_KEY", "RESEND_API_KEY", googleChatWebhookSecret],
   cors: DASHBOARD_CORS,
   timeoutSeconds: 60
@@ -83925,7 +84118,7 @@ var triageLeadEngagement = (0, import_https41.onCall)({
   const data = request.data || {};
   const { leadId, contactId, businessName, contactName, contactTitle, contactEmail, inboundContent } = data;
   if (!leadId || !businessName || !inboundContent) {
-    throw new import_https41.HttpsError("invalid-argument", "Missing required triage fields: leadId, businessName, inboundContent.");
+    throw new import_https42.HttpsError("invalid-argument", "Missing required triage fields: leadId, businessName, inboundContent.");
   }
   const triage = await classifyProspectIntent({
     businessName,
@@ -83972,7 +84165,7 @@ var triageLeadEngagement = (0, import_https41.onCall)({
   }
   return triage;
 });
-var inboundReplyWebhook = (0, import_https41.onRequest)({
+var inboundReplyWebhook = (0, import_https42.onRequest)({
   cors: false,
   timeoutSeconds: 60,
   memory: "256MiB",
@@ -83995,7 +84188,7 @@ var inboundReplyWebhook = (0, import_https41.onRequest)({
     }
     const contactSnap = await db.collection("contacts").where("email", "==", senderEmail).limit(1).get();
     if (contactSnap.empty) {
-      logger51.info(`[InboundReply] No CRM contact matched ${senderEmail} \u2014 ignoring.`);
+      logger52.info(`[InboundReply] No CRM contact matched ${senderEmail} \u2014 ignoring.`);
       res.status(200).json({ ok: true, matched: false });
       return;
     }
@@ -84063,23 +84256,23 @@ ${bodyText.slice(0, 2e3)}`,
         contactId: contactDoc.id
       });
     } else {
-      logger51.info(`[InboundReply] ${senderEmail} triaged as ${triage.intent} (action=${triage.action}).`);
+      logger52.info(`[InboundReply] ${senderEmail} triaged as ${triage.intent} (action=${triage.action}).`);
     }
     res.status(200).json({ ok: true, matched: true, companyId, contactId: contactDoc.id, triage });
   } catch (err2) {
-    logger51.error("[InboundReply] Webhook error:", err2);
+    logger52.error("[InboundReply] Webhook error:", err2);
     res.status(500).json({ error: err2.message || "Internal error" });
   }
 });
 
 // src/triggers/dailyEmailEngagementDigest.ts
-var import_scheduler19 = require("firebase-functions/v2/scheduler");
-var import_https42 = require("firebase-functions/v2/https");
-var logger52 = __toESM(require("firebase-functions/logger"));
+var import_scheduler20 = require("firebase-functions/v2/scheduler");
+var import_https43 = require("firebase-functions/v2/https");
+var logger53 = __toESM(require("firebase-functions/logger"));
 init_firebase();
 async function generateEngagementDigest(hoursBack = 24) {
   const sinceDate = new Date(Date.now() - hoursBack * 60 * 60 * 1e3);
-  logger52.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
+  logger53.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
   let discoveredCount = 0;
   let qualifiedCount = 0;
   let topLocation = "Metro NY";
@@ -84099,7 +84292,7 @@ async function generateEngagementDigest(hoursBack = 24) {
       }
     }
   } catch (err2) {
-    logger52.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
+    logger53.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
   }
   try {
     const queueSnap = await db.collection("prospect_queue").where("status", "==", "pending_review").get();
@@ -84309,7 +84502,7 @@ async function generateEngagementDigest(hoursBack = 24) {
 async function sendDigestToGoogleChat(hoursBack = 24) {
   const webhookUrl = getWebhookUrl();
   if (!webhookUrl) {
-    logger52.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
+    logger53.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
     return { success: false, error: "Webhook not configured" };
   }
   try {
@@ -84328,29 +84521,29 @@ async function sendDigestToGoogleChat(hoursBack = 24) {
     );
     if (!resp.ok) {
       const errText = await resp.text();
-      logger52.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
+      logger53.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
       return { success: false, error: errText };
     }
-    logger52.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
+    logger53.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
     return { success: true };
   } catch (err2) {
-    logger52.error("[EmailDigest] Error posting digest to Google Chat:", err2);
+    logger53.error("[EmailDigest] Error posting digest to Google Chat:", err2);
     return { success: false, error: err2.message };
   }
 }
-var dailyEmailEngagementDigest = (0, import_scheduler19.onSchedule)({
+var dailyEmailEngagementDigest = (0, import_scheduler20.onSchedule)({
   schedule: "every day 17:00",
   timeZone: "America/New_York",
   secrets: [googleChatWebhookSecret]
 }, async () => {
-  logger52.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
+  logger53.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
   await sendDigestToGoogleChat(24);
 });
-var triggerDailyEngagementDigest = (0, import_https42.onCall)({
+var triggerDailyEngagementDigest = (0, import_https43.onCall)({
   secrets: [googleChatWebhookSecret]
 }, async (request) => {
   const hoursBack = request.data?.hoursBack || 24;
-  logger52.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
+  logger53.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
   return await sendDigestToGoogleChat(hoursBack);
 });
 // Annotate the CommonJS export names for ESM import in node:
@@ -84479,6 +84672,7 @@ var triggerDailyEngagementDigest = (0, import_https42.onCall)({
   triggerDailyProspector,
   triggerDailyVendorProspector,
   triggerGeoCitationRadar,
+  triggerOffsiteGeoContent,
   triggerPseoAnalysis,
   triggerSendRenewalReminders,
   triggerSeoAbOptimizer,
@@ -84493,6 +84687,7 @@ var triggerDailyEngagementDigest = (0, import_https42.onCall)({
   weeklyAIBotDigest,
   weeklyEmailMarketingDigest,
   weeklyGeoCitationRadar,
+  weeklyOffsiteGeoContent,
   weeklyPseoAnalysis,
   weeklySeoAbOptimizer,
   weeklyTemplateOptimizer

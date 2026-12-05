@@ -11,6 +11,14 @@ export const metadata = {
 
 const REPORTS = [
     {
+        slug: 'ny-dental-office-sanitation-benchmark',
+        title: '2026–2027 Metro NY Dental Office Cleaning Cost & Compliance Benchmark',
+        description: 'Original pricing bands by operatory count ($650–$3,400/mo), RDH payroll opportunity-cost analysis, chair-safe EPA List N audit findings, and NFC proof-of-work data across Nassau, Suffolk & Queens.',
+        date: 'Updated December 2026',
+        category: 'Flagship Dental Benchmark',
+        readTime: '7 min read',
+    },
+    {
         slug: 'ny-commercial-sanitation-index',
         title: '2026 NY Commercial Facility Sanitation & Wage Benchmark Report',
         description: 'Comprehensive analysis of prevailing janitorial wage rates, compliance standards, and commercial facility operating costs across the New York metro area.',

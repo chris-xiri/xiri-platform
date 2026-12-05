@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SerpAbPanel, GeoRadarPanel } from '@/components/SeoGeoCommandPanels';
+import { UnifiedFunnelCommandCenter, OffsiteGeoPanel } from '@/components/Phase3CommandPanels';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -107,7 +108,7 @@ export default function SeoEnginePage() {
     const [errorMessage, setErrorMessage] = useState('');
 
     // Tab state
-    const activeTab = (searchParams.get('tab') as 'inbox' | 'batches' | 'serp-ab' | 'geo-radar' | 'connect') || 'inbox';
+    const activeTab = (searchParams.get('tab') as 'command' | 'inbox' | 'batches' | 'serp-ab' | 'geo-radar' | 'offsite-geo' | 'connect') || 'command';
     const setActiveTab = useCallback((tab: string) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set('tab', tab);
@@ -549,6 +550,9 @@ export default function SeoEnginePage() {
             {/* Main Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="flex-wrap h-auto max-w-full">
+                    <TabsTrigger value="command" className="gap-1.5">
+                        <Rocket className="w-3.5 h-3.5" /> Command
+                    </TabsTrigger>
                     <TabsTrigger value="inbox" className="gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
                         Inbox
@@ -566,6 +570,9 @@ export default function SeoEnginePage() {
                     </TabsTrigger>
                     <TabsTrigger value="geo-radar" className="gap-1.5">
                         <Globe className="w-3.5 h-3.5" /> GEO Radar
+                    </TabsTrigger>
+                    <TabsTrigger value="offsite-geo" className="gap-1.5">
+                        <Zap className="w-3.5 h-3.5" /> Off-Site GEO
                     </TabsTrigger>
                     <TabsTrigger value="connect" className="gap-1.5">
                         <PlugZap className="w-3.5 h-3.5" /> Connect
@@ -1209,8 +1216,16 @@ export default function SeoEnginePage() {
                     <SerpAbPanel />
                 </TabsContent>
 
+                <TabsContent value="command" className="mt-6">
+                    <UnifiedFunnelCommandCenter />
+                </TabsContent>
+
                 <TabsContent value="geo-radar" className="mt-6">
                     <GeoRadarPanel />
+                </TabsContent>
+
+                <TabsContent value="offsite-geo" className="mt-6">
+                    <OffsiteGeoPanel />
                 </TabsContent>
             </Tabs>
         </div>

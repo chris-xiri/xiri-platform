@@ -151,6 +151,12 @@ export {
     triggerGeoCitationRadar,
 } from "./triggers/geoCitationRadar";
 
+// ── Automated Off-Site GEO Content & Authority Engine (Thu 10:00 AM ET + onCall) ──
+export {
+    weeklyOffsiteGeoContent,
+    triggerOffsiteGeoContent,
+} from "./triggers/offsiteGeoEngine";
+
 // ── Radar & Intent Triage (onCall + HTTP Inbound Reply Webhook) ──
 export {
     triageLeadEngagement,

@@ -3,8 +3,9 @@ import { JsonLd } from '@/components/JsonLd';
 import { SITE } from '@/lib/constants';
 
 export const metadata = {
-    title: '2026 Long Island Commercial & Industrial Cost Analysis | Xiri Research',
+    title: '2026 Long Island Commercial & Industrial Cost Analysis | XIRI',
     description: 'Empirical cost analysis of commercial cleaning, industrial floor care, and auto dealership maintenance across Nassau and Suffolk County business parks.',
+    alternates: { canonical: `${SITE.url}/research/long-island-industrial-cleaning-report` },
 };
 
 export default function ReportThree() {

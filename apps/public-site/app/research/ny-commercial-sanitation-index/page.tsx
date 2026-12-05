@@ -3,8 +3,9 @@ import { JsonLd } from '@/components/JsonLd';
 import { SITE } from '@/lib/constants';
 
 export const metadata = {
-    title: '2026 NY Commercial Facility Sanitation & Wage Benchmark | Xiri Research',
+    title: '2026 NY Commercial Facility Sanitation & Wage Benchmark | XIRI',
     description: 'Independent report analyzing prevailing janitorial wage rates, compliance trends, and sq. ft. cleaning costs across NYC, Queens, Nassau, and Suffolk.',
+    alternates: { canonical: `${SITE.url}/research/ny-commercial-sanitation-index` },
 };
 
 export default function ReportOne() {

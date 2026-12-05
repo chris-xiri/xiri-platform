@@ -3,8 +3,9 @@ import { JsonLd } from '@/components/JsonLd';
 import { SITE } from '@/lib/constants';
 
 export const metadata = {
-    title: '2026 Queens Healthcare & Dental Office Sanitation Report | Xiri Research',
+    title: '2026 Queens Healthcare & Dental Office Sanitation Report | XIRI',
     description: 'In-depth analysis of medical and dental office sanitation standards, CDC & NYC DOHMH compliance rates across Astoria, Flushing, LIC, and Forest Hills.',
+    alternates: { canonical: `${SITE.url}/research/queens-medical-facility-sanitation-report` },
 };
 
 export default function ReportTwo() {

@@ -184,6 +184,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 4b. Research Reports (Programmatic Link Building & GEO Citation Magnets)
     sitemapEntries.push({ url: `${BASE_URL}/research`, lastModified: RELEASE_DATE, changeFrequency: 'weekly', priority: 0.9 });
     [
+        'ny-dental-office-sanitation-benchmark',
         'ny-commercial-sanitation-index',
         'queens-medical-facility-sanitation-report',
         'long-island-industrial-cleaning-report',

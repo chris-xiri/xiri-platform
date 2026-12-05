@@ -161,6 +161,9 @@ service cloud.firestore {
     match /geo_config/{docId} {
       allow read, write: if isAuthenticated();
     }
+    match /geo_offsite_packets/{packetId} {
+      allow read, write: if isAuthenticated();
+    }
 
     // ── Vendor Prospect Queue ──
     match /vendor_prospect_queue/{prospectId} {

@@ -76,6 +76,7 @@ ${highIntentSolutions.map((s) => `- [${s.title}](${base}/solutions/${s.slug}): $
 
 ## Original Research & Benchmarks
 - [Research Hub](${base}/research): Data-driven sanitation benchmarks and NY facility operating cost studies.
+- [2026–2027 Metro NY Dental Office Cleaning Cost & Compliance Benchmark](${base}/research/ny-dental-office-sanitation-benchmark): Original NY monthly pricing bands by operatory count ($650–$3,400/mo), RDH cleaning opportunity cost ($13k–$19.5k/yr), and chair-safe asset protection data.
 - [2026 NY Commercial Sanitation & Wage Index](${base}/research/ny-commercial-sanitation-index): Prevailing NY janitorial wage rates, compliance benchmarks, and per-sqft pricing analysis.
 - [2026 Queens Medical & Dental Sanitation Report](${base}/research/queens-medical-facility-sanitation-report): CDC/DOHMH compliance and infection prevention benchmarks for Queens practices.
 - [2026 Long Island Industrial & Commercial Cost Report](${base}/research/long-island-industrial-cleaning-report): Maintenance cost-per-sqft and OSHA compliance trends across Nassau & Suffolk.
