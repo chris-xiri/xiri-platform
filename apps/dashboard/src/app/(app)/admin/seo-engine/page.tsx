@@ -423,66 +423,142 @@ export default function SeoEnginePage() {
         'trust-refresh': nudges.filter(n => n.scope === 'trust-refresh').length,
     };
 
+    const NAV_SECTIONS: Array<{
+        heading: string;
+        items: Array<{
+            id: string;
+            label: string;
+            desc: string;
+            icon: React.ComponentType<{ className?: string }>;
+            badge?: number;
+        }>;
+    }> = [
+        {
+            heading: 'Overview',
+            items: [
+                { id: 'command', label: 'Command Center', desc: 'Funnel & KPI pulse', icon: Rocket },
+            ],
+        },
+        {
+            heading: 'On-Site SEO',
+            items: [
+                { id: 'inbox', label: 'pSEO Inbox', desc: 'GSC nudges & approvals', icon: Sparkles, badge: pendingCount > 0 ? pendingCount : undefined },
+                { id: 'serp-ab', label: 'SERP A/B Tests', desc: 'Auto CTR experiments', icon: TrendingUp },
+                { id: 'batches', label: 'Deploy History', desc: 'Batches & GitHub PRs', icon: BarChart3 },
+            ],
+        },
+        {
+            heading: 'AI Search & GEO',
+            items: [
+                { id: 'geo-radar', label: 'GEO Citation Radar', desc: 'Gemini AI voice & gaps', icon: Globe },
+                { id: 'offsite-geo', label: 'Off-Site Publisher', desc: 'GBP, FB & LinkedIn hub', icon: Zap },
+            ],
+        },
+        {
+            heading: 'System',
+            items: [
+                { id: 'connect', label: 'Connections & Rules', desc: 'GSC OAuth & R01–R10', icon: PlugZap },
+            ],
+        },
+    ];
+
+    const AUTOMATION_CADENCE = [
+        { day: 'Mon', label: 'AI Bots & pSEO', tab: 'inbox' },
+        { day: 'Tue', label: 'SERP A/B Auto-Merge', tab: 'serp-ab' },
+        { day: 'Wed', label: 'Gemini GEO Radar', tab: 'geo-radar' },
+        { day: 'Thu', label: 'Off-Site GBP / FB / LI', tab: 'offsite-geo' },
+        { day: 'Fri', label: 'Email A/B & Funnel', tab: 'command' },
+    ] as const;
+
+    const isPseoScopedTab = activeTab === 'inbox' || activeTab === 'batches';
+
     // ── Render ───────────────────────────────────────────────────────────────
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-                        <Search className="w-6 h-6 text-violet-600" />
-                        SEO Engine
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        AI-powered content optimization — review, approve, and deploy SEO improvements
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* Run Now */}
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={runningAnalysis || !gscStatus?.connected}
-                        onClick={async () => {
-                            setRunningAnalysis(true);
-                            setRunStatus({ running: true, phase: 'Starting…' });
-                            setErrorMessage('');
-                            try {
-                                const fn = httpsCallable(functions, 'triggerPseoAnalysis');
-                                const result: any = await fn({ segment: activeSegment });
-                                setSuccessMessage(`Analysis complete for "${activeSegment}" — ${result.data?.totalNudges ?? 0} nudges generated`);
-                                fetchNudges();
-                                fetchBatches();
-                            } catch (err: any) {
-                                setErrorMessage('Run failed: ' + (err.message || 'Unknown error'));
-                            } finally {
-                                setRunningAnalysis(false);
-                            }
-                        }}
-                        className="gap-1.5"
-                    >
-                        {runningAnalysis ? (
-                            <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Running…</>
+        <div className="space-y-5">
+            {/* Top Product Header */}
+            <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+                                <Search className="w-4 h-4" />
+                            </span>
+                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                                SEO &amp; GEO Command Center
+                            </h1>
+                        </div>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                            Autonomous inbound growth engine for <code>xiri.ai</code> — SERP CTR testing, Gemini AI citations, and zero-video off-site publishing
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {loadingStatus ? (
+                            <Badge variant="outline" className="gap-1.5">
+                                <Loader2 className="w-3 h-3 animate-spin" /> Checking GSC…
+                            </Badge>
+                        ) : gscStatus?.connected ? (
+                            <Badge variant="outline" className="gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
+                                <CheckCircle2 className="w-3 h-3" /> GSC Live
+                            </Badge>
                         ) : (
-                            <><Rocket className="w-3.5 h-3.5" /> Run Now</>
+                            <button type="button" onClick={() => setActiveTab('connect')}>
+                                <Badge variant="outline" className="gap-1.5 bg-amber-50 text-amber-700 border-amber-200">
+                                    <AlertTriangle className="w-3 h-3" /> Connect GSC
+                                </Badge>
+                            </button>
                         )}
-                    </Button>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={runningAnalysis || !gscStatus?.connected}
+                            onClick={async () => {
+                                setRunningAnalysis(true);
+                                setRunStatus({ running: true, phase: 'Starting…' });
+                                setErrorMessage('');
+                                try {
+                                    const fn = httpsCallable(functions, 'triggerPseoAnalysis');
+                                    const result: any = await fn({ segment: activeSegment });
+                                    setSuccessMessage(`Analysis complete for "${activeSegment}" — ${result.data?.totalNudges ?? 0} nudges generated`);
+                                    fetchNudges();
+                                    fetchBatches();
+                                } catch (err: any) {
+                                    setErrorMessage('Run failed: ' + (err.message || 'Unknown error'));
+                                } finally {
+                                    setRunningAnalysis(false);
+                                }
+                            }}
+                            className="gap-1.5 h-8 text-xs"
+                        >
+                            {runningAnalysis ? (
+                                <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Running pSEO…</>
+                            ) : (
+                                <><RefreshCw className="w-3.5 h-3.5" /> Run pSEO Scan</>
+                            )}
+                        </Button>
+                    </div>
+                </div>
 
-                    {/* Connection indicator */}
-                    {loadingStatus ? (
-                        <Badge variant="outline" className="gap-1.5">
-                            <Loader2 className="w-3 h-3 animate-spin" /> Checking…
-                        </Badge>
-                    ) : gscStatus?.connected ? (
-                        <Badge variant="outline" className="gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
-                            <CheckCircle2 className="w-3 h-3" /> Connected
-                        </Badge>
-                    ) : (
-                        <Badge variant="outline" className="gap-1.5 bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800">
-                            <AlertTriangle className="w-3 h-3" /> Not Connected
-                        </Badge>
-                    )}
+                {/* Weekly Autonomous Cadence Strip */}
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t text-xs">
+                    <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] mr-1">
+                        Weekly Autopilot:
+                    </span>
+                    {AUTOMATION_CADENCE.map((c) => (
+                        <button
+                            key={c.day}
+                            type="button"
+                            onClick={() => setActiveTab(c.tab)}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors ${
+                                activeTab === c.tab
+                                    ? 'bg-sky-50 border-sky-300 text-sky-800 dark:bg-sky-950 dark:border-sky-700 dark:text-sky-200 font-semibold'
+                                    : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground hover:bg-muted'
+                            }`}
+                        >
+                            <span className="font-bold text-[10px] uppercase">{c.day}</span>
+                            <span>{c.label}</span>
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -513,7 +589,6 @@ export default function SeoEnginePage() {
                                     )}
                                 </div>
                             </div>
-                            {/* Progress bar */}
                             <div className="w-full bg-violet-100 dark:bg-violet-900/50 rounded-full h-2 overflow-hidden">
                                 <div
                                     className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all duration-700 ease-out"
@@ -527,33 +602,6 @@ export default function SeoEnginePage() {
                     </CardContent>
                 </Card>
             )}
-
-            {/* Segment Toggle */}
-            <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-medium text-muted-foreground">Segment:</span>
-                <div className="flex gap-1 border border-border rounded-lg p-1 bg-muted">
-                    <button
-                        onClick={() => setActiveSegment('leads')}
-                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-all
-                            ${activeSegment === 'leads'
-                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                    >
-                        <Users className="w-3.5 h-3.5" /> Leads
-                    </button>
-                    <button
-                        onClick={() => setActiveSegment('contractors')}
-                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-all
-                            ${activeSegment === 'contractors'
-                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                    >
-                        <HardHat className="w-3.5 h-3.5" /> Contractors
-                    </button>
-                </div>
-            </div>
 
             {/* Feedback Messages */}
             {successMessage && (
@@ -569,42 +617,117 @@ export default function SeoEnginePage() {
                 </div>
             )}
 
-            {/* Main Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="flex-wrap h-auto max-w-full">
-                    <TabsTrigger value="command" className="gap-1.5">
-                        <Rocket className="w-3.5 h-3.5" /> Command
-                    </TabsTrigger>
-                    <TabsTrigger value="inbox" className="gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Inbox
-                        {pendingCount > 0 && (
-                            <Badge variant="destructive" className="ml-1 h-5 min-w-[20px] px-1.5 text-[10px]">
-                                {pendingCount}
-                            </Badge>
-                        )}
-                    </TabsTrigger>
-                    <TabsTrigger value="batches" className="gap-1.5">
-                        <BarChart3 className="w-3.5 h-3.5" /> History
-                    </TabsTrigger>
-                    <TabsTrigger value="serp-ab" className="gap-1.5">
-                        <TrendingUp className="w-3.5 h-3.5" /> SERP A/B
-                    </TabsTrigger>
-                    <TabsTrigger value="geo-radar" className="gap-1.5">
-                        <Globe className="w-3.5 h-3.5" /> GEO Radar
-                    </TabsTrigger>
-                    <TabsTrigger value="offsite-geo" className="gap-1.5">
-                        <Zap className="w-3.5 h-3.5" /> Off-Site GEO
-                    </TabsTrigger>
-                    <TabsTrigger value="connect" className="gap-1.5">
-                        <PlugZap className="w-3.5 h-3.5" /> Connect
-                    </TabsTrigger>
-                </TabsList>
+            {/* Product Shell: Left Sectioned Navigation Rail + Main Workspace */}
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="grid grid-cols-1 lg:grid-cols-[235px_minmax(0,1fr)] gap-6 items-start">
+                {/* Mobile Compact Horizontal Nav */}
+                <div className="lg:hidden overflow-x-auto pb-1">
+                    <div className="flex items-center gap-1.5 min-w-max">
+                        {NAV_SECTIONS.flatMap((sec) => sec.items).map((item) => {
+                            const Icon = item.icon;
+                            const isActive = activeTab === item.id;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(item.id)}
+                                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                                        isActive
+                                            ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                                            : 'bg-card text-muted-foreground border-border hover:text-foreground'
+                                    }`}
+                                >
+                                    <Icon className="w-3.5 h-3.5" />
+                                    <span>{item.label}</span>
+                                    {'badge' in item && item.badge ? (
+                                        <Badge variant="destructive" className="h-4 px-1 text-[10px]">{item.badge}</Badge>
+                                    ) : null}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Desktop Sectioned Sidebar Rail */}
+                <aside className="hidden lg:block sticky top-4 rounded-xl border bg-card p-3 space-y-5 shadow-sm">
+                    {NAV_SECTIONS.map((section) => (
+                        <div key={section.heading} className="space-y-1">
+                            <p className="px-2.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                {section.heading}
+                            </p>
+                            <div className="space-y-0.5">
+                                {section.items.map((item) => {
+                                    const Icon = item.icon;
+                                    const isActive = activeTab === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => setActiveTab(item.id)}
+                                            className={`w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors ${
+                                                isActive
+                                                    ? 'bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100 font-semibold'
+                                                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                                            }`}
+                                        >
+                                            <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${isActive ? 'text-sky-600' : ''}`} />
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center justify-between gap-1">
+                                                    <span className="text-sm leading-tight truncate">{item.label}</span>
+                                                    {'badge' in item && item.badge ? (
+                                                        <Badge variant="destructive" className="h-4 min-w-[18px] px-1 text-[10px]">
+                                                            {item.badge}
+                                                        </Badge>
+                                                    ) : null}
+                                                </div>
+                                                <p className="text-[11px] font-normal text-muted-foreground truncate mt-0.5">
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </aside>
+
+                {/* Active Workspace Column */}
+                <div className="min-w-0 space-y-4">
+                    {/* Contextual Leads / Contractors Segment Toggle (only on pSEO Inbox & Deploy History) */}
+                    {isPseoScopedTab && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                pSEO Segment Filter
+                            </span>
+                            <div className="flex gap-1 border border-border rounded-lg p-0.5 bg-muted">
+                                <button
+                                    onClick={() => setActiveSegment('leads')}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                        activeSegment === 'leads'
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    <Users className="w-3.5 h-3.5" /> Leads
+                                </button>
+                                <button
+                                    onClick={() => setActiveSegment('contractors')}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                        activeSegment === 'contractors'
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    <HardHat className="w-3.5 h-3.5" /> Contractors
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                 {/* ═══════════════════════════════════════════════════════════ */}
                 {/* INBOX TAB                                                  */}
                 {/* ═══════════════════════════════════════════════════════════ */}
-                <TabsContent value="inbox" className="mt-6 space-y-4">
+                <TabsContent value="inbox" className="mt-0 space-y-4">
                     {/* Scope breakdown cards */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         {(['template', 'instance', 'expansion', 'trust-refresh'] as NudgeScope[]).map(scope => (
@@ -909,7 +1032,7 @@ export default function SeoEnginePage() {
                 {/* ═══════════════════════════════════════════════════════════ */}
                 {/* BATCHES TAB                                                */}
                 {/* ═══════════════════════════════════════════════════════════ */}
-                <TabsContent value="batches" className="mt-6 space-y-4">
+                <TabsContent value="batches" className="mt-0 space-y-4">
                     {loadingBatches ? (
                         <div className="space-y-3">
                             {Array.from({ length: 3 }).map((_, i) => (
@@ -1051,7 +1174,7 @@ export default function SeoEnginePage() {
                 {/* ═══════════════════════════════════════════════════════════ */}
                 {/* CONNECT TAB                                                */}
                 {/* ═══════════════════════════════════════════════════════════ */}
-                <TabsContent value="connect" className="mt-6 space-y-6">
+                <TabsContent value="connect" className="mt-0 space-y-6">
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -1234,21 +1357,22 @@ export default function SeoEnginePage() {
                     </Card>
                 </TabsContent>
 
-                <TabsContent value="serp-ab" className="mt-6">
+                <TabsContent value="serp-ab" className="mt-0">
                     <SerpAbPanel />
                 </TabsContent>
 
-                <TabsContent value="command" className="mt-6">
-                    <UnifiedFunnelCommandCenter />
+                <TabsContent value="command" className="mt-0">
+                    <UnifiedFunnelCommandCenter onNavigate={(tab) => setActiveTab(tab)} />
                 </TabsContent>
 
-                <TabsContent value="geo-radar" className="mt-6">
+                <TabsContent value="geo-radar" className="mt-0">
                     <GeoRadarPanel />
                 </TabsContent>
 
-                <TabsContent value="offsite-geo" className="mt-6">
+                <TabsContent value="offsite-geo" className="mt-0">
                     <OffsiteGeoPanel />
                 </TabsContent>
+                </div>
             </Tabs>
         </div>
     );

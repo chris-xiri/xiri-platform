@@ -89,7 +89,7 @@ const AI_SEARCH_BOTS = new Set([
     'Google-Extended', 'Applebot-Extended', 'DuckAssistBot', 'YouBot', 'GPTBot',
 ]);
 
-export function UnifiedFunnelCommandCenter() {
+export function UnifiedFunnelCommandCenter({ onNavigate }: { onNavigate?: (tab: string) => void } = {}) {
     const [data, setData] = useState<CommandMetrics | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -272,34 +272,46 @@ export function UnifiedFunnelCommandCenter() {
                 </Button>
             </div>
 
-            {/* Row 1: SEO & GEO Discovery */}
+            {/* Row 1: SEO & GEO Discovery (Clickable Quick-Jump KPI Cards) */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <Card>
+                <Card
+                    onClick={() => onNavigate?.('geo-radar')}
+                    className={onNavigate ? 'cursor-pointer hover:border-sky-300 transition-colors' : ''}
+                >
                     <CardContent className="pt-4">
                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Globe className="w-3.5 h-3.5 text-sky-500" /> Share of AI Voice</p>
                         <p className="text-2xl font-bold text-sky-600 mt-1">{data.aiVoicePct != null ? `${data.aiVoicePct}%` : 'Run Radar'}</p>
-                        <p className="text-[11px] text-muted-foreground">Direct xiri.ai cite: {data.aiCitationPct != null ? `${data.aiCitationPct}%` : '—'}</p>
+                        <p className="text-[11px] text-muted-foreground">Direct xiri.ai cite: {data.aiCitationPct != null ? `${data.aiCitationPct}%` : '—'} →</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card
+                    onClick={() => onNavigate?.('geo-radar')}
+                    className={onNavigate ? 'cursor-pointer hover:border-emerald-300 transition-colors' : ''}
+                >
                     <CardContent className="pt-4">
                         <p className="text-xs text-muted-foreground flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-emerald-500" /> AI Search Bots (7d)</p>
                         <p className="text-2xl font-bold mt-1">{data.aiBots7d.toLocaleString()}</p>
-                        <p className="text-[11px] text-muted-foreground">/llms.txt reads: {data.llmsReads7d}</p>
+                        <p className="text-[11px] text-muted-foreground">/llms.txt reads: {data.llmsReads7d} →</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card
+                    onClick={() => onNavigate?.('serp-ab')}
+                    className={onNavigate ? 'cursor-pointer hover:border-amber-300 transition-colors' : ''}
+                >
                     <CardContent className="pt-4">
                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Sparkles className="w-3.5 h-3.5 text-amber-500" /> SERP A/B Experiments</p>
                         <p className="text-2xl font-bold mt-1">{data.serpRunning} <span className="text-sm font-normal text-muted-foreground">running</span></p>
-                        <p className="text-[11px] text-emerald-600 font-medium">{data.serpPromoted} promoted winners</p>
+                        <p className="text-[11px] text-emerald-600 font-medium">{data.serpPromoted} promoted winners →</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card
+                    onClick={() => onNavigate?.('offsite-geo')}
+                    className={onNavigate ? 'cursor-pointer hover:border-indigo-300 transition-colors' : ''}
+                >
                     <CardContent className="pt-4">
                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Download className="w-3.5 h-3.5 text-indigo-500" /> Inbound Capture</p>
                         <p className="text-2xl font-bold mt-1">{data.inboundCompanies} <span className="text-xs font-normal text-muted-foreground">({inboundSharePct}%)</span></p>
-                        <p className="text-[11px] text-muted-foreground">PDF downloads: {data.leadMagnetDownloads} · AI leads: {data.aiAttributedLeads}</p>
+                        <p className="text-[11px] text-muted-foreground">PDF downloads: {data.leadMagnetDownloads} · AI leads: {data.aiAttributedLeads} →</p>
                     </CardContent>
                 </Card>
             </div>
