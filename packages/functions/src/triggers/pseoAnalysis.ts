@@ -275,62 +275,68 @@ async function fetchGa4Engagement(
 
     if (pages.length === 0) return result;
 
-    try {
-        const response = await fetch(
-            `https://analyticsdata.googleapis.com/v1beta/${GA4_PROPERTY_ID}:runReport`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    dateRanges: [{ startDate, endDate }],
-                    dimensions: [{ name: "pagePath" }],
-                    metrics: [
-                        { name: "bounceRate" },
-                        { name: "averageSessionDuration" },
-                        { name: "screenPageViews" },
-                    ],
-                    dimensionFilter: {
-                        filter: {
-                            fieldName: "pagePath",
-                            inListFilter: {
-                                values: pages.map(p => {
-                                    try { return new URL(p).pathname; } catch { return p; }
-                                }),
+    // Batch into chunks of 75 paths to avoid GA4 inListFilter payload/size limits
+    const CHUNK_SIZE = 75;
+    for (let i = 0; i < pages.length; i += CHUNK_SIZE) {
+        const chunk = pages.slice(i, i + CHUNK_SIZE);
+        const pathValues = [...new Set(chunk.map((p) => {
+            try { return new URL(p).pathname; } catch { return p.startsWith("/") ? p : `/${p}`; }
+        }))];
+
+        try {
+            const response = await fetch(
+                `https://analyticsdata.googleapis.com/v1beta/${GA4_PROPERTY_ID}:runReport`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        dateRanges: [{ startDate, endDate }],
+                        dimensions: [{ name: "pagePath" }],
+                        metrics: [
+                            { name: "bounceRate" },
+                            { name: "averageSessionDuration" },
+                            { name: "screenPageViews" },
+                        ],
+                        dimensionFilter: {
+                            filter: {
+                                fieldName: "pagePath",
+                                inListFilter: { values: pathValues },
                             },
                         },
-                    },
-                    limit: 10000,
-                }),
+                        limit: 10000,
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const errText = await response.text().catch(() => "");
+                logger.warn(`[pSEO] GA4 API error (${response.status}): ${errText.slice(0, 300)}`);
+                break; // Don't spam retries on 401/403
             }
-        );
 
-        if (!response.ok) {
-            logger.warn(`[pSEO] GA4 API error: ${response.status}`);
-            return result;
-        }
+            const data = await response.json();
 
-        const data = await response.json();
+            for (const row of data.rows || []) {
+                const pagePath = row.dimensionValues?.[0]?.value;
+                const bounceRate = parseFloat(row.metricValues?.[0]?.value || "0") * 100;
+                const avgEngagementTime = parseFloat(row.metricValues?.[1]?.value || "0");
 
-        for (const row of data.rows || []) {
-            const pagePath = row.dimensionValues?.[0]?.value;
-            const bounceRate = parseFloat(row.metricValues?.[0]?.value || "0") * 100;
-            const avgEngagementTime = parseFloat(row.metricValues?.[1]?.value || "0");
-
-            if (pagePath) {
-                // Match back to full URL
-                const matchPage = pages.find(p => {
-                    try { return new URL(p).pathname === pagePath; } catch { return false; }
-                });
-                if (matchPage) {
-                    result.set(matchPage, { bounceRate, avgEngagementTime });
+                if (pagePath) {
+                    const matchPage = chunk.find((p) => {
+                        try { return new URL(p).pathname === pagePath; } catch { return p === pagePath; }
+                    });
+                    if (matchPage) {
+                        result.set(matchPage, { bounceRate, avgEngagementTime });
+                    }
                 }
             }
+        } catch (err: any) {
+            logger.warn("[pSEO] GA4 fetch failed (non-critical):", err.message);
+            break;
         }
-    } catch (err: any) {
-        logger.warn("[pSEO] GA4 fetch failed (non-critical):", err.message);
     }
 
     return result;
@@ -758,7 +764,7 @@ interface PendingNudgeKey { slug: string; field: string }
 
 async function fetchExistingPendingNudges(): Promise<Set<string>> {
     const snap = await db.collection("pseo_nudges")
-        .where("status", "==", "pending")
+        .where("status", "in", ["pending", "approved"])
         .select("targetSlug", "targetField")
         .get();
 

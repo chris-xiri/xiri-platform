@@ -192,12 +192,12 @@ export default function SDSLookupPage() {
                                 {/* Header */}
                                 <button
                                     onClick={() => handleExpand(entry)}
-                                    className="w-full text-left p-6 hover:bg-slate-50 transition-colors"
+                                    className="w-full text-left p-4 sm:p-6 hover:bg-slate-50 transition-colors"
                                 >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex-1">
+                                    <div className="flex items-start sm:items-center justify-between gap-3">
+                                        <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                <h3 className="font-bold text-slate-900 text-lg">{entry.name}</h3>
+                                                <h3 className="font-bold text-slate-900 text-base sm:text-lg break-words">{entry.name}</h3>
                                                 {entry.vocCompliant ? (
                                                     <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-700">VOC ✓</span>
                                                 ) : (
@@ -216,7 +216,7 @@ export default function SDSLookupPage() {
                                                     <span className="px-2 py-0.5 rounded text-xs font-bold bg-lime-100 text-lime-700">GS Safer List</span>
                                                 )}
                                             </div>
-                                            <div className="flex items-center gap-4 text-sm text-slate-500">
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-500">
                                                 <span>{entry.manufacturer}</span>
                                                 <span>•</span>
                                                 <span>{entry.categoryLabel}</span>
@@ -230,7 +230,7 @@ export default function SDSLookupPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className={`w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                                        <div className={`w-8 h-8 shrink-0 flex items-center justify-center rounded-full bg-slate-100 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                                             ▼
                                         </div>
                                     </div>
@@ -238,8 +238,8 @@ export default function SDSLookupPage() {
 
                                 {/* Expanded Details */}
                                 {isExpanded && (
-                                    <div className="px-6 pb-6 border-t border-slate-100 pt-4">
-                                        <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="px-4 sm:px-6 pb-6 border-t border-slate-100 pt-4">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             {/* Left Column */}
                                             <div className="space-y-4">
                                                 <div>
@@ -329,7 +329,7 @@ export default function SDSLookupPage() {
                                                                 href={ref.url}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
-                                                                className="text-sky-600 hover:text-sky-800 hover:underline inline-flex items-center gap-1"
+                                                                className="text-sky-600 hover:text-sky-800 hover:underline inline-flex flex-wrap items-center gap-1 break-words"
                                                             >
                                                                 <span className="px-1.5 py-0.5 bg-slate-200 rounded text-xs font-bold text-slate-600">{ref.authority}</span>
                                                                 {ref.label}

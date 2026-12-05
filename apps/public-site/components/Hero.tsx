@@ -113,9 +113,9 @@ export function Hero({
     return (
         <section className={`relative overflow-hidden border-b ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-gradient-to-br from-sky-50 to-white border-gray-100'}`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-32">
-                <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center">
                     {/* Text Content */}
-                    <div className="w-full max-w-xl">
+                    <div className="w-full max-w-xl min-w-0">
                         <h1 className={`text-3xl sm:text-4xl md:text-5xl font-heading font-bold tracking-tight leading-[1.15] mb-4 sm:mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                             {showBrandEyebrow && (
                                 <span className="block text-xs sm:text-sm md:text-base font-semibold tracking-[0.2em] uppercase text-sky-600 mb-2 sm:mb-3">
@@ -168,7 +168,7 @@ export function Hero({
                         </div>
 
                         {/* Mobile Photo Rail */}
-                        <div className="mt-8 lg:hidden max-w-full overflow-hidden">
+                        <div className="mt-8 lg:hidden w-full max-w-full overflow-hidden">
                             <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar">
                                 {slides.map((slide, index) => (
                                     <button
@@ -203,7 +203,7 @@ export function Hero({
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                             </svg>
                                         )}
-                                        <span className="whitespace-nowrap">{feature.text}</span>
+                                        <span className="sm:whitespace-nowrap">{feature.text}</span>
                                     </div>
                                 ))
                             ) : (

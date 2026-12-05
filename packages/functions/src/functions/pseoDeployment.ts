@@ -20,8 +20,14 @@ import { SCOPE_LABELS } from "@xiri/shared";
 import {
     normalizeTargetSlug,
     PSEO_DEPLOYABLE_FIELDS,
+    targetSlugToPath,
     type PseoSkipReason,
 } from "../pseo/config";
+import {
+    aiSeoChatWebhookSecret,
+    deploySeoOverridesToGitHub,
+    type SeoOverrideChange,
+} from "../pseo/githubAutoDeploy";
 
 // Google Chat webhook — same secret as googleChatUtils, referenced separately for Cloud Function secrets[] binding
 const googleChatWebhookSecret = defineSecret("GOOGLE_CHAT_WEBHOOK_URL");
@@ -453,11 +459,11 @@ async function notifyDeployment(params: {
  */
 export const deployApprovedNudges = onCall({
     cors: DASHBOARD_CORS,
-    secrets: [githubTokenSecret, googleChatWebhookSecret],
+    secrets: [githubTokenSecret, googleChatWebhookSecret, aiSeoChatWebhookSecret],
     timeoutSeconds: 120,
     memory: "512MiB",
 }, async (request) => {
-    const { batchId, force } = request.data || {};
+    const { batchId, force, autoMerge = true } = request.data || {};
 
     if (!batchId || typeof batchId !== "string") {
         throw new HttpsError("invalid-argument", "batchId is required.");
@@ -487,7 +493,85 @@ export const deployApprovedNudges = onCall({
 
     logger.info(`[pSEO Deploy] Found ${nudges.length} approved nudges for batch "${batchId}"`);
 
-    // 2. Create branch from main
+    // 1b. Route metaTitle / metaDescription nudges directly through `seo-overrides.json`
+    // (works across ALL sitemap routes — locations, solutions, guides, compare, blog, services, industries)
+    const metaNudges = nudges.filter((n) => n.targetField === "metaTitle" || n.targetField === "metaDescription");
+    const nonMetaNudges = nudges.filter((n) => n.targetField !== "metaTitle" && n.targetField !== "metaDescription");
+
+    let overrideResult: Awaited<ReturnType<typeof deploySeoOverridesToGitHub>> | null = null;
+    if (metaNudges.length > 0) {
+        const groupedByPath = new Map<string, SeoOverrideChange & { nudgeIds: string[] }>();
+        for (const n of metaNudges) {
+            const p = targetSlugToPath(n.targetSlug);
+            const val = (n.editedValue || n.suggestedValue || "").trim();
+            if (!val) continue;
+            const entry = groupedByPath.get(p) || {
+                path: p,
+                source: "pseo_approved_nudge",
+                experimentId: batchId,
+                reason: n.reasoning,
+                metricsSummary: n.dataPoints?.gscImpressions
+                    ? `${n.dataPoints.gscImpressions} impr · pos ${(n.dataPoints.gscPosition || 0).toFixed(1)}`
+                    : undefined,
+                nudgeIds: [],
+            };
+            if (n.targetField === "metaTitle") entry.title = val;
+            if (n.targetField === "metaDescription") entry.description = val;
+            entry.nudgeIds.push(n.id);
+            groupedByPath.set(p, entry);
+        }
+
+        overrideResult = await deploySeoOverridesToGitHub({
+            batchLabel: batchId,
+            branchSlug: batchId.toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
+            changes: Array.from(groupedByPath.values()),
+            autoMerge: Boolean(autoMerge),
+            prHeadline: `pSEO Metadata Batch: ${batchId}`,
+            summaryNote: `Deployed ${groupedByPath.size} approved SERP metadata overrides via seo-overrides.json.`,
+        });
+
+        if (overrideResult.applied.length > 0) {
+            const appliedPaths = new Set(overrideResult.applied.map((c) => c.path));
+            const metaBatch = db.batch();
+            for (const entry of groupedByPath.values()) {
+                if (!appliedPaths.has(entry.path)) continue;
+                for (const nid of entry.nudgeIds) {
+                    metaBatch.update(db.collection("pseo_nudges").doc(nid), {
+                        prUrl: overrideResult.prUrl || null,
+                        deployedAt: new Date(),
+                        autoMerged: overrideResult.merged,
+                        status: "deployed",
+                    });
+                }
+            }
+            await metaBatch.commit();
+        }
+
+        // If the entire batch was metadata overrides, return immediately!
+        if (nonMetaNudges.length === 0) {
+            await db.collection("pseo_batches").doc(batchId).set({
+                lastDeployedAt: new Date(),
+                prUrl: overrideResult.prUrl || null,
+                prNumber: overrideResult.prNumber || null,
+                prMerged: overrideResult.merged,
+                deployedCount: overrideResult.applied.length,
+                skippedCount: overrideResult.rejected.length,
+            }, { merge: true });
+
+            return {
+                success: overrideResult.success,
+                prUrl: overrideResult.prUrl,
+                prNumber: overrideResult.prNumber,
+                merged: overrideResult.merged,
+                applied: overrideResult.applied.length,
+                skipped: overrideResult.rejected.length,
+                rejected: overrideResult.rejected,
+                branchName: overrideResult.branchName,
+            };
+        }
+    }
+
+    // 2. Create branch from main for structural seo-data.json nudges
     const branchName = `pseo/${batchId}`;
     const mainSha = await getDefaultBranchSha(token);
     

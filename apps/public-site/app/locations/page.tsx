@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { getStates, slugify } from '@/lib/location-utils';
 import { Hero } from '@/components/Hero';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE } from '@/lib/constants';
 
 export const metadata = {
-    title: 'Service Locations | Xiri Facility Solutions',
-    description: 'Find commercial cleaning and facility management services near you. View our complete list of service areas and locations across the US.',
+    title: 'Service Locations — Nassau, Suffolk & Queens NY | XIRI',
+    description: 'Explore XIRI Facility Solutions service areas across Nassau County, Suffolk County, and Queens, NY for NFC-verified dental, medical & commercial cleaning.',
+    alternates: { canonical: `${SITE.url}/locations` },
 };
 
 export default function LocationsStateHub() {
@@ -12,6 +15,7 @@ export default function LocationsStateHub() {
 
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'XIRI Service Locations', url: `${SITE.url}/locations` }} />
             <Hero
                 title="Service Locations"
                 subtitle="We provide commercial cleaning and facility management across the United States. Select your state below to see our local service areas."

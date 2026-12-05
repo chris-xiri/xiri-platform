@@ -18,6 +18,7 @@ const db = getFirestore(app);
 interface BotVisitPayload {
     bot: string;
     org: string;
+    category?: string;
     path: string;
     query: string;
     userAgent: string;

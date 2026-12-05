@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getTownsByCounty, slugify, LocationData } from '@/lib/location-utils';
 import { Hero } from '@/components/Hero';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE } from '@/lib/constants';
 import { notFound } from 'next/navigation';
 
 type Props = {
@@ -12,11 +14,11 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
     const { state, county } = await params;
-    // Format county name properly from slug
     const countyName = county.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     return {
-        title: `Commercial Cleaning Services in ${countyName}, ${state.toUpperCase()} | Xiri`,
-        description: `Local commercial cleaning and facility management services across ${countyName}, ${state.toUpperCase()}. Explore our towns and get a customized quote.`,
+        title: `Commercial & Dental Cleaning in ${countyName}, ${state.toUpperCase()} | XIRI`,
+        description: `NFC-verified commercial, medical & dental office cleaning across ${countyName}, ${state.toUpperCase()}. Explore covered towns and get a quote.`,
+        alternates: { canonical: `${SITE.url}/locations/${state}/${county}` },
     };
 }
 
@@ -32,6 +34,7 @@ export default async function LocationsTownHub({ params }: Props) {
 
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Commercial Cleaning in ${countyName}, ${state.toUpperCase()}`, url: `${SITE.url}/locations/${state}/${county}` }} />
             <Hero
                 title={`Service Areas in ${countyName}, ${state.toUpperCase()}`}
                 subtitle={`We provide top-rated commercial cleaning, janitorial, and specialized facility management across ${countyName}.`}

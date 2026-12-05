@@ -482,7 +482,7 @@ export function IndustryHubPage({ industry, pillar, location, censusResult, cens
                                 </div>
                                 <Link
                                     href="/guides/dental-office-equipment-flooring-care-guide"
-                                    className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-sky-700 whitespace-nowrap"
+                                    className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-sky-700 sm:whitespace-nowrap"
                                 >
                                     Read Full 20-Asset Care Guide <ArrowRight className="w-4 h-4" />
                                 </Link>

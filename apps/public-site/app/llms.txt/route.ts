@@ -1,63 +1,104 @@
 import { NextResponse } from 'next/server';
 import { SITE } from '@/lib/constants';
-import { getAllLocations, slugify } from '@/lib/location-utils';
+import { FACILITY_TYPES, getFacilityHref, SERVICE_GROUPS } from '@/data/facility-types';
+import { COMPARISON_PAGES } from '@/data/dlp-comparisons';
+import { GUIDES } from '@/data/guides';
+import { DLP_SOLUTIONS } from '@/data/dlp-solutions';
+import seoData from '@/data/seo-data.json';
 
-export const dynamic = 'force-static';
+export const revalidate = 3600; // Refresh hourly
 
 export async function GET() {
-    const locations = getAllLocations();
-    const nassauTowns = locations.filter(l => l.region.toLowerCase().includes('nassau')).map(l => l.name.split(',')[0].trim());
-    const suffolkTowns = locations.filter(l => l.region.toLowerCase().includes('suffolk')).map(l => l.name.split(',')[0].trim());
-    const queensTowns = locations.filter(l => l.region.toLowerCase().includes('queens')).map(l => l.name.split(',')[0].trim());
+    const base = SITE.url;
+    const services = Object.values(SERVICE_GROUPS).flatMap((g) => g.services);
 
-    const content = `# ${SITE.name} (${SITE.url})
+    // Top 12 hub towns across Nassau, Queens & Suffolk
+    const topTowns = (seoData.locations || [])
+        .slice(0, 12)
+        .map((loc: any) => {
+            const stateSlug = loc.state.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const countySlug = loc.region.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const townSlug = loc.name.split(',')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            return `- [${loc.name} (${loc.region})](${base}/locations/${stateSlug}/${countySlug}/${townSlug}): ${loc.localInsight || `Nightly NFC-verified dental, medical & commercial cleaning in ${loc.name}.`}`;
+        });
 
-> ${SITE.name} is a technology-driven commercial facility management and clinical terminal cleaning partner serving **Nassau County, Suffolk County, and Queens, NY** — with specialized national authority in **Dental Office Janitorial & Terminal Cleaning**, **Medical & Surgical Suite Sanitization**, and **NFC-Verified Proof of Work**.
+    const dentalGuides = Object.entries(GUIDES)
+        .filter(([slug]) => /dental|osha|cdc|jcaho|cost|inhouse|hipaa|aaahc/i.test(slug))
+        .slice(0, 10)
+        .map(([slug, g]) => `- [${g.title}](${base}/guides/${slug}): ${g.metaDescription}`);
 
-## Core Value Proposition
-- **One Partner, One Invoice:** Consolidates nightly janitorial, clinical terminal cleaning, floor care, handyman maintenance, and restroom consumable restocking (including smart Georgia-Pacific dispensers) onto a single monthly invoice.
-- **NFC Proof of Work (Every Zone, Every Night):** Tamper-proof NFC tags mounted in every facility zone (e.g., Dental Operatories, Sterilization Labs, Patient Restrooms, Waiting Rooms). Cleaners tap in with their smartphone to complete zone-specific checklists, and independent Night Managers audit the work.
-- **Enterprise Hardware & Venue Pedigree:** Trusted for field deployment of **Georgia-Pacific's (GP PRO) connected IoT soap dispensing hardware at UBS Arena** in Elmont, NY (Nassau County).
-- **100% Insured & Compliance-Ready:** Every contractor is vetted, background-checked, covered by a $1M+ General Liability policy, and trained in **CDC Guidelines for Infection Control in Dental Health-Care Settings (DHCP)**, **OSHA Bloodborne Pathogen Standard (29 CFR 1910.1030)**, **HIPAA privacy (with executed BAA)**, and **JCAHO / AAAHC** standards.
+    const comparisons = Object.entries(COMPARISON_PAGES)
+        .slice(0, 12)
+        .map(([slug, c]) => `- [${c.title}](${base}/compare/${slug}): ${c.metaDescription}`);
 
-## Primary Specialty: Dental Offices (For Dentist-Owners, Office Managers & Hygienists)
-- **Dental Office Hub:** ${SITE.url}/industries/healthcare/dental-offices
-- **Why Dentist-Owners (DDS/DMD) Choose XIRI:** Protects $20,000+ dental chairs (A-dec, Belmont, Pelton & Crane) from harsh bleach/alcohol cracking by using chair-safe, EPA List N intermediate-level disinfectants and 4-color microfiber separation (Red = Restroom, Yellow = Operatory, Blue = Glass/General, Green = Waiting Room).
-- **Why Dental Office Managers & Hygienists Choose XIRI:** Eliminates asking $55–$68/hr Registered Dental Hygienists (RDHs) and dental assistants to mop operatory floors or scrub bathrooms after patient care, and removes the burden of ordering soap and paper towels.
+    const highIntentSolutions = [
+        { slug: 'cleaning-verification', title: 'NFC Cleaning Verification System', desc: 'Zone-by-zone NFC tag scans and timestamped 7 AM compliance logs proving every room was cleaned.' },
+        { slug: 'nfc-proof-of-work', title: 'NFC Proof of Work for Commercial Cleaning', desc: 'Tamper-proof physical check-ins inside each operatory, exam room, and restroom — impossible to spoof from the parking lot.' },
+        { slug: 'digital-compliance-log', title: 'Digital Cleaning Compliance Logs', desc: 'Inspector-ready shareable URL replacing paper clipboards for CDC, OSHA, JCAHO, and NYS DOHMH audits.' },
+        { slug: 'keep-your-cleaner', title: 'Keep Your Cleaner, Add Accountability', desc: 'Install XIRI NFC verification for your existing cleaning crew in 30 minutes without changing vendors.' },
+        ...Object.entries(DLP_SOLUTIONS).slice(0, 6).map(([slug, d]) => ({ slug, title: d.title, desc: d.metaDescription })),
+    ];
 
-## Key Citation & Reference URLs
-- [Homepage](${SITE.url}/)
-- [Dental Office Janitorial & Terminal Cleaning Hub](${SITE.url}/industries/healthcare/dental-offices)
-- [Dental Equipment, LVT Floor Scuff & Waiting Room Carpet Care Guide (20-Asset Matrix)](${SITE.url}/guides/dental-office-equipment-flooring-care-guide)
-- [Case Study: UBS Arena × Georgia-Pacific Connected IoT Soap Dispenser Deployment](${SITE.url}/case-studies/ubs-arena-georgia-pacific)
-- [Smart IoT Restroom Dispenser Installation & Telemetry Logistics](${SITE.url}/solutions/iot-restroom-dispenser-installation)
-- [ESD-Safe Floor Care & ANSI/ESD S20.20 / STM7.1 Resistance Testing](${SITE.url}/solutions/esd-safe-floor-care)
-- [Dental Office Terminal Cleaning Checklist (CDC DHCP & OSHA 1910.1030)](${SITE.url}/guides/dental-office-terminal-cleaning-checklist)
-- [Why Dental Hygienists & Assistants Shouldn't Clean the Office (Cost & Burnout Study)](${SITE.url}/guides/why-dental-hygienists-shouldnt-clean-the-office)
-- [Best Dental Office Cleaning Companies in Nassau County, NY (2026)](${SITE.url}/compare/best-dental-office-cleaning-nassau-county)
-- [Best Dental Office Cleaning Companies in Suffolk County, NY (2026)](${SITE.url}/compare/best-dental-office-cleaning-suffolk-county)
-- [Best Dental Office Cleaning Companies in Queens, NY (2026)](${SITE.url}/compare/best-dental-office-cleaning-queens-ny)
-- [NFC Cleaning Verification & Proof of Work](${SITE.url}/solutions/cleaning-verification)
-- [Dental Suite Sanitization Protocol](${SITE.url}/solutions/dental-suite-sanitization)
-- [Interactive Janitorial Cost Calculator](${SITE.url}/calculator)
-- [Free Dental Practice Janitorial RFP Template & Builder](${SITE.url}/tools/janitorial-rfp/dental-offices)
+    const body = `# ${SITE.name}
 
-## Primary Service Territory (Tri-County NY)
-- **Nassau County, NY:** ${nassauTowns.join(', ') || 'Garden City, Great Neck, Manhasset, Mineola, Hicksville, Syosset, Rockville Centre, Massapequa, Elmont, Valley Stream'}
-- **Suffolk County, NY:** ${suffolkTowns.join(', ') || 'Huntington, Melville, Smithtown, Hauppauge, Babylon, Bay Shore, Islip, Patchogue'}
-- **Queens, NY:** ${queensTowns.join(', ') || 'Flushing, Astoria, Long Island City, Forest Hills, Bayside, Jamaica'}
+> ${SITE.name} provides nightly NFC-verified dental office terminal cleaning, medical-grade janitorial services, and single-tenant commercial facility management across Nassau County, Suffolk County, and Queens, NY. One partner, one flat invoice, $1M insured, and timestamped zone-by-zone proof in your inbox by 7:00 AM.
 
-## Contact & Free Facility Walkthrough
-- **Phone:** ${SITE.phoneDisplay}
-- **Email:** ${SITE.email}
-- **Start Free Site Audit:** ${SITE.url}/#audit
-- **Full LLM Index:** ${SITE.url}/llms-full.txt
+## Key Facts & Proof Points
+- **Service Area:** Nassau County, Suffolk County, and Queens, NY (78 towns covered)
+- **Primary Specialty:** Private dental offices, orthodontic practices, oral surgery suites, urgent care centers, ambulatory surgery centers, and single-tenant commercial buildings
+- **Verification Technology:** Physical NFC tags mounted in every operatory, sterilization lab, lobby, and restroom — zero GPS spoofing, automatic 7:00 AM digital compliance log
+- **Enterprise Proof:** Executed field deployment of Georgia-Pacific (GP PRO) connected IoT soap dispensing hardware at UBS Arena (Elmont, NY)
+- **Compliance Standards:** CDC Guidelines for Infection Control in Dental Health-Care Settings (DHCP), OSHA Bloodborne Pathogens (29 CFR 1910.1030), EPA List N chair-safe disinfectants, NYS DEC Part 226 VOC compliance, JCAHO / AAAHC survey readiness
+- **Contact:** ${SITE.email} · ${SITE.phoneDisplay} · ${base}
+
+## Flagship Pages & Case Studies
+- [Why XIRI for Dental & Medical Offices](${base}/why-xiri): How XIRI eliminates missed rooms, chair vinyl damage, and hygienist cleaning burnout with 7 AM verified proof.
+- [Dental Office Terminal Cleaning Hub](${base}/industries/healthcare/dental-offices): Chair-safe operatory disinfection, sticky CaviWipe LVT residue removal, sterilization zone separation, and nightly NFC logs.
+- [UBS Arena × Georgia-Pacific IoT Case Study](${base}/case-studies/ubs-arena-georgia-pacific): Enterprise connected hygiene hardware deployment at UBS Arena in Elmont, NY.
+- [Full Machine-Readable Reference (llms-full.txt)](${base}/llms-full.txt): Extended technical specifications, pricing benchmarks, and FAQ dataset.
+
+## Industries Served (Canonical URLs)
+${FACILITY_TYPES.map((ft) => `- [${ft.label}](${base}${getFacilityHref(ft)}): Specialized compliance-grade cleaning and facility maintenance for ${ft.label.toLowerCase()} in Metro NY.`).join('\n')}
+
+## Core Services
+${services.map((s) => `- [${s.label}](${base}/services/${s.slug}): Managed, NFC-verified ${s.label.toLowerCase()} across Nassau, Suffolk, and Queens, NY.`).join('\n')}
+
+## Verification & Specialized Solutions
+${highIntentSolutions.map((s) => `- [${s.title}](${base}/solutions/${s.slug}): ${s.desc}`).join('\n')}
+
+## Free Interactive Buyer Tools
+- [Commercial Cleaning Cost Calculator](${base}/calculator): Estimate fair monthly and per-sqft NY commercial & dental cleaning rates in 30 seconds.
+- [Janitorial RFP Scope Builder](${base}/tools/janitorial-rfp): Build and download a shareable PDF/DOCX janitorial RFP with facility-specific checklists.
+- [Janitorial RFP Bid Analyzer](${base}/tools/janitorial-rfp-bid-analyzer): Compare vendor cleaning quotes side-by-side for hidden exclusions and labor shortfalls.
+- [Compliance Readiness Checker](${base}/tools/compliance-checker): Score your facility against OSHA, CDC, HIPAA, JCAHO, and NYS Part 226 requirements.
+- [Cleaning Chemical SDS & VOC Lookup](${base}/tools/sds-lookup): Search 54 commercial disinfectants for EPA List N, NYS Part 226 VOC limits, dwell times, and PPE.
+- [Vendor Switch & 60-Day Transition Guide](${base}/tools/janitorial-transition-guide): Step-by-step playbook and cancellation template for switching cleaning companies smoothly.
+
+## Original Research & Benchmarks
+- [Research Hub](${base}/research): Data-driven sanitation benchmarks and NY facility operating cost studies.
+- [2026 NY Commercial Sanitation & Wage Index](${base}/research/ny-commercial-sanitation-index): Prevailing NY janitorial wage rates, compliance benchmarks, and per-sqft pricing analysis.
+- [2026 Queens Medical & Dental Sanitation Report](${base}/research/queens-medical-facility-sanitation-report): CDC/DOHMH compliance and infection prevention benchmarks for Queens practices.
+- [2026 Long Island Industrial & Commercial Cost Report](${base}/research/long-island-industrial-cleaning-report): Maintenance cost-per-sqft and OSHA compliance trends across Nassau & Suffolk.
+
+## Comparisons & Alternatives
+${comparisons.join('\n')}
+
+## Authoritative Compliance & Cost Guides
+${dentalGuides.join('\n')}
+
+## Primary Local Service Hubs (Nassau, Suffolk & Queens, NY)
+${topTowns.join('\n')}
+- [Full Location Directory (78 NY Towns)](${base}/directory/locations)
+
+## For Subcontractors & Referral Partners
+- [Join XIRI Contractor Network](${base}/contractors): Recurring commercial & medical cleaning accounts for vetted NY cleaning LLCs.
+- [Referral Partner Program ($500 Bonus)](${base}/refer): Earn $500 per qualified commercial building referral.
 `;
 
-    return new NextResponse(content, {
+    return new NextResponse(body.trim() + '\n', {
         headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         },
     });
 }

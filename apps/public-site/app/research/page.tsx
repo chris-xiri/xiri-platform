@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { Hero } from '@/components/Hero';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE } from '@/lib/constants';
 
 export const metadata = {
-    title: 'Commercial Cleaning Research & Industry Reports 2026 | Xiri Research',
-    description: 'Explore data-driven research reports, wage benchmarks, and commercial facility sanitation standards for New York, Queens, Nassau, and Suffolk counties.',
+    title: 'NY Commercial Cleaning Research & Benchmarks (2026) | XIRI',
+    description: 'Data-driven research reports, NY janitorial wage benchmarks, and dental/medical sanitation standards across Queens, Nassau, and Suffolk counties.',
+    alternates: { canonical: `${SITE.url}/research` },
 };
 
 const REPORTS = [
@@ -36,6 +39,7 @@ const REPORTS = [
 export default function ResearchHub() {
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'XIRI Commercial Cleaning Research & Benchmarks', url: `${SITE.url}/research` }} />
             <Hero
                 title="Xiri Facility Intelligence & Industry Research"
                 subtitle="Data-driven reports, economic benchmarks, and facility management studies designed to empower New York business owners, healthcare administrators, and property managers."

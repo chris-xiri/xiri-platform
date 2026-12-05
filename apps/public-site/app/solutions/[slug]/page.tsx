@@ -15,6 +15,7 @@ import { AuthorityBreadcrumb } from '@/components/AuthorityBreadcrumb';
 import { SOLUTIONS } from '@/data/solutions';
 import { DLP_SOLUTIONS, SPOKE_HUBS } from '@/data/dlp-solutions';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -57,11 +58,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const cross = parseCrossProductSlug(slug);
     if (cross) {
         const townName = cross.location.name.split(',')[0].trim();
-        const title = `${cross.dlp.title} in ${townName}, NY — $1M Insured & Verified | XIRI`;
+        const defaultTitle = `${cross.dlp.title} in ${townName}, NY | XIRI`;
         const localHook = (cross.location as any).localInsight
             ? `${(cross.location as any).localInsight.slice(0, 50)} `
             : '';
-        const description = `${localHook}${cross.dlp.title} in ${townName}, ${cross.location.region || 'NY'}. Compliance-grade protocols, $1M insured, nightly NFC verified. Free walkthrough →`.slice(0, 155);
+        const defaultDesc = `${localHook}${cross.dlp.title} in ${townName}, ${cross.location.region || 'NY'}. Compliance-grade protocols, $1M insured, nightly NFC verified.`.slice(0, 155);
+        const { title, description } = applySeoOverride(`/solutions/${slug}`, {
+            title: defaultTitle,
+            description: defaultDesc,
+        });
         return {
             title,
             description,
@@ -72,15 +77,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (!page) return {};
 
-    return {
-        title: `${page.title} — $1M Insured & Verified | XIRI Facility Solutions`,
+    const { title, description } = applySeoOverride(`/solutions/${slug}`, {
+        title: `${page.title} | ${SITE.name}`,
         description: page.metaDescription,
+    });
+
+    return {
+        title,
+        description,
         alternates: {
             canonical: `${SITE.url}/solutions/${slug}`,
         },
         openGraph: {
-            title: `${page.title} | XIRI`,
-            description: page.metaDescription,
+            title,
+            description,
             url: `${SITE.url}/solutions/${slug}`,
             siteName: SITE.name,
             type: 'website',

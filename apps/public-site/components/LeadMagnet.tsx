@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { trackEvent } from '@/lib/tracking';
+import { trackEvent, getLeadAttributionPayload } from '@/lib/tracking';
 import { Loader2, CheckCircle, Download, ArrowRight } from 'lucide-react';
 
 interface LeadMagnetProps {
@@ -60,6 +60,8 @@ export function LeadMagnet({
                 email: email.trim().toLowerCase(),
                 magnetName,
                 downloadUrl: downloadUrl || null,
+                pagePath: typeof window !== 'undefined' ? window.location.pathname : null,
+                attribution: getLeadAttributionPayload(`lead_magnet_${magnetName}`),
                 createdAt: serverTimestamp(),
             });
 

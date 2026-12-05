@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SerpAbPanel, GeoRadarPanel } from '@/components/SeoGeoCommandPanels';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -106,7 +107,7 @@ export default function SeoEnginePage() {
     const [errorMessage, setErrorMessage] = useState('');
 
     // Tab state
-    const activeTab = (searchParams.get('tab') as 'inbox' | 'batches' | 'connect') || 'inbox';
+    const activeTab = (searchParams.get('tab') as 'inbox' | 'batches' | 'serp-ab' | 'geo-radar' | 'connect') || 'inbox';
     const setActiveTab = useCallback((tab: string) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set('tab', tab);
@@ -559,6 +560,12 @@ export default function SeoEnginePage() {
                     </TabsTrigger>
                     <TabsTrigger value="batches" className="gap-1.5">
                         <BarChart3 className="w-3.5 h-3.5" /> History
+                    </TabsTrigger>
+                    <TabsTrigger value="serp-ab" className="gap-1.5">
+                        <TrendingUp className="w-3.5 h-3.5" /> SERP A/B
+                    </TabsTrigger>
+                    <TabsTrigger value="geo-radar" className="gap-1.5">
+                        <Globe className="w-3.5 h-3.5" /> GEO Radar
                     </TabsTrigger>
                     <TabsTrigger value="connect" className="gap-1.5">
                         <PlugZap className="w-3.5 h-3.5" /> Connect
@@ -1196,6 +1203,14 @@ export default function SeoEnginePage() {
                             </div>
                         </CardContent>
                     </Card>
+                </TabsContent>
+
+                <TabsContent value="serp-ab" className="mt-6">
+                    <SerpAbPanel />
+                </TabsContent>
+
+                <TabsContent value="geo-radar" className="mt-6">
+                    <GeoRadarPanel />
                 </TabsContent>
             </Tabs>
         </div>

@@ -12,6 +12,7 @@ import { AskAnyAI } from '@/components/AskAnyAI';
 import seoData from '@/data/seo-data.json';
 import { SeoService } from '@xiri-facility-solutions/shared';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 // FIX: Add Lucide imports
 import { MapPin, Eye } from 'lucide-react';
 import { AuthorityBreadcrumb, getPillarForService } from '@/components/AuthorityBreadcrumb';
@@ -341,11 +342,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const service = data as any;
         const logic = MEDICAL_LOGIC[service.slug] || DEFAULT_LOGIC;
         const leadCtrMeta = LEAD_CTR_SERVICE_META[service.slug];
-        const title = leadCtrMeta?.title || `${service.heroTitle || service.name} — ${logic.titlePrefix} | XIRI`;
-        const description =
+        const defaultTitle = leadCtrMeta?.title || `${service.heroTitle || service.name} — ${logic.titlePrefix} | XIRI`;
+        const defaultDescription =
             leadCtrMeta?.description ||
             META_DESCRIPTIONS[service.slug] ||
             `${service.shortDescription} ${logic.pitch}. 1 partner, 1 invoice, 365 nights/yr verified.`.slice(0, 155);
+        const { title, description } = applySeoOverride(`/services/${service.slug}`, {
+            title: defaultTitle,
+            description: defaultDescription,
+        });
         return {
             title,
             description,
@@ -601,7 +606,8 @@ export default async function ServicePage({ params }: Props) {
                             className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors"
                         />
                     </div>
-                </section>
+
+                </section>
             </div>
         );
     }
@@ -612,7 +618,7 @@ export default async function ServicePage({ params }: Props) {
     const countySlug = slugifyStr(location.region);
     const townSlug = slugifyStr(location.name.split(',')[0]);
     const stateSlug = slugifyStr(location.state);
-    
+
     // Redirect permanently (301) to the new local pSEO structure
     redirect(`/locations/${stateSlug}/${countySlug}/${townSlug}/${service.slug}`);
 }

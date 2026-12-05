@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { getLocationBySlugs, slugify } from '@/lib/location-utils';
 import { Hero } from '@/components/Hero';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 import { notFound } from 'next/navigation';
 import seoData from '@/data/seo-data.json';
 
@@ -18,9 +21,22 @@ export async function generateMetadata({ params }: Props) {
     if (!location) return {};
 
     const townName = location.name.split(',')[0];
+    const canonicalPath = `/locations/${state}/${county}/${town}`;
+    const { title, description } = applySeoOverride(canonicalPath, {
+        title: `Commercial & Dental Cleaning in ${townName}, ${state.toUpperCase()} | XIRI`,
+        description: `NFC-verified commercial, medical & dental office cleaning in ${townName} (${location.region}). $1M insured crews & 7 AM digital logs.`,
+    });
     return {
-        title: `Commercial & Dental Office Cleaning in ${townName}, ${state.toUpperCase()} | Xiri`,
-        description: `Looking for top-rated commercial or medical & dental office cleaning in ${townName}? Xiri Facility Solutions provides expert janitorial, dental office sanitation, and facility maintenance in ${location.region}.`,
+        title,
+        description,
+        alternates: { canonical: `${SITE.url}${canonicalPath}` },
+        openGraph: {
+            title,
+            description,
+            url: `${SITE.url}${canonicalPath}`,
+            siteName: SITE.name,
+            type: 'website',
+        },
     };
 }
 
@@ -55,6 +71,18 @@ export default async function LocationsServiceHub({ params }: Props) {
 
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={{
+                '@context': 'https://schema.org',
+                '@type': 'CollectionPage',
+                name: `Commercial & Dental Cleaning in ${townName}, ${state.toUpperCase()}`,
+                url: `${SITE.url}/locations/${state}/${county}/${town}`,
+                about: {
+                    '@type': 'LocalBusiness',
+                    name: `${SITE.name} — ${townName}`,
+                    areaServed: { '@type': 'City', name: townName },
+                    telephone: SITE.phone,
+                },
+            }} />
             <Hero
                 title={`Commercial & Medical Cleaning in ${townName}, ${state.toUpperCase()}`}
                 subtitle={location.localInsight || `Comprehensive facility management, dental office sanitation, and commercial cleaning trusted by businesses across ${location.region}.`}

@@ -8,6 +8,7 @@ import { LeadMagnet } from '@/components/LeadMagnet';
 import { ClientLeadForm } from '@/components/ClientLeadForm';
 import { AskAnyAI } from '@/components/AskAnyAI';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -22,15 +23,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const post = getPost(slug);
     if (!post) return {};
 
-    return {
+    const { title, description } = applySeoOverride(`/blog/${slug}`, {
         title: post.title,
         description: post.description,
+    });
+
+    return {
+        title,
+        description,
         alternates: {
             canonical: `${SITE.url}/blog/${slug}`,
         },
         openGraph: {
-            title: post.title,
-            description: post.description,
+            title,
+            description,
             url: `${SITE.url}/blog/${slug}`,
             siteName: SITE.name,
             type: 'article',

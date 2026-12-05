@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Hero } from '@/components/Hero';
+import { LeadMagnet } from '@/components/LeadMagnet';
 import { CTAButton } from '@/components/CTAButton';
 import { JsonLd } from '@/components/JsonLd';
 import seoData from '@/data/seo-data.json';
@@ -19,6 +20,7 @@ import {
 } from '@/data/guides';
 import { LOCATIONS } from '@/lib/locations';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 import {
     NYC_COMPLIANCE_REQUIREMENTS,
     QUEENS_PSEO_YEARS,
@@ -141,13 +143,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (parsed.type === 'GUIDE') {
         const guide = await getGuide(parsed.guideSlug);
         if (!guide) return {};
-        return {
-            title: `${guide.title} | XIRI Facility Solutions`,
+        const { title, description } = applySeoOverride(`/guides/${slug}`, {
+            title: `${guide.title} | XIRI`,
             description: guide.metaDescription,
+        });
+        return {
+            title,
+            description,
             alternates: { canonical: `${SITE.url}/guides/${slug}` },
             openGraph: {
-                title: guide.title,
-                description: guide.metaDescription,
+                title,
+                description,
                 url: `${SITE.url}/guides/${slug}`,
                 siteName: SITE.name,
                 type: 'article',
@@ -159,15 +165,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const guide = await getGuide(parsed.guideSlug);
         if (!guide) return {};
         const { location } = parsed;
-        const title = `${guide.title} in ${location.city}, ${location.state}`;
-        const description = `${guide.metaDescription} Serving ${location.city} and ${location.county} County.`;
+        const rawTitle = `${guide.title} in ${location.city}, ${location.state} | XIRI`;
+        const rawDesc = `${guide.metaDescription} Serving ${location.city} and ${location.county} County.`.slice(0, 155);
+        const { title, description } = applySeoOverride(`/guides/${slug}`, {
+            title: rawTitle,
+            description: rawDesc,
+        });
         return {
-            title: `${title} | XIRI`,
-            description: description.slice(0, 155),
+            title,
+            description,
             alternates: { canonical: `${SITE.url}/guides/${slug}` },
             openGraph: {
                 title,
-                description: description.slice(0, 155),
+                description,
                 url: `${SITE.url}/guides/${slug}`,
                 siteName: SITE.name,
                 type: 'article',
@@ -553,6 +563,40 @@ function GuideHubView({ guide, slug }: { guide: GuideData; slug: string }) {
                 </div>
             </section>
 
+            {/* ═══ INLINE LEAD MAGNET (CRO UPGRADE FOR EMAIL & ORGANIC READERS) ═══ */}
+            <section className="py-6 bg-white">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {slug.includes('cost') || slug.includes('pricing') ? (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Download the 2026 NY Commercial Cleaning Price-Per-SqFt Cheatsheet"
+                            description="Benchmarks for dental operatories, medical suites, and commercial offices across Nassau, Suffolk & Queens — keep it handy when comparing vendor bids."
+                            ctaText="Send Me the PDF Cheatsheet"
+                            downloadUrl="/downloads/price-per-sqft-cheatsheet.pdf"
+                            variant="blue"
+                        />
+                    ) : slug.includes('jcaho') || slug.includes('accreditation') || slug.includes('aaahc') ? (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Download the 90-Day JCAHO & AAAHC Inspection Prep Checklist (PDF)"
+                            description="Print-ready physical environment audit checklist covering terminal cleaning logs, SDS binders, and high-touch zone verification."
+                            ctaText="Send Me the Prep Checklist"
+                            downloadUrl="/downloads/90-day-jcaho-prep-checklist.pdf"
+                            variant="dark"
+                        />
+                    ) : (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Get the Printable 7:45 AM Clinical & OSHA Spot-Check Checklist (PDF)"
+                            description="The exact room-by-room morning inspection sheet NY dental and medical office managers use to verify operatory, sterilization lab, and restroom sanitation in 3 minutes."
+                            ctaText="Email Me the Printable Checklist"
+                            downloadUrl="/downloads/osha-hipaa-cleaning-checklist.pdf"
+                            variant="blue"
+                        />
+                    )}
+                </div>
+            </section>
+
             {/* ═══ RELATED SERVICES ═══ */}
             {relatedServices.length > 0 && (
                 <section className="py-16 bg-white border-t border-slate-200">
@@ -902,6 +946,40 @@ function RegulationLocationView({
                     </div>
                 </section>
             )}
+
+            {/* ═══ INLINE LEAD MAGNET (CRO UPGRADE FOR EMAIL & ORGANIC READERS) ═══ */}
+            <section className="py-6 bg-white">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {slug.includes('cost') || slug.includes('pricing') ? (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Download the 2026 NY Commercial Cleaning Price-Per-SqFt Cheatsheet"
+                            description="Benchmarks for dental operatories, medical suites, and commercial offices across Nassau, Suffolk & Queens — keep it handy when comparing vendor bids."
+                            ctaText="Send Me the PDF Cheatsheet"
+                            downloadUrl="/downloads/price-per-sqft-cheatsheet.pdf"
+                            variant="blue"
+                        />
+                    ) : slug.includes('jcaho') || slug.includes('accreditation') || slug.includes('aaahc') ? (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Download the 90-Day JCAHO & AAAHC Inspection Prep Checklist (PDF)"
+                            description="Print-ready physical environment audit checklist covering terminal cleaning logs, SDS binders, and high-touch zone verification."
+                            ctaText="Send Me the Prep Checklist"
+                            downloadUrl="/downloads/90-day-jcaho-prep-checklist.pdf"
+                            variant="dark"
+                        />
+                    ) : (
+                        <LeadMagnet
+                            magnetName={`guide_${slug}`}
+                            title="Get the Printable 7:45 AM Clinical & OSHA Spot-Check Checklist (PDF)"
+                            description="The exact room-by-room morning inspection sheet NY dental and medical office managers use to verify operatory, sterilization lab, and restroom sanitation in 3 minutes."
+                            ctaText="Email Me the Printable Checklist"
+                            downloadUrl="/downloads/osha-hipaa-cleaning-checklist.pdf"
+                            variant="blue"
+                        />
+                    )}
+                </div>
+            </section>
 
             {/* ═══ RELATED SERVICES ═══ */}
             {relatedServices.length > 0 && (

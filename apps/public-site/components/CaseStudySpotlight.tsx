@@ -77,9 +77,9 @@ export function CaseStudySpotlight({ variant = 'full' }: CaseStudySpotlightProps
                 </div>
 
                 {/* Main Spotlight Card */}
-                <div className="grid lg:grid-cols-12 gap-8 items-stretch bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 sm:p-8 lg:p-12 shadow-2xl">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-slate-800/60 border border-slate-700/80 rounded-3xl p-5 sm:p-8 lg:p-12 shadow-2xl">
                     {/* Left Column: Narrative & Dental Bridge (7 cols) */}
-                    <div className="lg:col-span-7 flex flex-col justify-between space-y-8">
+                    <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-8">
                         <div className="space-y-5">
                             <div className="flex flex-wrap items-center gap-3">
                                 <span className="px-3 py-1 rounded-lg bg-white/10 text-white font-bold text-xs tracking-wide uppercase">
@@ -126,17 +126,17 @@ export function CaseStudySpotlight({ variant = 'full' }: CaseStudySpotlightProps
                             <Link
                                 href="/industries/healthcare/dental-offices"
                                 onClick={() => trackEvent('dental_hub_funnel_click', { source: 'case_study_spotlight', destination: '/industries/healthcare/dental-offices' })}
-                                className="inline-flex items-center gap-2 text-sky-400 hover:text-sky-300 font-bold text-sm whitespace-nowrap group"
+                                className="inline-flex items-center gap-2 text-sky-400 hover:text-sky-300 font-bold text-sm sm:whitespace-nowrap group"
                             >
                                 Explore Dental Office Terminal Cleaning Hub
-                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
                             </Link>
                         </div>
                     </div>
 
                     {/* Right Column: Telemetry / Hardware & Clinical Proof Visual (5 cols) */}
-                    <div className="lg:col-span-5 flex flex-col justify-between bg-slate-900 rounded-2xl p-6 border border-slate-700/90 space-y-6">
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div className="lg:col-span-5 min-w-0 flex flex-col justify-between bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-700/90 space-y-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
                             <div>
                                 <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
                                     FIELD DEPLOYMENT LOG

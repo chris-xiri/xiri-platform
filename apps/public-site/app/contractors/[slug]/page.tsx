@@ -10,6 +10,7 @@ import { TRADES, getGeoPages, KEYWORD_PAGES, GUIDE_PAGES } from '@/data/dlp-cont
 import seoData from '@/data/seo-data.json';
 import { MapPin, ArrowRight, Briefcase, Building2 } from 'lucide-react';
 import { SITE, CTA } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,13 +48,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const cross = parseTradeLocationSlug(slug);
     if (cross) {
         const townName = cross.location.name.split(',')[0].trim();
-        const title = `${cross.trade.title} in ${cross.location.name} | XIRI Facility Solutions`;
-        const description = `${cross.trade.title} opportunities in ${townName}, NY. Join XIRI's vetted contractor network — $1M insured, steady commercial work in ${cross.location.region || townName}. Background-checked, W-9 crews only.`.slice(0, 155);
+        const { title, description } = applySeoOverride(`/contractors/${slug}`, {
+            title: `${cross.trade.title} in ${cross.location.name} | XIRI`,
+            description: `${cross.trade.title} opportunities in ${townName}, NY. Join XIRI's vetted contractor network — $1M insured, steady commercial work in ${cross.location.region || townName}.`.slice(0, 155),
+        });
         return { title, description, alternates: { canonical: `${SITE.url}/contractors/${slug}` }, openGraph: { title, description, url: `${SITE.url}/contractors/${slug}`, siteName: SITE.name, type: 'website' } };
     }
     const page = TRADES[slug] || GEO_PAGES[slug] || KEYWORD_PAGES[slug] || GUIDE_PAGES[slug];
     if (!page) return {};
-    return { title: `${page.title} | XIRI Facility Solutions`, description: page.metaDescription, alternates: { canonical: `${SITE.url}/contractors/${slug}` }, openGraph: { title: `${page.title} | XIRI`, description: page.metaDescription, url: `${SITE.url}/contractors/${slug}`, siteName: SITE.name, type: 'website' } };
+    const { title, description } = applySeoOverride(`/contractors/${slug}`, {
+        title: `${page.title} | XIRI`,
+        description: page.metaDescription,
+    });
+    return { title, description, alternates: { canonical: `${SITE.url}/contractors/${slug}` }, openGraph: { title, description, url: `${SITE.url}/contractors/${slug}`, siteName: SITE.name, type: 'website' } };
 }
 
 export default async function ContractorDLPPage({ params }: Props) {

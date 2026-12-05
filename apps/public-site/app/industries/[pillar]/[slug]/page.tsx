@@ -4,6 +4,7 @@ import seoData from '@/data/seo-data.json';
 import { IndustryHubPage } from '@/components/IndustryHubPage';
 import { INDUSTRY_PILLARS, getPillarForIndustry } from '@/lib/industry-pillars';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 import { getNAICSMapping, DEFAULT_LOCAL_AREA } from '@/data/gov-data';
 import { getEstablishments } from '@/lib/census';
 import { regionToCountyId, getCountySummary, getMarketWageContext } from '@/data/open-data';
@@ -92,14 +93,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (parsed.type === 'INDUSTRY') {
         const { industry, pillar } = parsed.data!;
-        return {
+        const canonicalPath = `/industries/${pillar.slug}/${(industry as any).slug}`;
+        const { title, description } = applySeoOverride(canonicalPath, {
             title: `${(industry as any).heroTitle || (industry as any).name} | XIRI`,
             description: (industry as any).heroSubtitle,
-            alternates: { canonical: `${SITE.url}/industries/${pillar.slug}/${(industry as any).slug}` },
+        });
+        return {
+            title,
+            description,
+            alternates: { canonical: `${SITE.url}${canonicalPath}` },
             openGraph: {
-                title: `${(industry as any).heroTitle || (industry as any).name} | XIRI`,
-                description: (industry as any).heroSubtitle,
-                url: `${SITE.url}/industries/${pillar.slug}/${(industry as any).slug}`,
+                title,
+                description,
+                url: `${SITE.url}${canonicalPath}`,
                 siteName: SITE.name,
                 type: 'website',
             },

@@ -8,6 +8,7 @@ import { FAQ } from '@/components/FAQ';
 import { AuthorityBreadcrumb } from '@/components/AuthorityBreadcrumb';
 import { COMPARISON_PAGES } from '@/data/dlp-comparisons';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,13 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const page = COMPARISON_PAGES[slug];
     if (!page) return {};
-    return {
+    const { title, description } = applySeoOverride(`/compare/${slug}`, {
         title: `${page.title} | ${SITE.name}`,
         description: page.metaDescription,
+    });
+    return {
+        title,
+        description,
         alternates: { canonical: `${SITE.url}/compare/${slug}` },
         openGraph: {
-            title: page.title,
-            description: page.metaDescription,
+            title,
+            description,
             url: `${SITE.url}/compare/${slug}`,
             siteName: SITE.name,
             type: 'article',

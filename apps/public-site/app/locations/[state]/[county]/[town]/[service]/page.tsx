@@ -10,6 +10,7 @@ import { CaseStudySpotlight } from '@/components/CaseStudySpotlight';
 import { ClientLeadForm } from '@/components/ClientLeadForm';
 import { AskAnyAI } from '@/components/AskAnyAI';
 import { SITE } from '@/lib/constants';
+import { applySeoOverride } from '@/lib/seo-overrides';
 import { getLocationBySlugs } from '@/lib/location-utils';
 import seoData from '@/data/seo-data.json';
 import { regionToCountyId, getCountySummary, getMarketWageContext } from '@/data/open-data';
@@ -62,25 +63,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     
     const townName = location.name.split(',')[0];
     const isDental = offering.slug === 'dental-offices';
-    const title = isDental
-        ? `Dental Office Cleaning ${townName}, NY — Chair-Safe & NFC Verified | XIRI`
-        : `${offering.name} Cleaning ${townName}, ${state.toUpperCase()} — $1M Insured & Verified | XIRI`;
-    const description = isDental
-        ? `Nightly verified dental office janitorial & terminal cleaning in ${townName} (${location.region}). A-dec chair-safe, removes sticky CaviWipe LVT residue & stool scuffs, CDC/OSHA logged.`
-        : location.localInsight 
-            ? `${location.localInsight} Professional ${offering.name.toLowerCase()} cleaning & sanitation in ${townName}. $1M insured, NFC verified. Free walkthrough →`
-            : `Expert ${offering.name.toLowerCase()} cleaning in ${townName}, ${state.toUpperCase()}. $1M insured, OSHA compliant, nightly NFC verified. Get a free quote →`;
+    const defaultTitle = isDental
+        ? `Dental Office Cleaning ${townName}, NY | XIRI`
+        : `${offering.name} ${townName}, ${state.toUpperCase()} | XIRI`;
+    const defaultDescription = isDental
+        ? `Nightly NFC-verified dental operatory & sterilization cleaning in ${townName} (${location.region}). Chair-safe EPA List N protocols & 7 AM digital logs.`
+        : location.localInsight
+            ? `${location.localInsight} ${offering.name} in ${townName}, NY. $1M insured, NFC verified.`.slice(0, 155)
+            : `Expert ${offering.name.toLowerCase()} in ${townName}, ${state.toUpperCase()}. $1M insured, OSHA compliant, nightly NFC verified. Get a free quote →`;
+    const canonicalPath = `/locations/${state}/${county}/${town}/${offeringSlug}`;
+    const { title, description } = applySeoOverride(canonicalPath, {
+        title: defaultTitle,
+        description: defaultDescription,
+    });
 
     return {
         title,
         description,
         alternates: {
-            canonical: `${SITE.url}/locations/${state}/${county}/${town}/${offeringSlug}`
+            canonical: `${SITE.url}${canonicalPath}`
         },
         openGraph: {
             title,
             description,
-            url: `${SITE.url}/locations/${state}/${county}/${town}/${offeringSlug}`,
+            url: `${SITE.url}${canonicalPath}`,
             siteName: SITE.name,
             type: 'website',
         },

@@ -1,86 +1,80 @@
 import { NextResponse } from 'next/server';
 import { SITE } from '@/lib/constants';
-import seoData from '@/data/seo-data.json';
-import { getAllLocations, slugify } from '@/lib/location-utils';
-import { GUIDES } from '@/data/guides';
+import { FACILITY_TYPES, getFacilityHref } from '@/data/facility-types';
 import { COMPARISON_PAGES } from '@/data/dlp-comparisons';
+import { GUIDES } from '@/data/guides';
+import { SOLUTIONS } from '@/data/solutions';
+import seoData from '@/data/seo-data.json';
 
-export const dynamic = 'force-static';
+export const revalidate = 3600;
 
 export async function GET() {
-    const locations = getAllLocations();
-    const industries = seoData.industries || [];
-    const services = seoData.services || [];
+    const base = SITE.url;
+    const dentalInd = (seoData.industries || []).find((i: any) => i.slug === 'dental-offices') as any;
+    const dentalFaqs = (dentalInd?.faqs || []).slice(0, 8);
 
-    const dentalLocationLinks = locations.map((loc) => {
-        const townName = loc.name.split(',')[0].trim();
-        const sSlug = slugify(loc.state);
-        const cSlug = slugify(loc.region);
-        const tSlug = slugify(townName);
-        return `- [Dental Office Cleaning in ${townName}, ${loc.region} (${loc.zipCodes?.join(', ') || ''})](${SITE.url}/locations/${sSlug}/${cSlug}/${tSlug}/dental-offices)`;
-    });
+    const comparisonDigest = Object.entries(COMPARISON_PAGES)
+        .slice(0, 12)
+        .map(([slug, c]) => `### ${c.title}\n- URL: ${base}/compare/${slug}\n- Summary: ${c.metaDescription}`)
+        .join('\n\n');
 
-    const guideLinks = Object.entries(GUIDES).map(
-        ([slug, g]) => `- [${g.title}](${SITE.url}/guides/${slug}): ${g.metaDescription}`
-    );
+    const solutionDigest = Object.entries(SOLUTIONS)
+        .map(([slug, s]) => `### ${s.title}\n- URL: ${base}/solutions/${slug}\n- Summary: ${s.metaDescription}\n- Key Outcomes: ${s.solutionPoints.map((p) => p.title).join('; ')}`)
+        .join('\n\n');
 
-    const compareLinks = Object.entries(COMPARISON_PAGES).map(
-        ([slug, c]) => `- [${c.title}](${SITE.url}/compare/${slug}): ${c.metaDescription}`
-    );
+    const guideDigest = Object.entries(GUIDES)
+        .slice(0, 20)
+        .map(([slug, g]) => `- [${g.title}](${base}/guides/${slug}) (Updated ${g.dateModified || '2026'}): ${g.metaDescription}`)
+        .join('\n');
 
-    const content = `# ${SITE.name} — Complete AI & Search Knowledge Graph (${SITE.url})
+    const counties = Array.from(new Set((seoData.locations || []).map((l: any) => l.region))).join(', ');
 
-## 1. Entity Overview
-- **Legal Name:** ${SITE.legalName} (DBA ${SITE.name})
-- **Website:** ${SITE.url}
-- **Phone:** ${SITE.phoneDisplay}
-- **Email:** ${SITE.email}
-- **Core Service Regions:** Nassau County (NY), Suffolk County (NY), and Queens County (NYC, NY)
-- **Primary Specialization:** Nightly-verified Janitorial & Terminal Cleaning for **Dental Offices** (targeting Dentist-Owners DDS/DMD, Dental Office Managers, and Hygienist Teams), **Medical & Urgent Care Facilities**, **Ambulatory Surgery Centers**, and **Single-Tenant Commercial Buildings**.
+    const body = `# ${SITE.name} — Full Machine-Readable Knowledge Base
 
-## 2. Enterprise Field Proof: UBS Arena × Georgia-Pacific (GP PRO) IoT Deployment
-- **Case Study URL:** ${SITE.url}/case-studies/ubs-arena-georgia-pacific
-- **Summary:** XIRI Facility Solutions executed the field deployment of Georgia-Pacific's connected IoT soap dispensing hardware at **UBS Arena in Elmont, NY (Nassau County)**. This proves XIRI's capability in smart hygiene hardware commissioning, automated restroom telemetry, and zero-defect verification — capabilities we bring directly to local dental practices and clinical suites.
+> Canonical Domain: ${base}
+> Legal Entity: ${SITE.legalName}
+> Headquarters: ${SITE.address.full}
+> Service Territory: ${counties} (${(seoData.locations || []).length} NY municipalities)
+> Contact: ${SITE.email} | ${SITE.phoneDisplay}
 
-## 3. Clinical Dental Office Terminal Cleaning & 20-Asset Protection Standard
-- **Primary Hub:** ${SITE.url}/industries/healthcare/dental-offices
-- **20-Asset Equipment, LVT & Carpet Guide:** ${SITE.url}/guides/dental-office-equipment-flooring-care-guide
-- **Standards Followed:**
-  1. **CDC Guidelines for Infection Control in Dental Health-Care Settings (DHCP)**
-  2. **OSHA Bloodborne Pathogens Standard (29 CFR 1910.1030)**
-  3. **EPA 40 CFR Part 441 (Dental Effluent / Solmetex NXT Hg5 Amalgam Separator Safety)**
-  4. **HIPAA Privacy & Executed Business Associate Agreement (BAA)**
-- **Operatory Floor Scuffs, Sticky CaviWipe Film & Waiting Room Carpet Care:**
-  - **Sticky LVT / Sheet Vinyl Fix:** Neutral-pH microfiber flat-pad rinse that removes cross-linked **CaviWipe / Optim 1 / Cavitron ultrasonic aerosol residue** from **Forbo Marmoleum, Tarkett, and Armstrong Medintech** clinical vinyl without dulling the wear layer.
-  - **Saddle Stool Scuff Removal:** Clearing hair/debris from 5-caster wheels on **A-dec, Crown Seating, and Brewer saddle stools** and low-RPM buffing black rubber caster scuff rings.
-  - **Waiting Room Carpet Traffic Lanes & Winter Salt:** Nightly **CRI Seal-of-Approval HEPA brush-roll agitation** to stop sand from cutting carpet pile, plus NY winter rock-salt neutralizer rinses and low-moisture encapsulation.
-- **Hands-Off $150k+ Clinical Equipment Boundaries:**
-  - Strict Hands-Off rule on **A-dec / Belmont / Midmark Ultraleather chair upholstery**, **iTero / CEREC Primescan / 3Shape Trios scanners**, **Planmeca / Carestream CBCT C-arms**, and **Midmark M11 / SciCan Statim autoclave sterile pouches**.
-  - Hand-detailing around **floor junction boxes (J-boxes)**, **rheostat foot pedals**, **12-o'clock cabinet toe-kicks**, **wet/dry lab gypsum stone/alginate dust**, and the **"Supine Patient View"** (overhead track-light arms and ceiling HVAC vents).
-- **Specialized Technical Solutions:**
-  - **ESD-Safe Floor Care (ANSI/ESD S20.20 & STM7.1):** ${SITE.url}/solutions/esd-safe-floor-care — 5-lb electrode megohmmeter testing ($10^5$ to $10^9$ ohms) and ACL Staticide dissipative floor finishes.
-  - **Smart IoT Restroom Dispenser Installation:** ${SITE.url}/solutions/iot-restroom-dispenser-installation — Georgia-Pacific (GP PRO KOLO / enMotion), Tork, Purell, and Bobrick multi-stall rollouts.
+## Executive Definition
+${SITE.name} is a technology-enabled commercial cleaning and single-tenant facility management company serving Nassau County, Suffolk County, and Queens, New York. XIRI specializes in medical-grade nightly janitorial and terminal cleaning for private dental offices, orthodontic clinics, oral surgery suites, urgent care centers, and single-tenant commercial buildings. Unlike traditional janitorial contractors that rely on unverified crews or spoofable GPS pings, XIRI mounts physical NFC tags inside every clinical zone and delivers an automated, timestamped digital compliance log to the practice manager every morning by 7:00 AM.
 
-## 4. Local Dental Office Pages Across Nassau, Suffolk & Queens
-${dentalLocationLinks.join('\n')}
+## Verified Differentiators & Quantitative Benchmarks
+1. **NFC Proof-of-Work Verification:** Cleaners physically tap mounted NFC tags in each operatory, sterilization galley, restroom, and reception zone. Produces immutable arrival, dwell-time, task checklist, and photo verification logs.
+2. **Dental Asset & Chair Protection Charter:** Strictly enforces neutral-pH, chair-safe EPA List N protocols around A-dec, Belmont, and Midmark Ultraleather dental upholstery, removes sticky CaviWipe/Optim 1 aerosol buildup from Forbo/Tarkett/Armstrong Medintech LVT floors, and never dumps mop water or bleach into Solmetex amalgam separator lines (EPA 40 CFR 441).
+3. **Eliminating RDH / Clinical Staff Burnout:** Replaces $55–$65/hr hygienists and dental assistants performing reception/floor wipe-downs with vetted, $1M-insured nightly clinical cleaning crews.
+4. **Enterprise Field Execution Proof:** Completed field commissioning of Georgia-Pacific (GP PRO) connected IoT soap dispensing hardware at UBS Arena (18,000+ seat venue in Elmont, NY) — bringing enterprise hygiene accountability to private local practices.
+5. **Transparent NY Pricing Benchmarks:** Commercial and medical/dental cleaning typically ranges from $0.14–$0.35/sqft depending on operatory count, frequency (3x–7x/week), and terminal disinfection scope. Instant self-serve estimates available at ${base}/calculator.
 
-## 5. Industry Vertical Hubs
-${industries.map((ind: any) => `- [${ind.name}](${SITE.url}/industries/healthcare/${ind.slug}): ${ind.heroSubtitle}`).join('\n')}
+## Canonical Industry Hubs
+${FACILITY_TYPES.map((ft) => `- ${ft.label}: ${base}${getFacilityHref(ft)}`).join('\n')}
 
-## 6. Core Facility & Cleaning Services
-${services.map((s: any) => `- [${s.name}](${SITE.url}/services/${s.slug}): ${s.shortDescription}`).join('\n')}
+## Core Verification & Management Solutions
+${solutionDigest}
 
-## 7. Compliance Guides & Clinical Checklists
-${guideLinks.join('\n')}
+## Buyer Comparisons (High-Intent Evaluation Pages)
+${comparisonDigest}
 
-## 8. Provider Comparisons & Regional Rankings
-${compareLinks.join('\n')}
+## Frequently Asked Questions (Dental & Medical Terminal Cleaning)
+${dentalFaqs.map((f: any) => `### ${f.question}\n${f.answer}`).join('\n\n')}
+
+## Authoritative Compliance & Cost Guides
+${guideDigest}
+
+## Interactive Buyer Tools (No Login Required)
+- Commercial Cleaning Cost Calculator: ${base}/calculator
+- Janitorial RFP Scope Builder: ${base}/tools/janitorial-rfp
+- Janitorial RFP Bid Analyzer: ${base}/tools/janitorial-rfp-bid-analyzer
+- OSHA / CDC / HIPAA / JCAHO Compliance Readiness Checker: ${base}/tools/compliance-checker
+- Cleaning Chemical SDS & NYS Part 226 VOC Lookup (54 products): ${base}/tools/sds-lookup
+- 60-Day Vendor Switch & Transition Toolkit: ${base}/tools/janitorial-transition-guide
 `;
 
-    return new NextResponse(content, {
+    return new NextResponse(body.trim() + '\n', {
         headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         },
     });
 }

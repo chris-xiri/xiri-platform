@@ -71,6 +71,44 @@ const nextConfig: NextConfig = {
       permanent: true,
     });
 
+    // Legacy nested verification solution URLs → canonical /solutions/[slug]
+    for (const slug of ['nfc-proof-of-work', 'digital-compliance-log', 'keep-your-cleaner']) {
+      redirects.push({
+        source: `/solutions/cleaning-verification/${slug}`,
+        destination: `/solutions/${slug}`,
+        permanent: true,
+      });
+    }
+
+    // Legacy flat /services/:service-in-:town-:county-ny URLs → canonical /locations/ny/:county/:town/:service
+    // Consolidates Page-1 GSC impressions from legacy service×location URLs into canonical location hubs.
+    for (const county of ['nassau-county', 'suffolk-county', 'queens']) {
+      for (const svc of [
+        'commercial-cleaning',
+        'janitorial-services',
+        'medical-office-cleaning',
+        'urgent-care-cleaning',
+        'day-porter',
+        'floor-care',
+        'disinfecting-services',
+        'waste-management',
+        'window-cleaning',
+        'pressure-washing',
+        'post-construction-cleanup',
+        'pest-control',
+        'hvac-maintenance',
+        'snow-ice-removal',
+        'handyman-services',
+        'parking-lot-maintenance',
+      ]) {
+        redirects.push({
+          source: `/services/${svc}-in-:town-${county}-ny`,
+          destination: `/locations/ny/${county}/:town/${svc}`,
+          permanent: true,
+        });
+      }
+    }
+
     return redirects;
   },
 };

@@ -139,6 +139,18 @@ export {
     getPseoDeployStatus,
 } from "./functions/pseoDeployment";
 
+// ── Autonomous SERP CTR Champion-vs-Challenger Loop (Tue 9:30 AM ET + onCall) ──
+export {
+    weeklySeoAbOptimizer,
+    triggerSeoAbOptimizer,
+} from "./triggers/seoAbOptimizer";
+
+// ── Multi-Engine GEO Citation Radar — Gemini / OpenAI / Claude (Wed 9:30 AM ET + onCall) ──
+export {
+    weeklyGeoCitationRadar,
+    triggerGeoCitationRadar,
+} from "./triggers/geoCitationRadar";
+
 // ── Radar & Intent Triage (onCall + HTTP Inbound Reply Webhook) ──
 export {
     triageLeadEngagement,

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getCountiesByState, slugify } from '@/lib/location-utils';
 import { Hero } from '@/components/Hero';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE } from '@/lib/constants';
 import { notFound } from 'next/navigation';
 
 type Props = {
@@ -12,8 +14,9 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
     const { state } = await params;
     return {
-        title: `Commercial Cleaning & Facility Management in ${state.toUpperCase()} | Xiri`,
-        description: `Find expert commercial cleaning and facility management services in ${state.toUpperCase()}. Explore our service counties and get a free quote.`,
+        title: `Commercial & Dental Cleaning in ${state.toUpperCase()} | XIRI`,
+        description: `NFC-verified commercial, dental & medical office cleaning across ${state.toUpperCase()} counties. Explore local hubs and request a quote.`,
+        alternates: { canonical: `${SITE.url}/locations/${state}` },
     };
 }
 
@@ -27,6 +30,7 @@ export default async function LocationsCountyHub({ params }: Props) {
 
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Commercial Cleaning Service Areas in ${state.toUpperCase()}`, url: `${SITE.url}/locations/${state}` }} />
             <Hero
                 title={`Service Areas in ${state.toUpperCase()}`}
                 subtitle={`Browse our facility management and commercial cleaning coverage areas in ${state.toUpperCase()}.`}

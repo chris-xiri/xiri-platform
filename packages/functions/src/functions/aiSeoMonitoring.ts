@@ -63,14 +63,21 @@ async function sendAISeoText(text: string): Promise<void> {
 interface BotVisit {
     bot: string;
     org: string;
+    category?: string;
     path: string;
     timestamp: string;
     userAgent: string;
 }
 
+const AI_SEARCH_BOTS = new Set([
+    "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User",
+    "ClaudeBot", "Claude-Web", "PerplexityBot", "Perplexity-User",
+    "Google-Extended", "Applebot-Extended", "DuckAssistBot", "YouBot", "GPTBot",
+]);
+
 /**
  * Runs every Monday at 9:00 AM ET.
- * Aggregates AI bot visits from the past 7 days and posts a digest card.
+ * Aggregates AI search crawler & search engine visits from the past 7 days and posts a digest card.
  */
 export const weeklyAIBotDigest = onSchedule({
     schedule: "0 9 * * 1",  // Every Monday at 9 AM
@@ -84,10 +91,10 @@ export const weeklyAIBotDigest = onSchedule({
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const cutoff = sevenDaysAgo.toISOString();
 
-    // Query all bot visits from the past 7 days
     const visitsSnap = await db.collection("aiBotVisits")
         .where("timestamp", ">=", cutoff)
         .orderBy("timestamp", "desc")
+        .limit(10000)
         .get();
 
     if (visitsSnap.empty) {
@@ -97,31 +104,43 @@ export const weeklyAIBotDigest = onSchedule({
 
     const visits: BotVisit[] = visitsSnap.docs.map(d => d.data() as BotVisit);
 
-    // ── Aggregate by bot/org ──
-    const byOrg: Record<string, { bot: string; org: string; count: number; pages: Set<string> }> = {};
+    const byAiBot: Record<string, { bot: string; org: string; count: number; pages: Set<string> }> = {};
+    const bySearchBot: Record<string, { bot: string; org: string; count: number; pages: Set<string> }> = {};
     const byPage: Record<string, number> = {};
+    let llmsHits = 0;
 
     for (const v of visits) {
-        const key = v.org || v.bot;
-        if (!byOrg[key]) {
-            byOrg[key] = { bot: v.bot, org: v.org, count: 0, pages: new Set() };
+        if (v.path === "/llms.txt" || v.path === "/llms-full.txt") llmsHits++;
+        const isAiSearch = v.category === "ai_search" || v.category === "ai_training" || AI_SEARCH_BOTS.has(v.bot);
+        const isSearch = v.category === "search_engine" || v.bot === "Googlebot" || v.bot === "Bingbot" || v.bot === "Applebot";
+        if (!isAiSearch && !isSearch) continue; // Ignore legacy social/commerce scraper docs
+
+        const bucket = isAiSearch ? byAiBot : bySearchBot;
+        const key = v.bot || v.org;
+        if (!bucket[key]) {
+            bucket[key] = { bot: v.bot, org: v.org, count: 0, pages: new Set() };
         }
-        byOrg[key].count++;
-        byOrg[key].pages.add(v.path);
+        bucket[key].count++;
+        bucket[key].pages.add(v.path);
 
         byPage[v.path] = (byPage[v.path] || 0) + 1;
     }
 
-    // Sort by visit count
-    const topBots = Object.values(byOrg).sort((a, b) => b.count - a.count);
+    const topAiBots = Object.values(byAiBot).sort((a, b) => b.count - a.count);
+    const topSearchBots = Object.values(bySearchBot).sort((a, b) => b.count - a.count);
+    const totalAiHits = topAiBots.reduce((s, b) => s + b.count, 0);
+    const totalSearchHits = topSearchBots.reduce((s, b) => s + b.count, 0);
     const topPages = Object.entries(byPage)
         .sort(([, a], [, b]) => b - a)
         .slice(0, 10);
 
-    // ── Build Google Chat card ──
-    const botLines = topBots
-        .map(b => `<b>${b.bot}</b> (${b.org}): ${b.count.toLocaleString()} visits, ${b.pages.size} pages`)
-        .join("<br>");
+    const aiLines = topAiBots.length > 0
+        ? topAiBots.map(b => `<b>${b.bot}</b> (${b.org}): ${b.count.toLocaleString()} visits, ${b.pages.size} pages`).join("<br>")
+        : "<i>No AI search bot visits this week.</i>";
+
+    const searchLines = topSearchBots.length > 0
+        ? topSearchBots.map(b => `<b>${b.bot}</b> (${b.org}): ${b.count.toLocaleString()} visits, ${b.pages.size} pages`).join("<br>")
+        : "<i>None recorded.</i>";
 
     const pageLines = topPages
         .map(([path, count]) => `• <b>${path}</b> — ${count}`)
@@ -136,34 +155,27 @@ export const weeklyAIBotDigest = onSchedule({
 
     const card = {
         header: {
-            title: "📊 Weekly AI Bot Report",
-            subtitle: `${weekStart} – ${weekEnd}  •  ${visits.length.toLocaleString()} total visits`,
+            title: "🤖 Weekly AI & Search Crawler Pulse",
+            subtitle: `${weekStart} – ${weekEnd}  •  ${totalAiHits.toLocaleString()} AI hits · ${totalSearchHits.toLocaleString()} Search hits · ${llmsHits} llms.txt reads`,
         },
         sections: [
             {
-                header: "Bot Activity by Organization",
-                widgets: [{
-                    textParagraph: { text: botLines },
-                }],
+                header: "AI Search & Answer Bots (GEO)",
+                widgets: [{ textParagraph: { text: aiLines } }],
+            },
+            {
+                header: "Core Search Crawlers (SEO)",
+                widgets: [{ textParagraph: { text: searchLines } }],
             },
             {
                 header: "Most Crawled Pages",
-                widgets: [{
-                    textParagraph: { text: pageLines },
-                }],
-            },
-            {
-                widgets: [{
-                    textParagraph: {
-                        text: `<i>Data from ${visits.length} bot visits recorded in Firestore.</i>`,
-                    },
-                }],
+                widgets: [{ textParagraph: { text: pageLines } }],
             },
         ],
     };
 
-    const fallback = `📊 Weekly AI Bot Report (${weekStart}–${weekEnd}): ${visits.length} visits from ${topBots.length} bots`;
+    const fallback = `🤖 Weekly AI Crawler Pulse (${weekStart}–${weekEnd}): ${totalAiHits} AI hits, ${totalSearchHits} Search hits, ${llmsHits} llms.txt reads`;
     await sendAISeoCard(card, fallback);
 
-    console.log(`✅ Weekly AI bot digest sent. ${visits.length} visits, ${topBots.length} bots.`);
+    console.log(`✅ Weekly AI bot digest sent. ${totalAiHits} AI visits, ${totalSearchHits} search visits, ${llmsHits} llms.txt reads.`);
 });

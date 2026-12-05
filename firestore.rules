@@ -139,7 +139,7 @@ service cloud.firestore {
       allow write: if isAuthenticated();
     }
 
-    // ── pSEO Engine (nudges, batches, config) ──
+    // ── pSEO Engine, SERP A/B Experiments & GEO Citation Radar ──
     match /pseo_nudges/{nudgeId} {
       allow read, write: if isAuthenticated();
     }
@@ -147,6 +147,18 @@ service cloud.firestore {
       allow read, write: if isAuthenticated();
     }
     match /pseo_config/{configId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /pseo_expansion_queue/{batchId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /seo_ab_experiments/{expId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /geo_citation_runs/{runId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /geo_config/{docId} {
       allow read, write: if isAuthenticated();
     }
 
