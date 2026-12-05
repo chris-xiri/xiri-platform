@@ -53,11 +53,17 @@ interface VariantConfig {
 
 interface AbTestConfig {
     active: boolean;
+    autoAdvance?: boolean;
     experimentId: string;
+    round?: number;
+    maxRounds?: number;
     name: string;
     hypothesis: string;
+    learningFromPrevRound?: string;
     primaryMetric?: "ctr" | "ctor" | "openRate";
     minSamplePerVariant?: number;
+    targetCtr?: number;
+    targetCtor?: number;
     startedAt?: any;
     variants: {
         A: VariantConfig;
@@ -120,11 +126,14 @@ interface PastExperiment {
     id: string;
     experimentId: string;
     templateId: string;
+    round?: number;
     name: string;
     hypothesis: string;
     winner: "A" | "B";
     winnerLabel: string;
     decisionNote?: string;
+    autoPromoted?: boolean;
+    targetMet?: boolean;
     confidencePct: number;
     statsA: VariantMetricBlock;
     statsB: VariantMetricBlock;
@@ -364,11 +373,16 @@ export default function EmailCampaignAnalytics() {
             await updateDoc(doc(db, "templates", newTestTemplateId), {
                 abTest: {
                     active: true,
+                    autoAdvance: true,
                     experimentId: expId,
+                    round: 1,
+                    maxRounds: 5,
                     name: newTestName.trim() || `A/B Test (${newTestTemplateId})`,
                     hypothesis: newTestHypothesis.trim() || "Testing whether Variant B achieves a higher unique CTR than Variant A.",
                     primaryMetric: "ctr",
                     minSamplePerVariant: Math.max(20, Number(newTestMinSample) || 100),
+                    targetCtr: 0.04,
+                    targetCtor: 0.12,
                     startedAt: serverTimestamp(),
                     variants: {
                         A: {
@@ -464,6 +478,19 @@ export default function EmailCampaignAnalytics() {
             await loadData();
         } catch (err) {
             console.error("Failed to pause A/B test:", err);
+        }
+    };
+
+    const handleToggleAutoAdvance = async (tpl: TemplateDoc) => {
+        const current = tpl.abTest?.autoAdvance !== false;
+        try {
+            await updateDoc(doc(db, "templates", tpl.id), {
+                "abTest.autoAdvance": !current,
+                updatedAt: serverTimestamp(),
+            });
+            await loadData();
+        } catch (err) {
+            console.error("Failed to toggle auto-advance:", err);
         }
     };
 
@@ -855,11 +882,34 @@ export default function EmailCampaignAnalytics() {
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <Badge className="bg-sky-600 text-white">LIVE 50/50</Badge>
+                                                <Badge variant="outline" className="text-[11px] font-medium">
+                                                    Round {ab.round || 1}/{ab.maxRounds || 5}
+                                                </Badge>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleToggleAutoAdvance(tpl)}
+                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
+                                                        ab.autoAdvance !== false
+                                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                                                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                                                    }`}
+                                                    title="Toggle automatic winner promotion and Round N+1 challenger generation when CTR/CTOR is below target"
+                                                >
+                                                    <Sparkles className="w-3 h-3" />
+                                                    {ab.autoAdvance !== false
+                                                        ? `Auto-Optimize ON (Target ${Math.round((ab.targetCtr ?? 0.04) * 100)}% CTR / ${Math.round((ab.targetCtor ?? 0.12) * 100)}% CTOR)`
+                                                        : "Auto-Optimize OFF"}
+                                                </button>
                                                 <CardTitle className="text-base">{ab.name}</CardTitle>
                                             </div>
                                             <p className="text-xs text-muted-foreground mt-1.5">
                                                 <strong>Hypothesis:</strong> {ab.hypothesis}
                                             </p>
+                                            {ab.learningFromPrevRound && (
+                                                <p className="text-xs text-sky-700 bg-sky-50 border border-sky-200/80 rounded-md px-2.5 py-1.5 mt-2">
+                                                    <strong>Previous Round Learning:</strong> {ab.learningFromPrevRound}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="flex items-center gap-2">
                                             {sampleReached && confidencePct >= 95 ? (
@@ -1212,7 +1262,14 @@ export default function EmailCampaignAnalytics() {
                         {pastExperiments.map((exp) => (
                             <div key={exp.id} className="rounded-lg border p-3.5 text-xs space-y-1">
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <span className="font-semibold">{exp.name}</span>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="font-semibold">{exp.name}</span>
+                                        {exp.autoPromoted && (
+                                            <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                                                Auto-Promoted
+                                            </Badge>
+                                        )}
+                                    </div>
                                     <Badge className="bg-emerald-100 text-emerald-800">
                                         Winner: Var {exp.winner} ({exp.winnerLabel}) · {exp.confidencePct}% conf
                                     </Badge>

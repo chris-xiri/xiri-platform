@@ -82,6 +82,9 @@ export { weeklyAIBotDigest } from "./functions/aiSeoMonitoring";
 // ── Email Marketing & A/B Weekly Pulse (Friday 4:30 PM ET → Google Chat) ──
 export { weeklyEmailMarketingDigest, triggerWeeklyEmailDigest } from "./triggers/weeklyEmailMarketingDigest";
 
+// ── Autonomous A/B Test Auto-Promote & Round N+1 Optimizer (Daily 5:00 PM ET) ──
+export { dailyAbAutoOptimizer, triggerAbAutoOptimizer } from "./triggers/abAutoOptimizer";
+
 // ── Clarity UX Analysis (scheduled + onCall) ──
 export { dailyClarityReport, triggerClarityReport } from "./triggers/clarityAnalysis";
 
