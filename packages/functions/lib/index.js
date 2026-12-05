@@ -51549,12 +51549,12 @@ var require_logging_utils = __commonJS({
             this.setFilters();
             this.filtersSet = true;
           }
-          let logger54 = this.cached.get(namespace);
-          if (!logger54) {
-            logger54 = this.makeLogger(namespace);
-            this.cached.set(namespace, logger54);
+          let logger55 = this.cached.get(namespace);
+          if (!logger55) {
+            logger55 = this.makeLogger(namespace);
+            this.cached.set(namespace, logger55);
           }
-          logger54(fields, ...args);
+          logger55(fields, ...args);
         } catch (e2) {
           console.error(e2);
         }
@@ -51691,7 +51691,7 @@ var require_logging_utils = __commonJS({
       } else if (cachedBackend === void 0) {
         cachedBackend = getNodeBackend();
       }
-      const logger54 = (() => {
+      const logger55 = (() => {
         let previousBackend = void 0;
         const newLogger = new AdhocDebugLogger(namespace, (fields, ...args) => {
           if (previousBackend !== cachedBackend) {
@@ -51706,8 +51706,8 @@ var require_logging_utils = __commonJS({
         });
         return newLogger;
       })();
-      loggerCache.set(namespace, logger54);
-      return logger54.func;
+      loggerCache.set(namespace, logger55);
+      return logger55.func;
     }
   }
 });
@@ -51771,14 +51771,14 @@ var require_src4 = __commonJS({
     var gaxios_1 = require_src2();
     var jsonBigint = require_json_bigint();
     var gcp_residency_1 = require_gcp_residency();
-    var logger54 = require_src3();
+    var logger55 = require_src3();
     exports2.BASE_PATH = "/computeMetadata/v1";
     exports2.HOST_ADDRESS = "http://169.254.169.254";
     exports2.SECONDARY_HOST_ADDRESS = "http://metadata.google.internal.";
     exports2.HEADER_NAME = "Metadata-Flavor";
     exports2.HEADER_VALUE = "Google";
     exports2.HEADERS = Object.freeze({ [exports2.HEADER_NAME]: exports2.HEADER_VALUE });
-    var log = logger54.log("gcp metadata");
+    var log = logger55.log("gcp metadata");
     exports2.METADATA_SERVER_DETECTION = Object.freeze({
       "assume-present": "don't try to ping the metadata server, but assume it's present",
       none: "don't try to ping the metadata server, but don't try to use it either",
@@ -53355,13 +53355,13 @@ var require_oauth2client = __commonJS({
           },
           url: this.endpoints.tokenInfoUrl.toString()
         });
-        const info44 = Object.assign({
+        const info45 = Object.assign({
           expiry_date: (/* @__PURE__ */ new Date()).getTime() + data.expires_in * 1e3,
           scopes: data.scope.split(" ")
         }, data);
-        delete info44.expires_in;
-        delete info44.scope;
-        return info44;
+        delete info45.expires_in;
+        delete info45.scope;
+        return info45;
       }
       getFederatedSignonCerts(callback) {
         if (callback) {
@@ -58790,7 +58790,9 @@ __export(index_exports, {
   disconnectGsc: () => disconnectGsc,
   downgradeSubscription: () => downgradeSubscription,
   enrichFromWebsite: () => enrichFromWebsite,
+  exchangeGbpToken: () => exchangeGbpToken,
   exchangeGscToken: () => exchangeGscToken,
+  exchangeLinkedInToken: () => exchangeLinkedInToken,
   expandLocation: () => expandLocation,
   extractBidData: () => extractBidData,
   generateAISequence: () => generateAISequence,
@@ -58803,8 +58805,11 @@ __export(index_exports, {
   getDashboardTimeslots: () => getDashboardTimeslots,
   getFacebookPosts: () => getFacebookPosts,
   getFacebookReels: () => getFacebookReels,
+  getGbpAuthUrl: () => getGbpAuthUrl,
   getGscAuthUrl: () => getGscAuthUrl,
   getGscConnectionStatus: () => getGscConnectionStatus,
+  getLinkedInAuthUrl: () => getLinkedInAuthUrl,
+  getOffsiteChannelStatus: () => getOffsiteChannelStatus,
   getOnboardingTimeslots: () => getOnboardingTimeslots,
   getOutroPreview: () => getOutroPreview,
   getProspectingConfig: () => getProspectingConfig,
@@ -58846,6 +58851,7 @@ __export(index_exports, {
   processMailQueue: () => processMailQueue,
   processOutreachQueue: () => processOutreachQueue,
   publishFacebookPost: () => publishFacebookPost,
+  publishOffsitePacketChannel: () => publishOffsitePacketChannel,
   publishPostNow: () => publishPostNow,
   rebuildCrmCompanyRows: () => rebuildCrmCompanyRows,
   rebuildCrmContactRows: () => rebuildCrmContactRows,
@@ -76230,9 +76236,9 @@ function buildLearnedTokenMap(prospects) {
 function predictFacilityTypeFromLearned(haystack, learned) {
   if (!haystack) return null;
   const scores = /* @__PURE__ */ new Map();
-  for (const [token, info44] of learned.entries()) {
+  for (const [token, info45] of learned.entries()) {
     if (!haystack.includes(token)) continue;
-    scores.set(info44.facilityType, (scores.get(info44.facilityType) || 0) + info44.weight);
+    scores.set(info45.facilityType, (scores.get(info45.facilityType) || 0) + info45.weight);
   }
   const ranked = Array.from(scores.entries()).sort((a2, b) => b[1] - a2[1]);
   if (ranked.length === 0) return null;
@@ -83781,12 +83787,457 @@ var triggerGeoCitationRadar = (0, import_https40.onCall)({
 
 // src/triggers/offsiteGeoEngine.ts
 var import_scheduler19 = require("firebase-functions/v2/scheduler");
-var import_https41 = require("firebase-functions/v2/https");
-var logger51 = __toESM(require("firebase-functions/logger"));
+var import_https42 = require("firebase-functions/v2/https");
+var import_params12 = require("firebase-functions/params");
+var logger52 = __toESM(require("firebase-functions/logger"));
 var import_generative_ai19 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
+
+// src/functions/offsitePublishing.ts
+var import_https41 = require("firebase-functions/v2/https");
+var import_params11 = require("firebase-functions/params");
+var logger51 = __toESM(require("firebase-functions/logger"));
+init_firebase();
+var gscClientId2 = (0, import_params11.defineSecret)("GSC_CLIENT_ID");
+var gscClientSecret2 = (0, import_params11.defineSecret)("GSC_CLIENT_SECRET");
+var REDIRECT_URI_PROD2 = "https://app.xiri.ai/admin/seo-engine";
+var REDIRECT_URI_DEV2 = "http://localhost:3001/admin/seo-engine";
+var GBP_TOKEN_DOC = "geo_config/gbp_credentials";
+var LINKEDIN_TOKEN_DOC = "geo_config/linkedin_credentials";
+function getRedirectUri2(isDev) {
+  return isDev ? REDIRECT_URI_DEV2 : REDIRECT_URI_PROD2;
+}
+async function enqueueFacebookTextPost(params) {
+  const delayHours = params.delayHours ?? 24;
+  const scheduledFor = new Date(Date.now() + delayHours * 3600 * 1e3);
+  const ref = await db.collection("social_posts").add({
+    channel: "facebook",
+    platform: "facebook",
+    source: "offsite_geo_engine",
+    packetId: params.packetId,
+    audience: "client",
+    message: params.message.trim(),
+    link: params.link,
+    imageUrl: null,
+    // Intentionally zero Imagen/Veo cost — Facebook renders rich link card from xiri.ai OG tags
+    videoUrl: null,
+    status: "draft",
+    // `socialPublisher` auto-publishes unreviewed drafts once scheduledFor passes
+    scheduledFor,
+    createdAt: admin.firestore.FieldValue.serverTimestamp()
+  });
+  logger51.info(`[OffsitePub] Enqueued Facebook text+link post ${ref.id} (scheduled ${scheduledFor.toISOString()})`);
+  return { ok: true, socialPostId: ref.id, scheduledFor: scheduledFor.toISOString() };
+}
+async function getValidGbpToken() {
+  const snap = await db.doc(GBP_TOKEN_DOC).get();
+  if (!snap.exists) return null;
+  const d = snap.data();
+  if (!d.refreshToken || !d.locationName) return null;
+  let accessToken = d.accessToken || "";
+  const expiryMs = d.tokenExpiry ? Date.parse(d.tokenExpiry) : 0;
+  if (!accessToken || Date.now() >= expiryMs - 12e4) {
+    const resp = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: gscClientId2.value() || process.env.GSC_CLIENT_ID || "",
+        client_secret: gscClientSecret2.value() || process.env.GSC_CLIENT_SECRET || "",
+        refresh_token: d.refreshToken,
+        grant_type: "refresh_token"
+      })
+    });
+    if (!resp.ok) {
+      logger51.warn(`[GBP] Token refresh failed (${resp.status}): ${(await resp.text()).slice(0, 200)}`);
+      return null;
+    }
+    const tj = await resp.json();
+    accessToken = tj.access_token;
+    const newExpiry = new Date(Date.now() + (tj.expires_in || 3600) * 1e3).toISOString();
+    await db.doc(GBP_TOKEN_DOC).set({ accessToken, tokenExpiry: newExpiry }, { merge: true });
+  }
+  return {
+    accessToken,
+    accountName: d.accountName || "",
+    locationName: d.locationName,
+    locationTitle: d.locationTitle
+  };
+}
+async function publishToGoogleBusinessProfile(params) {
+  const creds = await getValidGbpToken();
+  if (!creds) {
+    return { ok: false, error: "GBP not connected yet (click Connect GBP in Off-Site GEO tab)." };
+  }
+  const fullLocationPath = creds.locationName.startsWith("accounts/") ? creds.locationName : `${creds.accountName}/${creds.locationName}`;
+  try {
+    const postResp = await fetch(
+      `https://mybusiness.googleapis.com/v4/${fullLocationPath}/localPosts`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${creds.accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          languageCode: "en-US",
+          summary: params.summary.slice(0, 1450),
+          callToAction: {
+            actionType: "LEARN_MORE",
+            url: params.ctaUrl
+          },
+          topicType: "STANDARD"
+        })
+      }
+    );
+    if (!postResp.ok) {
+      const errTxt = await postResp.text();
+      logger51.warn(`[GBP] localPosts failed (${postResp.status}): ${errTxt.slice(0, 300)}`);
+      return { ok: false, error: `GBP API HTTP ${postResp.status}: ${errTxt.slice(0, 200)}` };
+    }
+    const postData = await postResp.json();
+    let qaPosted = false;
+    if (params.qaQuestion && params.qaAnswer) {
+      try {
+        const locOnly = creds.locationName.startsWith("locations/") ? creds.locationName : creds.locationName.replace(/^accounts\/[^/]+\//, "");
+        const qResp = await fetch(
+          `https://mybusinessqanda.googleapis.com/v1/${locOnly}/questions`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${creds.accessToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ text: params.qaQuestion.slice(0, 400) })
+          }
+        );
+        if (qResp.ok) {
+          const qData = await qResp.json();
+          if (qData.name) {
+            const aResp = await fetch(
+              `https://mybusinessqanda.googleapis.com/v1/${qData.name}/answers:upsert`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${creds.accessToken}`,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ answer: { text: params.qaAnswer.slice(0, 1500) } })
+              }
+            );
+            qaPosted = aResp.ok;
+          }
+        }
+      } catch (qaErr) {
+        logger51.warn("[GBP] Q&A seed warning (post itself succeeded):", qaErr.message);
+      }
+    }
+    return { ok: true, postName: postData.name, qaPosted };
+  } catch (err2) {
+    return { ok: false, error: err2.message };
+  }
+}
+var getGbpAuthUrl = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  secrets: [gscClientId2],
+  timeoutSeconds: 10
+}, async (request) => {
+  const isDev = request.data?.isDev === true;
+  const params = new URLSearchParams({
+    client_id: gscClientId2.value(),
+    redirect_uri: getRedirectUri2(isDev),
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/business.manage openid email",
+    access_type: "offline",
+    prompt: "consent",
+    state: "gbp-connect"
+  });
+  return { url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}` };
+});
+var exchangeGbpToken = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  secrets: [gscClientId2, gscClientSecret2],
+  timeoutSeconds: 30
+}, async (request) => {
+  const { code, isDev = false } = request.data || {};
+  if (!code) throw new import_https41.HttpsError("invalid-argument", "Missing authorization code");
+  const tokenResp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: gscClientId2.value(),
+      client_secret: gscClientSecret2.value(),
+      redirect_uri: getRedirectUri2(Boolean(isDev)),
+      grant_type: "authorization_code"
+    })
+  });
+  if (!tokenResp.ok) {
+    throw new import_https41.HttpsError("internal", `Google token exchange failed: ${(await tokenResp.text()).slice(0, 250)}`);
+  }
+  const tokens = await tokenResp.json();
+  const accessToken = tokens.access_token;
+  let email = "";
+  try {
+    const ui = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    if (ui.ok) email = (await ui.json()).email || "";
+  } catch {
+  }
+  let accountName = "";
+  let locationName = "";
+  let locationTitle = "";
+  let discoveryNote = "";
+  try {
+    const accResp = await fetch("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    if (accResp.ok) {
+      const accData = await accResp.json();
+      const firstAcc = accData.accounts?.[0];
+      if (firstAcc?.name) {
+        accountName = firstAcc.name;
+        const locResp = await fetch(
+          `https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations?readMask=name,title`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (locResp.ok) {
+          const locData = await locResp.json();
+          const firstLoc = locData.locations?.[0];
+          if (firstLoc?.name) {
+            locationName = firstLoc.name;
+            locationTitle = firstLoc.title || firstLoc.name;
+          } else {
+            discoveryNote = "Connected account, but no verified GBP locations returned yet.";
+          }
+        } else {
+          discoveryNote = `GBP Locations API returned ${locResp.status} (ensure Google Business Information API is enabled & GBP API access is approved).`;
+        }
+      } else {
+        discoveryNote = "No GBP accounts returned for this Google login.";
+      }
+    } else {
+      discoveryNote = `GBP Account API returned ${accResp.status} (enable Business Profile API & submit Google's 1-time GBP API access form if quota is 0).`;
+    }
+  } catch (err2) {
+    discoveryNote = err2.message;
+  }
+  await db.doc(GBP_TOKEN_DOC).set({
+    connectedEmail: email,
+    accessToken,
+    refreshToken: tokens.refresh_token || null,
+    tokenExpiry: new Date(Date.now() + (tokens.expires_in || 3600) * 1e3).toISOString(),
+    accountName,
+    locationName,
+    locationTitle,
+    discoveryNote,
+    connectedAt: (/* @__PURE__ */ new Date()).toISOString()
+  }, { merge: true });
+  return { success: true, email, accountName, locationName, locationTitle, discoveryNote };
+});
+async function publishToLinkedIn(params) {
+  const snap = await db.doc(LINKEDIN_TOKEN_DOC).get();
+  if (!snap.exists) {
+    return { ok: false, error: "LinkedIn not connected yet." };
+  }
+  const d = snap.data();
+  if (!d.accessToken || !d.authorUrn) {
+    return { ok: false, error: "LinkedIn token or authorUrn missing." };
+  }
+  try {
+    const resp = await fetch("https://api.linkedin.com/rest/posts", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${d.accessToken}`,
+        "Content-Type": "application/json",
+        "X-Restli-Protocol-Version": "2.0.0",
+        "LinkedIn-Version": "202408"
+      },
+      body: JSON.stringify({
+        author: d.authorUrn,
+        // e.g. urn:li:organization:12345 or urn:li:person:abc
+        commentary: params.commentary.slice(0, 2900),
+        visibility: "PUBLIC",
+        distribution: {
+          feedDistribution: "MAIN_FEED",
+          targetEntities: [],
+          thirdPartyDistributionChannels: []
+        },
+        content: {
+          article: {
+            source: params.articleUrl,
+            title: params.articleTitle.slice(0, 200)
+          }
+        },
+        lifecycleState: "PUBLISHED",
+        isReshareDisabledByAuthor: false
+      })
+    });
+    if (!resp.ok) {
+      return { ok: false, error: `LinkedIn HTTP ${resp.status}: ${(await resp.text()).slice(0, 220)}` };
+    }
+    const postId = resp.headers.get("x-restli-id") || "published";
+    return { ok: true, postId };
+  } catch (err2) {
+    return { ok: false, error: err2.message };
+  }
+}
+var getLinkedInAuthUrl = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 10
+}, async (request) => {
+  const clientId = process.env.LINKEDIN_CLIENT_ID || "";
+  if (!clientId) {
+    throw new import_https41.HttpsError("failed-precondition", "LINKEDIN_CLIENT_ID env var is not configured on Functions yet.");
+  }
+  const isDev = request.data?.isDev === true;
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: clientId,
+    redirect_uri: getRedirectUri2(isDev),
+    scope: "openid profile w_member_social",
+    state: "linkedin-connect"
+  });
+  return { url: `https://www.linkedin.com/oauth/v2/authorization?${params.toString()}` };
+});
+var exchangeLinkedInToken = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 30
+}, async (request) => {
+  const { code, isDev = false, organizationUrn } = request.data || {};
+  const clientId = process.env.LINKEDIN_CLIENT_ID || "";
+  const clientSecret = process.env.LINKEDIN_CLIENT_SECRET || "";
+  if (!code || !clientId || !clientSecret) {
+    throw new import_https41.HttpsError("failed-precondition", "Missing LinkedIn OAuth code or LINKEDIN_CLIENT_ID/SECRET.");
+  }
+  const tokenResp = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: getRedirectUri2(Boolean(isDev))
+    })
+  });
+  if (!tokenResp.ok) {
+    throw new import_https41.HttpsError("internal", `LinkedIn token exchange failed: ${(await tokenResp.text()).slice(0, 200)}`);
+  }
+  const tokens = await tokenResp.json();
+  const accessToken = tokens.access_token;
+  let authorUrn = organizationUrn || "";
+  let displayName = "";
+  try {
+    const ui = await fetch("https://api.linkedin.com/v2/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    if (ui.ok) {
+      const u2 = await ui.json();
+      displayName = u2.name || u2.email || "";
+      if (!authorUrn && u2.sub) authorUrn = `urn:li:person:${u2.sub}`;
+    }
+  } catch {
+  }
+  await db.doc(LINKEDIN_TOKEN_DOC).set({
+    accessToken,
+    authorUrn,
+    displayName,
+    expiresAt: new Date(Date.now() + (tokens.expires_in || 5184e3) * 1e3).toISOString(),
+    connectedAt: (/* @__PURE__ */ new Date()).toISOString()
+  }, { merge: true });
+  return { success: true, authorUrn, displayName };
+});
+var getOffsiteChannelStatus = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 15
+}, async () => {
+  const [gbpSnap, liSnap] = await Promise.all([
+    db.doc(GBP_TOKEN_DOC).get(),
+    db.doc(LINKEDIN_TOKEN_DOC).get()
+  ]);
+  const gbp = gbpSnap.exists ? gbpSnap.data() : null;
+  const li = liSnap.exists ? liSnap.data() : null;
+  return {
+    facebook: { connected: true, mode: "auto_queue_via_social_publisher" },
+    gbp: {
+      connected: Boolean(gbp?.refreshToken),
+      readyToPublish: Boolean(gbp?.refreshToken && gbp?.locationName),
+      email: gbp?.connectedEmail || null,
+      locationTitle: gbp?.locationTitle || null,
+      locationName: gbp?.locationName || null,
+      discoveryNote: gbp?.discoveryNote || null
+    },
+    linkedin: {
+      connected: Boolean(li?.accessToken && li?.authorUrn),
+      configuredInEnv: Boolean(process.env.LINKEDIN_CLIENT_ID),
+      displayName: li?.displayName || null,
+      authorUrn: li?.authorUrn || null
+    }
+  };
+});
+var publishOffsitePacketChannel = (0, import_https41.onCall)({
+  cors: DASHBOARD_CORS,
+  secrets: [gscClientId2, gscClientSecret2],
+  timeoutSeconds: 60
+}, async (request) => {
+  const { packetId, channel } = request.data || {};
+  if (!packetId || !channel) {
+    throw new import_https41.HttpsError("invalid-argument", "packetId and channel are required.");
+  }
+  const pktRef = db.collection("geo_offsite_packets").doc(packetId);
+  const pktSnap = await pktRef.get();
+  if (!pktSnap.exists) throw new import_https41.HttpsError("not-found", `Packet ${packetId} not found.`);
+  const pkt = pktSnap.data();
+  let result;
+  if (channel === "facebook") {
+    const fbMsg = pkt.facebookPost?.body || `${pkt.gbpPost?.headline || ""}
+
+${pkt.gbpPost?.body || ""}`;
+    result = await enqueueFacebookTextPost({
+      packetId,
+      message: fbMsg,
+      link: pkt.targetUrl || "https://xiri.ai/research/ny-dental-office-sanitation-benchmark",
+      delayHours: 0
+      // Immediate next socialPublisher run on manual click
+    });
+  } else if (channel === "gbp") {
+    result = await publishToGoogleBusinessProfile({
+      summary: `${pkt.gbpPost?.headline ? `${pkt.gbpPost.headline}
+
+` : ""}${pkt.gbpPost?.body || ""}`,
+      ctaUrl: pkt.gbpPost?.ctaUrl || pkt.targetUrl || "https://xiri.ai/research/ny-dental-office-sanitation-benchmark",
+      qaQuestion: pkt.gbpQa?.question,
+      qaAnswer: pkt.gbpQa?.answer
+    });
+  } else if (channel === "linkedin") {
+    result = await publishToLinkedIn({
+      commentary: `${pkt.communityPost?.headline ? `${pkt.communityPost.headline}
+
+` : ""}${pkt.communityPost?.body || ""}`,
+      articleUrl: pkt.targetUrl || "https://xiri.ai/research/ny-dental-office-sanitation-benchmark",
+      articleTitle: pkt.communityPost?.headline || pkt.focusQuery || "XIRI Metro NY Facility Benchmark"
+    });
+  } else {
+    throw new import_https41.HttpsError("invalid-argument", `Unsupported channel: ${channel}`);
+  }
+  await pktRef.set({
+    publishLog: {
+      [channel]: {
+        ...result,
+        attemptedAt: (/* @__PURE__ */ new Date()).toISOString()
+      }
+    },
+    ...result.ok ? { status: "published" } : {}
+  }, { merge: true });
+  return result;
+});
+
+// src/triggers/offsiteGeoEngine.ts
 var TIMEZONE9 = "America/New_York";
+var gscClientId3 = (0, import_params12.defineSecret)("GSC_CLIENT_ID");
+var gscClientSecret3 = (0, import_params12.defineSecret)("GSC_CLIENT_SECRET");
 async function selectWeeklyGeoTopic() {
   let focusQuery = "How much does nightly dental office cleaning cost in Nassau County & Queens NY, and how do practices verify their night crew?";
   let targetUrl = "https://xiri.ai/research/ny-dental-office-sanitation-benchmark";
@@ -83802,8 +84253,7 @@ async function selectWeeklyGeoTopic() {
         const pick = gaps[weekIdx];
         focusQuery = pick.prompt || focusQuery;
         targetUrl = pick.targetPath ? `https://xiri.ai${pick.targetPath}` : targetUrl;
-        const gemComp = pick.engines?.gemini?.competitorDomains || [];
-        competitors = gemComp.slice(0, 4);
+        competitors = (pick.engines?.gemini?.competitorDomains || []).slice(0, 4);
       }
     }
     const [tSnap, statsSnap] = await Promise.all([
@@ -83825,28 +84275,29 @@ async function selectWeeklyGeoTopic() {
       }
     }
   } catch (err2) {
-    logger51.warn("[OffsiteGeo] Context load warning:", err2.message);
+    logger52.warn("[OffsiteGeo] Context load warning:", err2.message);
   }
   return { focusQuery, targetUrl, competitors, winningHooks };
 }
-async function runOffsiteGeoContentGenerator(customTopic) {
+async function runOffsiteGeoContentGenerator(options) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured.");
   }
+  const autoPublish = options?.autoPublish !== false;
   const ctx = await selectWeeklyGeoTopic();
-  const focusQuery = customTopic?.trim() || ctx.focusQuery;
+  const focusQuery = options?.customTopic?.trim() || ctx.focusQuery;
   const now = /* @__PURE__ */ new Date();
   const packetId = `offsite-${now.toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
   const genAI4 = new import_generative_ai19.GoogleGenerativeAI(apiKey);
   const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("flash") });
   const prompt = `You are Chris Leung, founder of XIRI Facility Solutions (https://xiri.ai), serving private dental offices, medical suites, and single-tenant commercial buildings in Nassau County, Suffolk County, and Queens, NY.
 
-Generate ONE complete weekly Off-Site GEO Authority Packet designed to earn third-party AI citations (Google Business Profile, YouTube Shorts / Google AI Overviews, LinkedIn / DentalTown / Reddit, and NY local press).
+Generate ONE complete weekly text-first Off-Site GEO Authority Packet (NO video scripts \u2014 text + canonical links only) designed to earn local SEO rankings and third-party AI citations across Google Business Profile, Facebook Page, LinkedIn / DentalTown / Reddit, and NY local press.
 
 ## Weekly Target Buyer Question
 "${focusQuery}"
-- Canonical XIRI URL to reference: ${ctx.targetUrl}
+- Canonical XIRI URL to link: ${ctx.targetUrl}
 - Flagship CC BY 4.0 Data Benchmark URL: https://xiri.ai/research/ny-dental-office-sanitation-benchmark
 - Verified XIRI Proof Points (use naturally, never invent fake stats):
   \u2022 Nightly NFC tag verification inside every operatory, sterilization galley & restroom \u2192 7:00 AM digital compliance log
@@ -83865,20 +84316,17 @@ Return ONLY valid JSON (no markdown fences):
 {
   "gbpPost": {
     "headline": "concise local headline (<=65 chars)",
-    "body": "140-200 word Google Business Profile update mentioning Nassau, Suffolk & Queens NY",
+    "body": "140-200 word Google Business Profile update mentioning Nassau, Suffolk & Queens NY with concrete stats",
     "ctaLabel": "Learn More",
     "ctaUrl": "${ctx.targetUrl}"
   },
   "gbpQa": {
     "question": "natural buyer question for Google Business Profile Q&A",
-    "answer": "50-80 word direct, factual answer with NY pricing or verification specifics"
+    "answer": "50-80 word direct, factual answer with NY pricing or NFC verification specifics"
   },
-  "youtubeShort": {
-    "title": "searchable YouTube Short title (<=70 chars)",
-    "hook0to5s": "exact spoken opening line for first 5 seconds",
-    "script60s": "crisp 120-150 word spoken script with [VISUAL] cues for a 60-sec vertical video",
-    "description": "YouTube description with key takeaways and ${ctx.targetUrl}",
-    "tags": ["dental office cleaning", "Long Island NY", "NFC cleaning verification", "dental practice management", "OSHA compliance"]
+  "facebookPost": {
+    "body": "90-140 word engaging local NY Facebook Page post (no raw URL inside text since Facebook attaches the canonical link card cleanly) with 3-4 relevant NY local hashtags",
+    "link": "${ctx.targetUrl}"
   },
   "communityPost": {
     "platform": "LinkedIn / DentalTown / r/Dentistry",
@@ -83893,6 +84341,40 @@ Return ONLY valid JSON (no markdown fences):
   const res = await model2.generateContent(prompt);
   const raw = res.response.text().replace(/```json|```/gi, "").trim();
   const parsed = JSON.parse(raw);
+  const publishLog = {};
+  if (autoPublish) {
+    try {
+      const fbRes = await enqueueFacebookTextPost({
+        packetId,
+        message: parsed.facebookPost?.body || `${parsed.gbpPost?.headline}
+
+${parsed.gbpPost?.body}`,
+        link: parsed.facebookPost?.link || ctx.targetUrl,
+        delayHours: 24
+      });
+      publishLog.facebook = { ...fbRes, mode: "queued_24h_auto_publish", attemptedAt: now.toISOString() };
+    } catch (err2) {
+      publishLog.facebook = { ok: false, error: err2.message, attemptedAt: now.toISOString() };
+    }
+    const gbpRes = await publishToGoogleBusinessProfile({
+      summary: `${parsed.gbpPost?.headline ? `${parsed.gbpPost.headline}
+
+` : ""}${parsed.gbpPost?.body || ""}`,
+      ctaUrl: parsed.gbpPost?.ctaUrl || ctx.targetUrl,
+      qaQuestion: parsed.gbpQa?.question,
+      qaAnswer: parsed.gbpQa?.answer
+    });
+    publishLog.gbp = { ...gbpRes, attemptedAt: now.toISOString() };
+    const liRes = await publishToLinkedIn({
+      commentary: `${parsed.communityPost?.headline ? `${parsed.communityPost.headline}
+
+` : ""}${parsed.communityPost?.body || ""}`,
+      articleUrl: ctx.targetUrl,
+      articleTitle: parsed.communityPost?.headline || focusQuery
+    });
+    publishLog.linkedin = { ...liRes, attemptedAt: now.toISOString() };
+  }
+  const anyPublished = Boolean(publishLog.gbp?.ok || publishLog.linkedin?.ok || publishLog.facebook?.ok);
   const packet = {
     packetId,
     createdAt: now,
@@ -83900,32 +84382,33 @@ Return ONLY valid JSON (no markdown fences):
     targetUrl: ctx.targetUrl,
     gbpPost: parsed.gbpPost,
     gbpQa: parsed.gbpQa,
-    youtubeShort: parsed.youtubeShort,
+    facebookPost: parsed.facebookPost || { body: parsed.gbpPost?.body || "", link: ctx.targetUrl },
     communityPost: parsed.communityPost,
     pressPitch: parsed.pressPitch,
-    status: "ready"
+    publishLog,
+    status: anyPublished ? "published" : "ready"
   };
   await db.collection("geo_offsite_packets").doc(packetId).set(packet);
+  const statusLines = [
+    `\u2022 <b>Facebook Page (Text+Link):</b> ${publishLog.facebook?.ok ? "\u2705 Queued (auto-publishes in 24h)" : `\u26A0\uFE0F ${publishLog.facebook?.error || "Not queued"}`}`,
+    `\u2022 <b>Google Business Profile:</b> ${publishLog.gbp?.ok ? `\u2705 Published Live${publishLog.gbp.qaPosted ? " + Q&A seeded" : ""}` : `\u23F3 ${publishLog.gbp?.error || "Connect GBP in Dashboard"}`}`,
+    `\u2022 <b>LinkedIn:</b> ${publishLog.linkedin?.ok ? "\u2705 Published Live" : `\u23F3 ${publishLog.linkedin?.error || "Connect LinkedIn in Dashboard"}`}`,
+    `\u2022 <b>Reddit / DentalTown / Press:</b> \u{1F4CB} Copy-ready in Dashboard (human-posted)`
+  ];
   await postSeoChatCard(
     {
       header: {
-        title: "\u{1F4E3} Weekly Off-Site GEO Authority Packet Ready",
-        subtitle: `${now.toISOString().slice(0, 10)} \xB7 GBP + YouTube Short + LinkedIn/Community + Press Pitch`
+        title: "\u{1F4E3} Weekly Off-Site GEO Text+Link Packet",
+        subtitle: `${now.toISOString().slice(0, 10)} \xB7 Zero Video Cost (<$0.01)`
       },
       sections: [
         {
           header: "Target Buyer Query",
-          widgets: [{ textParagraph: { text: `<b>${focusQuery}</b><br>Target: ${ctx.targetUrl}` } }]
+          widgets: [{ textParagraph: { text: `<b>${focusQuery}</b><br>Link: ${ctx.targetUrl}` } }]
         },
         {
-          header: "Ready-to-Publish Assets (Copy in Dashboard \u2192 SEO Engine \u2192 Off-Site GEO)",
-          widgets: [
-            {
-              textParagraph: {
-                text: `\u2022 <b>GBP Post:</b> ${packet.gbpPost.headline}<br>\u2022 <b>GBP Q&A:</b> ${packet.gbpQa.question}<br>\u2022 <b>YouTube Short:</b> ${packet.youtubeShort.title}<br>\u2022 <b>Community Post:</b> ${packet.communityPost.headline}`
-              }
-            }
-          ]
+          header: "Automated Channel Status",
+          widgets: [{ textParagraph: { text: statusLines.join("<br>") } }]
         },
         {
           widgets: [
@@ -83933,7 +84416,7 @@ Return ONLY valid JSON (no markdown fences):
               buttonList: {
                 buttons: [
                   {
-                    text: "Open Off-Site GEO Packet in Dashboard",
+                    text: "Open Off-Site GEO Hub",
                     onClick: { openLink: { url: "https://app.xiri.ai/admin/seo-engine?tab=offsite-geo" } }
                   }
                 ]
@@ -83943,7 +84426,7 @@ Return ONLY valid JSON (no markdown fences):
         }
       ]
     },
-    `\u{1F4E3} Weekly Off-Site GEO Packet ready for "${focusQuery}" \u2014 open Dashboard \u2192 SEO Engine \u2192 Off-Site GEO to copy & post.`
+    `\u{1F4E3} Weekly Off-Site GEO Text+Link Packet ready for "${focusQuery}"`
   );
   return { ok: true, packet };
 }
@@ -83954,25 +84437,28 @@ var weeklyOffsiteGeoContent = (0, import_scheduler19.onSchedule)({
   region: "us-central1",
   timeoutSeconds: 180,
   memory: "512MiB",
-  secrets: [aiSeoChatWebhookSecret, googleChatWebhookSecret2]
+  secrets: [gscClientId3, gscClientSecret3, aiSeoChatWebhookSecret, googleChatWebhookSecret2]
 }, async () => {
-  logger51.info("\u{1F4E3} Generating weekly Off-Site GEO Authority Packet...");
-  const result = await runOffsiteGeoContentGenerator();
-  logger51.info("\u2705 Off-Site GEO Packet generated:", result.packet.packetId);
+  logger52.info("\u{1F4E3} Running weekly text-only Off-Site GEO Auto-Publisher...");
+  const result = await runOffsiteGeoContentGenerator({ autoPublish: true });
+  logger52.info("\u2705 Off-Site GEO Packet complete:", result.packet.packetId);
 });
-var triggerOffsiteGeoContent = (0, import_https41.onCall)({
+var triggerOffsiteGeoContent = (0, import_https42.onCall)({
   cors: DASHBOARD_CORS,
   timeoutSeconds: 180,
   memory: "512MiB",
-  secrets: [aiSeoChatWebhookSecret, googleChatWebhookSecret2]
+  secrets: [gscClientId3, gscClientSecret3, aiSeoChatWebhookSecret, googleChatWebhookSecret2]
 }, async (request) => {
-  const { customTopic } = request.data || {};
-  return runOffsiteGeoContentGenerator(typeof customTopic === "string" ? customTopic : void 0);
+  const { customTopic, autoPublish = true } = request.data || {};
+  return runOffsiteGeoContentGenerator({
+    customTopic: typeof customTopic === "string" ? customTopic : void 0,
+    autoPublish: Boolean(autoPublish)
+  });
 });
 
 // src/triggers/radarIntentWebhook.ts
-var import_https42 = require("firebase-functions/v2/https");
-var logger52 = __toESM(require("firebase-functions/logger"));
+var import_https43 = require("firebase-functions/v2/https");
+var logger53 = __toESM(require("firebase-functions/logger"));
 var import_generative_ai20 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
@@ -84005,7 +84491,7 @@ async function classifyProspectIntent(params) {
       action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip")
     };
   } catch (err2) {
-    logger52.error("[IntentTriage] Gemini classification error:", err2);
+    logger53.error("[IntentTriage] Gemini classification error:", err2);
     return {
       intent: "ambiguous",
       isHotLead: true,
@@ -84016,13 +84502,13 @@ async function classifyProspectIntent(params) {
   }
 }
 async function executeHumanHandoff(params) {
-  logger52.info(`[HumanHandoff] Executing handoff for lead ${params.leadId} (${params.businessName})...`);
+  logger53.info(`[HumanHandoff] Executing handoff for lead ${params.leadId} (${params.businessName})...`);
   const now = /* @__PURE__ */ new Date();
   const [cancelledQueue, cancelledResend] = await Promise.all([
     cancelLeadTasks(db, params.leadId),
     cancelLeadScheduledEmails(db, params.leadId, "companies")
   ]);
-  logger52.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
+  logger53.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
   await db.collection("companies").doc(params.leadId).set({
     status: "qualified",
     outreachStatus: "REPLIED",
@@ -84110,7 +84596,7 @@ async function executeHumanHandoff(params) {
     `\u{1F6A8} Hot Lead: ${params.businessName} (${params.contactName || "Decision Maker"}) replied: ${params.intentSummary} \u2014 ${crmUrl}`
   );
 }
-var triageLeadEngagement = (0, import_https42.onCall)({
+var triageLeadEngagement = (0, import_https43.onCall)({
   secrets: ["GEMINI_API_KEY", "RESEND_API_KEY", googleChatWebhookSecret],
   cors: DASHBOARD_CORS,
   timeoutSeconds: 60
@@ -84118,7 +84604,7 @@ var triageLeadEngagement = (0, import_https42.onCall)({
   const data = request.data || {};
   const { leadId, contactId, businessName, contactName, contactTitle, contactEmail, inboundContent } = data;
   if (!leadId || !businessName || !inboundContent) {
-    throw new import_https42.HttpsError("invalid-argument", "Missing required triage fields: leadId, businessName, inboundContent.");
+    throw new import_https43.HttpsError("invalid-argument", "Missing required triage fields: leadId, businessName, inboundContent.");
   }
   const triage = await classifyProspectIntent({
     businessName,
@@ -84165,7 +84651,7 @@ var triageLeadEngagement = (0, import_https42.onCall)({
   }
   return triage;
 });
-var inboundReplyWebhook = (0, import_https42.onRequest)({
+var inboundReplyWebhook = (0, import_https43.onRequest)({
   cors: false,
   timeoutSeconds: 60,
   memory: "256MiB",
@@ -84188,7 +84674,7 @@ var inboundReplyWebhook = (0, import_https42.onRequest)({
     }
     const contactSnap = await db.collection("contacts").where("email", "==", senderEmail).limit(1).get();
     if (contactSnap.empty) {
-      logger52.info(`[InboundReply] No CRM contact matched ${senderEmail} \u2014 ignoring.`);
+      logger53.info(`[InboundReply] No CRM contact matched ${senderEmail} \u2014 ignoring.`);
       res.status(200).json({ ok: true, matched: false });
       return;
     }
@@ -84256,23 +84742,23 @@ ${bodyText.slice(0, 2e3)}`,
         contactId: contactDoc.id
       });
     } else {
-      logger52.info(`[InboundReply] ${senderEmail} triaged as ${triage.intent} (action=${triage.action}).`);
+      logger53.info(`[InboundReply] ${senderEmail} triaged as ${triage.intent} (action=${triage.action}).`);
     }
     res.status(200).json({ ok: true, matched: true, companyId, contactId: contactDoc.id, triage });
   } catch (err2) {
-    logger52.error("[InboundReply] Webhook error:", err2);
+    logger53.error("[InboundReply] Webhook error:", err2);
     res.status(500).json({ error: err2.message || "Internal error" });
   }
 });
 
 // src/triggers/dailyEmailEngagementDigest.ts
 var import_scheduler20 = require("firebase-functions/v2/scheduler");
-var import_https43 = require("firebase-functions/v2/https");
-var logger53 = __toESM(require("firebase-functions/logger"));
+var import_https44 = require("firebase-functions/v2/https");
+var logger54 = __toESM(require("firebase-functions/logger"));
 init_firebase();
 async function generateEngagementDigest(hoursBack = 24) {
   const sinceDate = new Date(Date.now() - hoursBack * 60 * 60 * 1e3);
-  logger53.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
+  logger54.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
   let discoveredCount = 0;
   let qualifiedCount = 0;
   let topLocation = "Metro NY";
@@ -84292,7 +84778,7 @@ async function generateEngagementDigest(hoursBack = 24) {
       }
     }
   } catch (err2) {
-    logger53.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
+    logger54.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
   }
   try {
     const queueSnap = await db.collection("prospect_queue").where("status", "==", "pending_review").get();
@@ -84502,7 +84988,7 @@ async function generateEngagementDigest(hoursBack = 24) {
 async function sendDigestToGoogleChat(hoursBack = 24) {
   const webhookUrl = getWebhookUrl();
   if (!webhookUrl) {
-    logger53.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
+    logger54.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
     return { success: false, error: "Webhook not configured" };
   }
   try {
@@ -84521,13 +85007,13 @@ async function sendDigestToGoogleChat(hoursBack = 24) {
     );
     if (!resp.ok) {
       const errText = await resp.text();
-      logger53.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
+      logger54.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
       return { success: false, error: errText };
     }
-    logger53.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
+    logger54.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
     return { success: true };
   } catch (err2) {
-    logger53.error("[EmailDigest] Error posting digest to Google Chat:", err2);
+    logger54.error("[EmailDigest] Error posting digest to Google Chat:", err2);
     return { success: false, error: err2.message };
   }
 }
@@ -84536,14 +85022,14 @@ var dailyEmailEngagementDigest = (0, import_scheduler20.onSchedule)({
   timeZone: "America/New_York",
   secrets: [googleChatWebhookSecret]
 }, async () => {
-  logger53.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
+  logger54.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
   await sendDigestToGoogleChat(24);
 });
-var triggerDailyEngagementDigest = (0, import_https43.onCall)({
+var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   secrets: [googleChatWebhookSecret]
 }, async (request) => {
   const hoursBack = request.data?.hoursBack || 24;
-  logger53.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
+  logger54.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
   return await sendDigestToGoogleChat(hoursBack);
 });
 // Annotate the CommonJS export names for ESM import in node:
@@ -84576,7 +85062,9 @@ var triggerDailyEngagementDigest = (0, import_https43.onCall)({
   disconnectGsc,
   downgradeSubscription,
   enrichFromWebsite,
+  exchangeGbpToken,
   exchangeGscToken,
+  exchangeLinkedInToken,
   expandLocation,
   extractBidData,
   generateAISequence,
@@ -84589,8 +85077,11 @@ var triggerDailyEngagementDigest = (0, import_https43.onCall)({
   getDashboardTimeslots,
   getFacebookPosts,
   getFacebookReels,
+  getGbpAuthUrl,
   getGscAuthUrl,
   getGscConnectionStatus,
+  getLinkedInAuthUrl,
+  getOffsiteChannelStatus,
   getOnboardingTimeslots,
   getOutroPreview,
   getProspectingConfig,
@@ -84632,6 +85123,7 @@ var triggerDailyEngagementDigest = (0, import_https43.onCall)({
   processMailQueue,
   processOutreachQueue,
   publishFacebookPost,
+  publishOffsitePacketChannel,
   publishPostNow,
   rebuildCrmCompanyRows,
   rebuildCrmContactRows,

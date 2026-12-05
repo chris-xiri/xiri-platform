@@ -151,11 +151,19 @@ export {
     triggerGeoCitationRadar,
 } from "./triggers/geoCitationRadar";
 
-// ── Automated Off-Site GEO Content & Authority Engine (Thu 10:00 AM ET + onCall) ──
+// ── Automated Off-Site GEO Content & Text/Link Auto-Publishers (Thu 10:00 AM ET + onCall) ──
 export {
     weeklyOffsiteGeoContent,
     triggerOffsiteGeoContent,
 } from "./triggers/offsiteGeoEngine";
+export {
+    getGbpAuthUrl,
+    exchangeGbpToken,
+    getLinkedInAuthUrl,
+    exchangeLinkedInToken,
+    getOffsiteChannelStatus,
+    publishOffsitePacketChannel,
+} from "./functions/offsitePublishing";
 
 // ── Radar & Intent Triage (onCall + HTTP Inbound Reply Webhook) ──
 export {

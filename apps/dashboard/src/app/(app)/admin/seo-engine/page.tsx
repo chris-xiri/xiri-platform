@@ -121,27 +121,49 @@ export default function SeoEnginePage() {
         const code = searchParams.get('code');
         const state = searchParams.get('state');
 
-        if (code && state === 'pseo-connect') {
-            // Exchange the code for tokens
+        if (code && (state === 'pseo-connect' || state === 'gbp-connect' || state === 'linkedin-connect')) {
+            // Exchange OAuth code for tokens
             const exchange = async () => {
                 setConnecting(true);
+                const isDev = window.location.hostname === 'localhost';
                 try {
-                    const isDev = window.location.hostname === 'localhost';
-                    const exchangeFn = httpsCallable(functions, 'exchangeGscToken');
-                    const result: any = await exchangeFn({ code, isDev });
-
-                    if (result.data?.success) {
-                        setSuccessMessage(`Connected as ${result.data.email}!`);
-                        setGscStatus({ connected: true, email: result.data.email });
-                    } else {
-                        setErrorMessage('Token exchange failed');
+                    if (state === 'pseo-connect') {
+                        const exchangeFn = httpsCallable(functions, 'exchangeGscToken');
+                        const result: any = await exchangeFn({ code, isDev });
+                        if (result.data?.success) {
+                            setSuccessMessage(`Connected GSC as ${result.data.email}!`);
+                            setGscStatus({ connected: true, email: result.data.email });
+                        } else {
+                            setErrorMessage('GSC token exchange failed');
+                        }
+                    } else if (state === 'gbp-connect') {
+                        const exchangeFn = httpsCallable(functions, 'exchangeGbpToken');
+                        const result: any = await exchangeFn({ code, isDev });
+                        if (result.data?.success) {
+                            const locInfo = result.data.locationTitle
+                                ? ` → ${result.data.locationTitle}`
+                                : result.data.discoveryNote
+                                    ? ` (${result.data.discoveryNote})`
+                                    : '';
+                            setSuccessMessage(`Connected Google Business Profile (${result.data.email})${locInfo}`);
+                        } else {
+                            setErrorMessage('GBP token exchange failed');
+                        }
+                    } else if (state === 'linkedin-connect') {
+                        const exchangeFn = httpsCallable(functions, 'exchangeLinkedInToken');
+                        const result: any = await exchangeFn({ code, isDev });
+                        if (result.data?.success) {
+                            setSuccessMessage(`Connected LinkedIn as ${result.data.displayName || result.data.authorUrn}!`);
+                        } else {
+                            setErrorMessage('LinkedIn token exchange failed');
+                        }
                     }
                 } catch (err: any) {
                     setErrorMessage('Connection failed: ' + (err.message || 'Unknown error'));
                 } finally {
                     setConnecting(false);
-                    // Clean up URL params
-                    router.replace(`${pathname}?tab=connect`, { scroll: false });
+                    const targetTab = state === 'pseo-connect' ? 'connect' : 'offsite-geo';
+                    router.replace(`${pathname}?tab=${targetTab}`, { scroll: false });
                 }
             };
             exchange();

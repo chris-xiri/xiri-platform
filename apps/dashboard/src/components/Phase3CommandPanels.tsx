@@ -25,7 +25,6 @@ import {
     Copy,
     Check,
     Megaphone,
-    Youtube,
     MapPin,
     Mail,
     TrendingUp,
@@ -36,6 +35,8 @@ import {
     Activity,
     CheckSquare,
     Square,
+    Send,
+    Link2,
 } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -414,11 +415,10 @@ export function UnifiedFunnelCommandCenter() {
 
 const DEFAULT_ENTITY_CHECKLIST = [
     { id: 'gbp_verified', label: 'Google Business Profile — Verified & Categories Set (Commercial + Medical Cleaning)', priority: 'P0', done: false },
-    { id: 'gbp_qa', label: 'Google Business Profile — Seed Top 10 Dental/NFC Q&As + Weekly Updates', priority: 'P0', done: false },
-    { id: 'youtube_channel', label: 'YouTube Channel — Upload 3x 60-Sec Shorts (7:45 AM Spot-Check, NFC Scan, Chair-Safe Care)', priority: 'P0', done: false },
+    { id: 'gbp_api_connect', label: 'Google Business Profile — Click "Connect GBP" above so weekly Local Posts & Q&As auto-publish', priority: 'P0', done: false },
+    { id: 'linkedin_org', label: 'LinkedIn Company Page — Linked from Organization JSON-LD sameAs & Connected for Auto-Posts', priority: 'P0', done: false },
     { id: 'clutch_profile', label: 'Clutch.co Profile — Listed under Facility Management & Commercial Cleaning NY', priority: 'P1', done: false },
     { id: 'yelp_bbb', label: 'Yelp Business & BBB Metro NY — Consistent NAP (xiri.ai, 516-399-0350, Nassau/Suffolk/Queens)', priority: 'P1', done: false },
-    { id: 'linkedin_org', label: 'LinkedIn Company Page — Linked from Organization JSON-LD sameAs + Weekly Founder Posts', priority: 'P1', done: false },
     { id: 'chambers_ny', label: 'Long Island & Queens Chambers of Commerce Directory Listings (High-Trust Local Backlinks)', priority: 'P2', done: false },
     { id: 'dentaltown_reddit', label: 'DentalTown / r/Dentistry — Authentic Founder Answers Citing CC BY 4.0 Benchmark Data', priority: 'P2', done: false },
 ];
@@ -426,22 +426,28 @@ const DEFAULT_ENTITY_CHECKLIST = [
 export function OffsiteGeoPanel() {
     const [packets, setPackets] = useState<any[]>([]);
     const [checklist, setChecklist] = useState(DEFAULT_ENTITY_CHECKLIST);
+    const [channelStatus, setChannelStatus] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [generating, setGenerating] = useState(false);
+    const [publishingChannel, setPublishingChannel] = useState<string | null>(null);
+    const [connectingChannel, setConnectingChannel] = useState<string | null>(null);
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
     const [msg, setMsg] = useState('');
 
     const load = useCallback(async () => {
         setLoading(true);
         try {
-            const [pktSnap, chkDoc] = await Promise.all([
+            const statusFn = httpsCallable(functions, 'getOffsiteChannelStatus');
+            const [pktSnap, chkDoc, statusRes] = await Promise.all([
                 getDocs(query(collection(db, 'geo_offsite_packets'), orderBy('createdAt', 'desc'), queryLimit(8))).catch(() => null),
                 getDoc(doc(db, 'geo_config', 'entity_checklist')).catch(() => null),
+                statusFn({}).catch(() => null),
             ]);
             setPackets(pktSnap?.docs.map((d) => ({ id: d.id, ...d.data() })) || []);
             if (chkDoc?.exists() && Array.isArray(chkDoc.data()?.items)) {
                 setChecklist(chkDoc.data()!.items);
             }
+            if (statusRes?.data) setChannelStatus(statusRes.data);
         } catch (err) {
             console.error('Off-site GEO load error:', err);
         } finally {
@@ -451,13 +457,49 @@ export function OffsiteGeoPanel() {
 
     useEffect(() => { load(); }, [load]);
 
+    const handleConnect = async (provider: 'gbp' | 'linkedin') => {
+        setConnectingChannel(provider);
+        setMsg('');
+        try {
+            const isDev = window.location.hostname === 'localhost';
+            const fn = httpsCallable(functions, provider === 'gbp' ? 'getGbpAuthUrl' : 'getLinkedInAuthUrl');
+            const res: any = await fn({ isDev });
+            if (res.data?.url) {
+                window.location.href = res.data.url;
+            }
+        } catch (err: any) {
+            setMsg(`Connect ${provider.toUpperCase()} error: ${err.message || 'Check OAuth config'}`);
+            setConnectingChannel(null);
+        }
+    };
+
+    const handlePublishChannel = async (packetId: string, channel: 'facebook' | 'gbp' | 'linkedin') => {
+        setPublishingChannel(channel);
+        setMsg('');
+        try {
+            const fn = httpsCallable(functions, 'publishOffsitePacketChannel');
+            const res: any = await fn({ packetId, channel });
+            const d = res.data || {};
+            setMsg(
+                d.ok
+                    ? `Published to ${channel.toUpperCase()} successfully!`
+                    : `${channel.toUpperCase()} publish failed: ${d.error || 'Unknown error'}`
+            );
+            await load();
+        } catch (err: any) {
+            setMsg(`${channel.toUpperCase()} error: ${err.message || 'Failed to publish'}`);
+        } finally {
+            setPublishingChannel(null);
+        }
+    };
+
     const handleGenerate = async () => {
         setGenerating(true);
         setMsg('');
         try {
             const fn = httpsCallable(functions, 'triggerOffsiteGeoContent');
-            const res: any = await fn({});
-            setMsg(`Generated new Off-Site GEO packet (${res.data?.packet?.packetId}) and sent summary to Google Chat.`);
+            const res: any = await fn({ autoPublish: true });
+            setMsg(`Generated text-only Off-Site GEO packet (${res.data?.packet?.packetId}), auto-published to connected channels, and sent Google Chat summary.`);
             await load();
         } catch (err: any) {
             setMsg(`Error: ${err.message || 'Failed to generate packet'}`);
@@ -496,16 +538,71 @@ export function OffsiteGeoPanel() {
                 <div>
                     <h3 className="text-lg font-semibold flex items-center gap-2">
                         <Megaphone className="w-4 h-4 text-emerald-600" />
-                        Off-Site GEO Authority Engine (6.5× Citation Multiplier)
+                        Off-Site GEO Text + Link Auto-Publisher (Zero Video Cost)
                     </h3>
                     <p className="text-xs text-muted-foreground">
-                        Runs every Thursday at 10:00 AM ET. Turns uncited GEO gaps + winning email hooks into copy-ready GBP posts, YouTube Short scripts, founder community posts, and press pitches.
+                        Runs every Thursday at 10:00 AM ET (&lt;$0.01/mo). Auto-publishes text + canonical xiri.ai links to Facebook Page, Google Business Profile (Posts + Q&amp;A), and LinkedIn — zero Veo/Imagen credits used.
                     </p>
                 </div>
                 <Button size="sm" onClick={handleGenerate} disabled={generating}>
                     {generating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
-                    Generate Off-Site Packet Now
+                    Generate &amp; Auto-Publish Now
                 </Button>
+            </div>
+
+            {/* Connected Auto-Publishing Channels */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <Card>
+                    <CardContent className="pt-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold">Facebook Page (Text+Link)</span>
+                            <Badge variant="default" className="bg-emerald-600">Connected</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">Auto-queues into <code>social_posts</code> (24h review window → auto-publishes via Social Publisher, $0 media cost).</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardContent className="pt-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold">Google Business Profile</span>
+                            <Badge variant={channelStatus?.gbp?.readyToPublish ? 'default' : 'secondary'}>
+                                {channelStatus?.gbp?.readyToPublish ? 'Ready' : channelStatus?.gbp?.connected ? 'Connected (Needs Location)' : 'Not Connected'}
+                            </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {channelStatus?.gbp?.locationTitle
+                                ? `Location: ${channelStatus.gbp.locationTitle}`
+                                : channelStatus?.gbp?.discoveryNote || 'Auto-publishes weekly Local Update Posts + Seeded Q&A pairs using your existing Google OAuth.'}
+                        </p>
+                        <Button size="sm" variant="outline" className="h-7 text-xs w-full" onClick={() => handleConnect('gbp')} disabled={connectingChannel === 'gbp'}>
+                            {connectingChannel === 'gbp' ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Link2 className="w-3.5 h-3.5 mr-1" />}
+                            {channelStatus?.gbp?.connected ? 'Reconnect GBP' : 'Connect Google Business Profile'}
+                        </Button>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardContent className="pt-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold">LinkedIn (Text+Link)</span>
+                            <Badge variant={channelStatus?.linkedin?.connected ? 'default' : 'secondary'}>
+                                {channelStatus?.linkedin?.connected ? 'Connected' : 'Optional'}
+                            </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {channelStatus?.linkedin?.displayName
+                                ? `Connected as ${channelStatus.linkedin.displayName}`
+                                : channelStatus?.linkedin?.configuredInEnv
+                                    ? 'Click below to authorize automatic LinkedIn text+link posts.'
+                                    : 'Set LINKEDIN_CLIENT_ID & LINKEDIN_CLIENT_SECRET in Functions env to enable auto-post (or 1-click copy below).'}
+                        </p>
+                        <Button size="sm" variant="outline" className="h-7 text-xs w-full" onClick={() => handleConnect('linkedin')} disabled={connectingChannel === 'linkedin'}>
+                            {connectingChannel === 'linkedin' ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Link2 className="w-3.5 h-3.5 mr-1" />}
+                            {channelStatus?.linkedin?.connected ? 'Reconnect LinkedIn' : 'Connect LinkedIn'}
+                        </Button>
+                    </CardContent>
+                </Card>
             </div>
 
             {msg && <div className="rounded-lg border bg-muted/40 px-4 py-2.5 text-sm">{msg}</div>}
@@ -515,7 +612,7 @@ export function OffsiteGeoPanel() {
             ) : !latest ? (
                 <Card>
                     <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                        No Off-Site GEO packets generated yet. Click <strong>Generate Off-Site Packet Now</strong> to create this week&apos;s GBP post, YouTube Short script, LinkedIn/Reddit post, and press pitch.
+                        No Off-Site GEO packets generated yet. Click <strong>Generate &amp; Auto-Publish Now</strong> to create this week&apos;s GBP post + Q&amp;A, Facebook text+link post, LinkedIn/community post, and press pitch.
                     </CardContent>
                 </Card>
             ) : (
@@ -536,11 +633,17 @@ export function OffsiteGeoPanel() {
                         {/* GBP Post + Q&A */}
                         <Card>
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-sm flex items-center justify-between">
+                                <CardTitle className="text-sm flex items-center justify-between gap-2">
                                     <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-sky-600" /> Google Business Profile Post &amp; Q&amp;A</span>
-                                    <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('gbp', `${latest.gbpPost?.headline}\n\n${latest.gbpPost?.body}\n\n${latest.gbpPost?.ctaUrl}`)}>
-                                        {copiedKey === 'gbp' ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 mr-1" />} Copy Post
-                                    </Button>
+                                    <div className="flex items-center gap-1">
+                                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handlePublishChannel(latest.id, 'gbp')} disabled={publishingChannel === 'gbp'}>
+                                            {publishingChannel === 'gbp' ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Send className="w-3 h-3 mr-1" />}
+                                            {latest.publishLog?.gbp?.ok ? 'Posted ✓' : 'Publish GBP'}
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('gbp', `${latest.gbpPost?.headline}\n\n${latest.gbpPost?.body}\n\n${latest.gbpPost?.ctaUrl}`)}>
+                                            {copiedKey === 'gbp' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </Button>
+                                    </div>
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3 text-xs">
@@ -550,34 +653,48 @@ export function OffsiteGeoPanel() {
                                     <p className="font-semibold">Seeded Q: {latest.gbpQa?.question}</p>
                                     <p className="text-muted-foreground">A: {latest.gbpQa?.answer}</p>
                                 </div>
+                                {latest.publishLog?.gbp && !latest.publishLog.gbp.ok && (
+                                    <p className="text-[11px] text-amber-600">{latest.publishLog.gbp.error}</p>
+                                )}
                             </CardContent>
                         </Card>
 
-                        {/* YouTube Short */}
+                        {/* Facebook Text + Link Post */}
                         <Card>
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-sm flex items-center justify-between">
-                                    <span className="flex items-center gap-1.5"><Youtube className="w-4 h-4 text-rose-600" /> 60-Sec YouTube Short (AI Overviews Magnet)</span>
-                                    <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('yt', `TITLE: ${latest.youtubeShort?.title}\n\nHOOK (0-5s): ${latest.youtubeShort?.hook0to5s}\n\nSCRIPT:\n${latest.youtubeShort?.script60s}\n\nDESCRIPTION:\n${latest.youtubeShort?.description}`)}>
-                                        {copiedKey === 'yt' ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 mr-1" />} Copy Script
-                                    </Button>
+                                <CardTitle className="text-sm flex items-center justify-between gap-2">
+                                    <span className="flex items-center gap-1.5"><Globe className="w-4 h-4 text-blue-600" /> Facebook Page (Text + Canonical Link)</span>
+                                    <div className="flex items-center gap-1">
+                                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handlePublishChannel(latest.id, 'facebook')} disabled={publishingChannel === 'facebook'}>
+                                            {publishingChannel === 'facebook' ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Send className="w-3 h-3 mr-1" />}
+                                            {latest.publishLog?.facebook?.ok ? 'Queued ✓' : 'Queue FB'}
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('fb', `${latest.facebookPost?.body || latest.gbpPost?.body}\n\n${latest.facebookPost?.link || latest.targetUrl}`)}>
+                                            {copiedKey === 'fb' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </Button>
+                                    </div>
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2 text-xs">
-                                <p className="font-bold text-sm">{latest.youtubeShort?.title}</p>
-                                <p className="text-sky-700 font-medium">0–5s Hook: &ldquo;{latest.youtubeShort?.hook0to5s}&rdquo;</p>
-                                <p className="whitespace-pre-line text-muted-foreground leading-relaxed">{latest.youtubeShort?.script60s}</p>
+                                <p className="whitespace-pre-line text-muted-foreground leading-relaxed">{latest.facebookPost?.body || latest.gbpPost?.body}</p>
+                                <p className="text-[11px] text-sky-700 font-mono truncate">Link Card: {latest.facebookPost?.link || latest.targetUrl}</p>
                             </CardContent>
                         </Card>
 
-                        {/* Community / Founder Post */}
+                        {/* LinkedIn / Community Founder Post */}
                         <Card>
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-sm flex items-center justify-between">
+                                <CardTitle className="text-sm flex items-center justify-between gap-2">
                                     <span>{latest.communityPost?.platform || 'LinkedIn / DentalTown / Reddit'}</span>
-                                    <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('comm', `${latest.communityPost?.headline}\n\n${latest.communityPost?.body}`)}>
-                                        {copiedKey === 'comm' ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 mr-1" />} Copy Post
-                                    </Button>
+                                    <div className="flex items-center gap-1">
+                                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handlePublishChannel(latest.id, 'linkedin')} disabled={publishingChannel === 'linkedin'}>
+                                            {publishingChannel === 'linkedin' ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Send className="w-3 h-3 mr-1" />}
+                                            {latest.publishLog?.linkedin?.ok ? 'Posted ✓' : 'Post LinkedIn'}
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => copyText('comm', `${latest.communityPost?.headline}\n\n${latest.communityPost?.body}\n\n${latest.targetUrl}`)}>
+                                            {copiedKey === 'comm' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </Button>
+                                    </div>
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2 text-xs">
