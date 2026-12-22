@@ -5,7 +5,7 @@ import { Vendor } from "@xiri-facility-solutions/shared";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
-import { getStatusColor, getScoreColor, getInsuranceStatusInfo, getVendorInsuranceDocs } from "./utils";
+import { getStatusColor, getScoreColor, getStatusLabel, getInsuranceStatusInfo, getVendorInsuranceDocs } from "./utils";
 import { FileText, ExternalLink } from "lucide-react";
 
 interface VendorCardProps {
@@ -87,11 +87,7 @@ export function VendorCard({ vendor, index, isRecruitmentMode = false, isSelecte
                 </div>
                 <div className="shrink-0">
                     <Badge className={getStatusColor(vendor.status, vendor.outreachStatus)}>
-                        {vendor.status === 'pending_review' ? 'Review Needed' :
-                            vendor.status === 'compliance_review' ? 'Compliance' :
-                                vendor.status === 'onboarding_scheduled' ? 'Onboarding' :
-                                    vendor.status === 'ready_for_assignment' ? 'Ready' :
-                                        vendor.status.replace('_', ' ')}
+                        {getStatusLabel(vendor.status, vendor.outreachStatus)}
                     </Badge>
                 </div>
             </div>

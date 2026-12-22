@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -33,7 +33,7 @@ import {
     DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Users, Loader2, X, Search, Trash2, Edit, ArrowUpDown, ArrowUp, ArrowDown, Settings2 } from "lucide-react";
-import { collection, onSnapshot, query, orderBy, limit, doc, updateDoc, serverTimestamp, writeBatch, deleteDoc } from "firebase/firestore";
+import { collection, onSnapshot, doc, updateDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Vendor, VendorStatus } from "@xiri-facility-solutions/shared";
 import { useVendorFilter } from "@/hooks/useVendorFilter";
@@ -51,6 +51,10 @@ const VENDOR_COLUMN_LABELS: Record<VendorColumnKey, string> = {
 const VENDOR_DEFAULT_VISIBLE: VendorColumnKey[] = ['vendor', 'location', 'score', 'status', 'actions'];
 
 interface VendorListProps {
+    /** Optional pre-fetched vendors from parent page (avoids duplicate Firestore queries and keeps counts/list in sync) */
+    vendors?: Vendor[];
+    /** Optional loading state when vendors are supplied by parent */
+    loading?: boolean;
     statusFilters?: string[];
     title?: string;
     showActions?: boolean;
@@ -71,7 +75,29 @@ function isAbandonedVendor(v: Vendor): boolean {
     return hasNoName && hasNoContact && isNewStatus;
 }
 
+function getCreatedAtMillis(ts: any): number {
+    if (!ts) return 0;
+    if (typeof ts?.toMillis === 'function') return ts.toMillis();
+    if (typeof ts?.toDate === 'function') return ts.toDate().getTime();
+    if (typeof ts?.seconds === 'number') return ts.seconds * 1000;
+    const parsed = new Date(ts).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function normalizeVendorRecord(id: string, data: Record<string, any>): Vendor {
+    return {
+        ...data,
+        id,
+        businessName: data.businessName || data.companyName || data.name || "Unknown",
+        capabilities: data.capabilities || (data.specialty ? [data.specialty] : []),
+        fitScore: data.fitScore ?? data.aiScore,
+        address: data.address || data.location,
+    } as Vendor;
+}
+
 export default function VendorList({
+    vendors: propVendors,
+    loading: propLoading,
     statusFilters,
     title = "Vendor Directory",
     showActions = true,
@@ -81,8 +107,8 @@ export default function VendorList({
     excludeAbandoned = false,
     showOnlyAbandoned = false,
 }: VendorListProps) {
-    const [vendors, setVendors] = useState<Vendor[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [fetchedVendors, setFetchedVendors] = useState<Vendor[]>([]);
+    const [fetchedLoading, setFetchedLoading] = useState(true);
     const [selectedVendors, setSelectedVendors] = useState<Set<string>>(new Set());
     const [bulkStatus, setBulkStatus] = useState<VendorStatus | "">("");
     const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -100,6 +126,15 @@ export default function VendorList({
     });
 
     const [processedOpen, setProcessedOpen] = useState(false);
+
+    const hasPropVendors = propVendors !== undefined;
+    const vendors = useMemo(
+        () => hasPropVendors
+            ? propVendors.map((v) => normalizeVendorRecord(v.id || '', v as Record<string, any>))
+            : fetchedVendors,
+        [hasPropVendors, propVendors, fetchedVendors]
+    );
+    const loading = hasPropVendors ? (propLoading ?? false) : fetchedLoading;
 
     const {
         searchQuery,
@@ -205,37 +240,30 @@ export default function VendorList({
     });
 
     useEffect(() => {
-        // Limit query to 100 items for performance
-        // Reverted to 'createdAt' because 'updatedAt' is not guaranteed on new docs yet
-        const q = query(collection(db, "vendors"), orderBy("createdAt", "desc"), limit(100));
+        // Skip duplicate Firestore subscription when parent provides vendors
+        if (hasPropVendors) return;
 
+        // Subscribe to full vendors collection without orderBy('createdAt') or limit(100)
+        // so older active/compliance contractors and docs missing createdAt are never excluded.
         const unsubscribe = onSnapshot(
-            q,
+            collection(db, "vendors"),
             (snapshot) => {
                 const vendorData: Vendor[] = [];
-                snapshot.forEach((doc) => {
-                    const data = doc.data();
-                    vendorData.push({
-                        id: doc.id,
-                        businessName: data.businessName || data.companyName || data.name || "Unknown",
-                        status: data.status || 'pending_review',
-                        capabilities: data.capabilities || (data.specialty ? [data.specialty] : []),
-                        fitScore: data.fitScore || data.aiScore,
-                        address: data.address || data.location,
-                        ...data
-                    } as Vendor);
+                snapshot.forEach((docSnap) => {
+                    vendorData.push(normalizeVendorRecord(docSnap.id, docSnap.data()));
                 });
-                setVendors(vendorData);
-                setLoading(false);
+                vendorData.sort((a, b) => getCreatedAtMillis(b.createdAt) - getCreatedAtMillis(a.createdAt));
+                setFetchedVendors(vendorData);
+                setFetchedLoading(false);
             },
             (error) => {
                 console.error("Error fetching vendors:", error);
-                setLoading(false);
+                setFetchedLoading(false);
             }
         );
 
         return () => unsubscribe();
-    }, []);
+    }, [hasPropVendors]);
 
     const handleUpdateStatus = async (id: string, newStatus: Vendor['status'], options?: { onboardingTrack?: 'FAST_TRACK' | 'STANDARD', hasActiveContract?: boolean }) => {
         try {

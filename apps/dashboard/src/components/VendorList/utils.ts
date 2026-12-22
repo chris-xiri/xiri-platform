@@ -2,7 +2,8 @@
 import { Vendor } from "@xiri-facility-solutions/shared";
 
 export const getStatusColor = (status: Vendor['status'], outreachStatus?: string) => {
-    switch (status) {
+    const normalized = (status || 'pending_review').toLowerCase().trim();
+    switch (normalized) {
         case 'active':
             return "bg-emerald-600 text-white dark:bg-emerald-500/20 dark:text-emerald-400 border-emerald-600 dark:border-emerald-700";
         case 'rejected':
@@ -41,7 +42,8 @@ export const getScoreColor = (score?: number) => {
 };
 
 export const getStatusLabel = (status: string, outreachStatus?: string) => {
-    switch (status) {
+    const normalized = (status || 'pending_review').toLowerCase().trim();
+    switch (normalized) {
         case 'pending_review':
             if (outreachStatus === 'NEEDS_CONTACT') return 'Needs Contact';
             if (outreachStatus === 'ENRICHING') return 'Enriching';
@@ -60,7 +62,7 @@ export const getStatusLabel = (status: string, outreachStatus?: string) => {
         case 'suspended': return 'Suspended';
         case 'rejected':
         case 'dismissed': return 'Dismissed';
-        default: return status.replace(/_/g, ' ');
+        default: return normalized.replace(/_/g, ' ');
     }
 };
 

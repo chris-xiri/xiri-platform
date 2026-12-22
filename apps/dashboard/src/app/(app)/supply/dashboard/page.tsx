@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { collection, onSnapshot, query, orderBy, limit, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -218,13 +218,32 @@ export default function SupplyDashboardPage() {
         });
     }, [rActiveCampaignId]);
 
-    // Live Firestore listener
+    // Live Firestore listener (no orderBy('createdAt') or limit so older active/compliance
+    // contractors and records missing createdAt are always included)
     useEffect(() => {
-        const q = query(collection(db, 'vendors'), orderBy('createdAt', 'desc'), limit(500));
-        const unsub = onSnapshot(q, (snap) => {
-            setVendors(snap.docs.map(d => ({ id: d.id, ...d.data() } as Vendor)));
-            setLoading(false);
-        });
+        const getCreatedAtMs = (ts: any): number => {
+            if (!ts) return 0;
+            if (typeof ts?.toMillis === 'function') return ts.toMillis();
+            if (typeof ts?.toDate === 'function') return ts.toDate().getTime();
+            if (typeof ts?.seconds === 'number') return ts.seconds * 1000;
+            const parsed = new Date(ts).getTime();
+            return Number.isNaN(parsed) ? 0 : parsed;
+        };
+
+        const unsub = onSnapshot(
+            collection(db, 'vendors'),
+            (snap) => {
+                const list = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() } as Vendor))
+                    .sort((a, b) => getCreatedAtMs(b.createdAt) - getCreatedAtMs(a.createdAt));
+                setVendors(list);
+                setLoading(false);
+            },
+            (error) => {
+                console.error('Error loading vendors:', error);
+                setLoading(false);
+            }
+        );
         return () => unsub();
     }, []);
 
@@ -246,11 +265,11 @@ export default function SupplyDashboardPage() {
     const counts = useMemo(() => {
         const map: Record<string, number> = { abandoned: abandonedVendors.length };
         for (const v of pipelineVendors) {
-            const s = (v.status || 'pending_review').toLowerCase();
+            const s = (v.status || 'pending_review').toLowerCase().trim();
             map[s] = (map[s] || 0) + 1;
         }
         // "Pipeline" count = everything except dismissed
-        map['all'] = pipelineVendors.filter(v => (v.status || '').toLowerCase() !== 'dismissed').length;
+        map['all'] = pipelineVendors.filter(v => (v.status || 'pending_review').toLowerCase().trim() !== 'dismissed').length;
         return map;
     }, [pipelineVendors, abandonedVendors]);
 
@@ -429,6 +448,8 @@ export default function SupplyDashboardPage() {
                 <div className="flex-1 min-h-0 lg:overflow-hidden px-4 sm:px-6 py-2">
                     <VendorList
                         title={activeTab === 'abandoned' ? 'Abandoned Sessions' : 'Vendor Pipeline'}
+                        vendors={activeVendorSet}
+                        loading={loading}
                         statusFilters={statusFilters}
                         onSelectVendor={(id) => setSelectedVendorId(id)}
                         selectedVendorId={selectedVendorId}

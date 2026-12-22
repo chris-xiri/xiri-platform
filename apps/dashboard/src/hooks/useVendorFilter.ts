@@ -39,14 +39,16 @@ export function useVendorFilter(vendors: Vendor[], statusFilters?: string[]) {
                 (outreachFilter === "PENDING" && (!vendor.outreachStatus || vendor.outreachStatus === "PENDING")) ||
                 vendor.outreachStatus === outreachFilter;
 
-            // Prop Filters (from Recruitment page)
+            // Prop Filters (from Supply Pipeline / CRM tabs)
             const matchesPropFilters = (() => {
                 if (!statusFilters || statusFilters.length === 0) return true;
+                if (statusFilters.includes('__abandoned__')) return true;
+                const normalizedStatus = (vendor.status || 'pending_review').toLowerCase().trim();
                 // Exclude-dismissed sentinel: show everything EXCEPT dismissed
                 if (statusFilters.includes('__exclude_dismissed__')) {
-                    return (vendor.status || '').toLowerCase() !== 'dismissed';
+                    return normalizedStatus !== 'dismissed';
                 }
-                return statusFilters.map(s => s.toLowerCase()).includes((vendor.status || "").toLowerCase());
+                return statusFilters.map(s => s.toLowerCase().trim()).includes(normalizedStatus);
             })();
 
             return matchesSearch && matchesStatus && matchesOutreach && matchesPropFilters;

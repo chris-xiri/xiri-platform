@@ -6,7 +6,7 @@ import VendorList from "@/components/VendorList";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { collection, onSnapshot, query, orderBy, limit } from "firebase/firestore";
+import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Vendor } from "@xiri-facility-solutions/shared";
 import { AddContractorDialog } from "@/components/AddContractorDialog";
@@ -30,11 +30,21 @@ const STATUS_TABS = [
     { key: 'dismissed', label: 'Dismissed', icon: Ban, color: 'text-red-600' },
 ] as const;
 
+function getCreatedAtMs(ts: any): number {
+    if (!ts) return 0;
+    if (typeof ts?.toMillis === 'function') return ts.toMillis();
+    if (typeof ts?.toDate === 'function') return ts.toDate().getTime();
+    if (typeof ts?.seconds === 'number') return ts.seconds * 1000;
+    const parsed = new Date(ts).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 export default function CRMPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<string>(searchParams.get('tab') || 'all');
     const [vendors, setVendors] = useState<Vendor[]>([]);
+    const [loading, setLoading] = useState(true);
     const [showAddContractor, setShowAddContractor] = useState(false);
 
     // Sync tab to URL
@@ -49,16 +59,24 @@ export default function CRMPage() {
         router.replace(`?${params.toString()}`, { scroll: false });
     };
 
-    // Live Firestore listener for count badges
+    // Live Firestore listener for full vendor set (keeps badge counts and list in sync)
     useEffect(() => {
-        const q = query(collection(db, "vendors"), orderBy("createdAt", "desc"), limit(200));
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const data: Vendor[] = [];
-            snapshot.forEach((doc) => {
-                data.push({ id: doc.id, ...doc.data() } as Vendor);
-            });
-            setVendors(data);
-        });
+        const unsubscribe = onSnapshot(
+            collection(db, "vendors"),
+            (snapshot) => {
+                const data: Vendor[] = [];
+                snapshot.forEach((docSnap) => {
+                    data.push({ id: docSnap.id, ...docSnap.data() } as Vendor);
+                });
+                data.sort((a, b) => getCreatedAtMs(b.createdAt) - getCreatedAtMs(a.createdAt));
+                setVendors(data);
+                setLoading(false);
+            },
+            (error) => {
+                console.error("Error loading vendors:", error);
+                setLoading(false);
+            }
+        );
         return () => unsubscribe();
     }, []);
 
@@ -66,7 +84,7 @@ export default function CRMPage() {
     const counts = useMemo(() => {
         const map: Record<string, number> = { all: vendors.length };
         for (const v of vendors) {
-            const s = (v.status || 'pending_review').toLowerCase();
+            const s = (v.status || 'pending_review').toLowerCase().trim();
             map[s] = (map[s] || 0) + 1;
         }
         return map;
@@ -132,6 +150,8 @@ export default function CRMPage() {
                 <div className="flex-1 min-h-0 lg:overflow-hidden">
                     <VendorList
                         title="Vendor CRM"
+                        vendors={vendors}
+                        loading={loading}
                         statusFilters={statusFilters}
                     />
                 </div>
