@@ -38,6 +38,7 @@ import GooglePlacesAutocomplete from 'react-google-places-autocomplete';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import CompanyHub from './CompanyHub';
 import AttributionCard from '@/components/lead/AttributionCard';
+import PendingReplyDraftsCard from '@/components/lead/PendingReplyDraftsCard';
 
 
 
@@ -600,6 +601,9 @@ export default function LeadDetailPage() {
                         </Badge>
                     </div>
                 </div>
+
+                {/* ═══ Pending AI SDR Reply Drafts (Human-in-the-Loop) ═══ */}
+                <PendingReplyDraftsCard companyId={leadId} />
 
                 {/* ═══ Company Dashboard Hub ═══ */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

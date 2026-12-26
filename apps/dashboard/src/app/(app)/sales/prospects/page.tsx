@@ -33,6 +33,7 @@ import {
     DEFAULT_UI_SDR_PROFILER_PROMPT,
     DEFAULT_UI_SDR_COPYWRITER_PROMPT,
     DEFAULT_UI_SDR_INTENT_TRIAGE_PROMPT,
+    DEFAULT_UI_SDR_REPLY_WRITER_PROMPT,
 } from './components/sdr-defaults';
 
 // ── Local-only types (not exported) ─────────────────────────────────
@@ -118,6 +119,7 @@ export default function ProspectsPage() {
     const [editSdrProfiler, setEditSdrProfiler] = useState<string>(DEFAULT_UI_SDR_PROFILER_PROMPT);
     const [editSdrCopywriter, setEditSdrCopywriter] = useState<string>(DEFAULT_UI_SDR_COPYWRITER_PROMPT);
     const [editSdrIntentTriage, setEditSdrIntentTriage] = useState<string>(DEFAULT_UI_SDR_INTENT_TRIAGE_PROMPT);
+    const [editSdrReplyWriter, setEditSdrReplyWriter] = useState<string>(DEFAULT_UI_SDR_REPLY_WRITER_PROMPT);
     const [expandedDrafts, setExpandedDrafts] = useState<Set<string>>(new Set());
 
     // Client Trigger (Job Board) config state
@@ -199,10 +201,11 @@ export default function ProspectsPage() {
             }
 
             try {
-                const [profilerRes, copywriterRes, triageRes] = await Promise.allSettled([
+                const [profilerRes, copywriterRes, triageRes, replyRes] = await Promise.allSettled([
                     getDoc(doc(db, 'prompts', 'sdr_profiler')),
                     getDoc(doc(db, 'prompts', 'sdr_copywriter')),
                     getDoc(doc(db, 'prompts', 'sdr_intent_triage')),
+                    getDoc(doc(db, 'prompts', 'sdr_reply_writer')),
                 ]);
                 if (profilerRes.status === 'fulfilled' && profilerRes.value.exists() && profilerRes.value.data()?.content) {
                     setEditSdrProfiler(profilerRes.value.data()!.content);
@@ -212,6 +215,9 @@ export default function ProspectsPage() {
                 }
                 if (triageRes.status === 'fulfilled' && triageRes.value.exists() && triageRes.value.data()?.content) {
                     setEditSdrIntentTriage(triageRes.value.data()!.content);
+                }
+                if (replyRes.status === 'fulfilled' && replyRes.value.exists() && replyRes.value.data()?.content) {
+                    setEditSdrReplyWriter(replyRes.value.data()!.content);
                 }
             } catch (err) {
                 console.warn('Could not load SDR Studio prompts (using defaults):', err);
@@ -955,6 +961,11 @@ export default function ProspectsPage() {
                     content: editSdrIntentTriage,
                     updatedAt: new Date(),
                 }, { merge: true }),
+                setDoc(doc(db, 'prompts', 'sdr_reply_writer'), {
+                    name: 'Agent 4: CRM-Aware Inbound Reply Writer (HITL)',
+                    content: editSdrReplyWriter,
+                    updatedAt: new Date(),
+                }, { merge: true }),
             ]);
             setConfig(prev => prev ? { ...prev, ...newConfig } : newConfig as ProspectingConfig);
             setEditQueries(newConfig.queries);
@@ -971,6 +982,7 @@ export default function ProspectsPage() {
         setEditSdrProfiler(DEFAULT_UI_SDR_PROFILER_PROMPT);
         setEditSdrCopywriter(DEFAULT_UI_SDR_COPYWRITER_PROMPT);
         setEditSdrIntentTriage(DEFAULT_UI_SDR_INTENT_TRIAGE_PROMPT);
+        setEditSdrReplyWriter(DEFAULT_UI_SDR_REPLY_WRITER_PROMPT);
         toast({ title: 'Dental & Ortho Metro NY prompts loaded', description: 'Click Save Config to persist them to Firestore.' });
     };
 
@@ -1171,6 +1183,8 @@ export default function ProspectsPage() {
                 setEditSdrCopywriter={setEditSdrCopywriter}
                 editSdrIntentTriage={editSdrIntentTriage}
                 setEditSdrIntentTriage={setEditSdrIntentTriage}
+                editSdrReplyWriter={editSdrReplyWriter}
+                setEditSdrReplyWriter={setEditSdrReplyWriter}
                 onResetDentalPrompts={handleResetDentalPrompts}
             />
 

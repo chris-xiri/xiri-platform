@@ -46,6 +46,8 @@ interface ConfigPanelProps {
     setEditSdrCopywriter: (val: string) => void;
     editSdrIntentTriage: string;
     setEditSdrIntentTriage: (val: string) => void;
+    editSdrReplyWriter: string;
+    setEditSdrReplyWriter: (val: string) => void;
     onResetDentalPrompts: () => void;
 }
 
@@ -150,13 +152,15 @@ export function ConfigPanel({
     setEditSdrCopywriter,
     editSdrIntentTriage,
     setEditSdrIntentTriage,
+    editSdrReplyWriter,
+    setEditSdrReplyWriter,
     onResetDentalPrompts,
 }: ConfigPanelProps) {
     const [newQuery, setNewQuery] = useState('');
     const [newLocation, setNewLocation] = useState('');
     const [newTriggerExclude, setNewTriggerExclude] = useState('');
     const [newExclude, setNewExclude] = useState('');
-    const [activeAgentTab, setActiveAgentTab] = useState<'profiler' | 'copywriter' | 'intent'>('profiler');
+    const [activeAgentTab, setActiveAgentTab] = useState<'profiler' | 'copywriter' | 'intent' | 'reply'>('profiler');
 
     if (!configOpen) return null;
 
@@ -228,7 +232,19 @@ export function ConfigPanel({
                             }`}
                         >
                             <ShieldAlert className="w-3.5 h-3.5" />
-                            Agent 3: Intent Triage & Human Handoff
+                            Agent 3: Intent Triage
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveAgentTab('reply')}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                                activeAgentTab === 'reply'
+                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+                            }`}
+                        >
+                            <Mail className="w-3.5 h-3.5" />
+                            Agent 4: CRM Reply Writer (HITL)
                         </button>
                     </div>
 
@@ -294,10 +310,10 @@ export function ConfigPanel({
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div className="space-y-0.5 min-w-0">
                                     <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                        Agent 3 Prompt — Inbound Intent Radar & Human Handoff
+                                        Agent 3 Prompt — Inbound Intent Radar & Gatekeeper (Flash-Lite)
                                     </Label>
                                     <p className="text-xs text-muted-foreground">
-                                        Classifies inbound emails/clicks. Freezes automated cold drips, creates CRM deals, and triggers Google Chat alerts for human closing.
+                                        Classifies inbound Resend replies cheaply on Flash-Lite. Halts drips on hot replies and hands off to Agent 4 for reply drafting.
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -313,6 +329,34 @@ export function ConfigPanel({
                                 onChange={(e) => setEditSdrIntentTriage(e.target.value)}
                                 className="font-mono text-xs min-h-[220px] bg-background/80"
                                 placeholder="Enter system prompt for Agent 3..."
+                            />
+                        </div>
+                    )}
+
+                    {activeAgentTab === 'reply' && (
+                        <div className="space-y-2">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div className="space-y-0.5 min-w-0">
+                                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                        Agent 4 Prompt — CRM-Aware Reply Writer (Google Chat Approval)
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground">
+                                        Reads the CRM context brief (dossier, clicks, timeline, quotes) and drafts a founder-voice reply sent to Leads Google Chat for your approval.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                                    <span>Variables:</span>
+                                    <code className="px-1 py-0.5 rounded bg-muted">{"{{businessName}}"}</code>
+                                    <code className="px-1 py-0.5 rounded bg-muted">{"{{inboundContent}}"}</code>
+                                    <code className="px-1 py-0.5 rounded bg-muted">{"{{crmContext}}"}</code>
+                                    <code className="px-1 py-0.5 rounded bg-muted">{"{{revisionInstructions}}"}</code>
+                                </div>
+                            </div>
+                            <Textarea
+                                value={editSdrReplyWriter}
+                                onChange={(e) => setEditSdrReplyWriter(e.target.value)}
+                                className="font-mono text-xs min-h-[220px] bg-background/80"
+                                placeholder="Enter system prompt for Agent 4..."
                             />
                         </div>
                     )}

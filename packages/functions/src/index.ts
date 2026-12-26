@@ -165,10 +165,14 @@ export {
     publishOffsitePacketChannel,
 } from "./functions/offsitePublishing";
 
-// ── Radar & Intent Triage (onCall + HTTP Inbound Reply Webhook) ──
+// ── Radar & Intent Triage + HITL Reply Approval (Resend Inbound + Google Chat) ──
 export {
     triageLeadEngagement,
     inboundReplyWebhook,
+    googleChatSdrApproval,
+    approveEmailDraft,
+    dismissEmailDraft,
+    regenerateEmailDraft,
 } from "./triggers/radarIntentWebhook";
 
 // ── Email Engagement Digest (scheduled + onCall) ──

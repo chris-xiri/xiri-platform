@@ -7,6 +7,7 @@ import { AddLeadDialog } from '@/components/AddLeadDialog';
 import LeadDetailDrawer from '@/components/lead/LeadDetailDrawer';
 import ProspectorPanel from '@/components/ProspectorPanel';
 import CRMReviewQueue from '@/components/CRMReviewQueue';
+import PendingReplyDraftsCard from '@/components/lead/PendingReplyDraftsCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -220,6 +221,11 @@ export default function SalesCRMPage() {
                             </Button>
                         </div>
                     </div>
+                </div>
+
+                {/* ─── Pending AI SDR Reply Drafts (only renders when drafts exist) ─── */}
+                <div className="flex-shrink-0 px-4 sm:px-6 pt-3 empty:hidden">
+                    <PendingReplyDraftsCard compact />
                 </div>
 
                 {/* ─── Prospector dropdown panel ─────────────────────────── */}

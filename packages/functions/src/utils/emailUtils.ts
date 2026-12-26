@@ -419,10 +419,18 @@ export interface SendEmailOptions {
     attachments?: any[];
     /** Omit the centered logo header (recommended for 1-to-1 cold lead outreach). */
     skipHeader?: boolean;
+    /** Omit the CAN-SPAM unsubscribe footer + List-Unsubscribe header (for 1-to-1 human replies). */
+    skipFooter?: boolean;
     /** Optional reply-to address override (defaults to chris@xiri.ai). */
     replyTo?: string;
     /** Additional Resend tags for webhook correlation (e.g. rfqId). */
     extraTags?: { name: string; value: string }[];
+    /** RFC 5322 Message-ID of the email being replied to for clean inbox threading. */
+    inReplyTo?: string;
+    /** RFC 5322 References header chain for clean inbox threading. */
+    references?: string;
+    /** Optional plain-text companion body. */
+    text?: string;
 }
 
 export async function sendEmail(
@@ -458,7 +466,7 @@ export async function sendEmail(
         const header = skipHeader ? '' : buildEmailHeader();
         const sigConfig = await getEmailSignatureConfig();
         const signature = buildEmailSignature(sigConfig);
-        const footer = buildEmailFooter(resolvedEntityId, resolvedEntityType, resolvedContactId);
+        const footer = options?.skipFooter ? '' : buildEmailFooter(resolvedEntityId, resolvedEntityType, resolvedContactId);
         const htmlWithFooter = header + html + signature + (footer || '');
 
         // Build tags array for webhook tracking
@@ -477,13 +485,19 @@ export async function sendEmail(
             }
         }
 
-        // Build Resend List-Unsubscribe header for one-click unsubscribe
+        // Build headers (List-Unsubscribe for automated outreach; In-Reply-To/References for 1-to-1 replies)
         const headers: Record<string, string> = {};
-        if (resolvedEntityId && resolvedEntityType) {
+        if (!options?.skipFooter && resolvedEntityId && resolvedEntityType) {
             const cidParam = resolvedContactId ? `&contactId=${encodeURIComponent(resolvedContactId)}` : '';
             const unsubscribeUrl = `${FUNCTIONS_BASE_URL}/handleUnsubscribe?id=${resolvedEntityId}&type=${resolvedEntityType}${cidParam}`;
             headers['List-Unsubscribe'] = `<${unsubscribeUrl}>`;
             headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+        }
+        if (options?.inReplyTo) {
+            headers['In-Reply-To'] = options.inReplyTo;
+            headers['References'] = options.references || options.inReplyTo;
+        } else if (options?.references) {
+            headers['References'] = options.references;
         }
 
         const { data, error } = await getResendClient().emails.send({
@@ -492,8 +506,9 @@ export async function sendEmail(
             to,
             subject,
             html: htmlWithFooter,
+            ...(options?.text ? { text: options.text } : {}),
             attachments: resolvedAttachments,
-            headers,
+            ...(Object.keys(headers).length > 0 ? { headers } : {}),
             ...(tags.length > 0 ? { tags } : {}),
             // Native Resend scheduling (Pro feature) — ISO 8601 string
             ...(resolvedScheduledAt ? { scheduledAt: resolvedScheduledAt.toISOString() } : {}),

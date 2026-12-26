@@ -2,6 +2,11 @@ import * as logger from 'firebase-functions/logger';
 
 // Mapping from older/discontinued/invalid models to current active Gemini models.
 const MODEL_MAPPING: Record<string, string> = {
+    // Flash-Lite models → gemini-2.5-flash-lite (cheapest / highest free-tier quota)
+    'gemini-2.0-flash-lite': 'gemini-2.5-flash-lite',
+    'gemini-2.5-flash-lite': 'gemini-2.5-flash-lite',
+    'flash-lite': 'gemini-2.5-flash-lite',
+
     // Flash models → gemini-2.5-flash
     'gemini-1.0-flash': 'gemini-2.5-flash',
     'gemini-1.5-flash': 'gemini-2.5-flash',
@@ -35,6 +40,9 @@ export function resolveGeminiModel(requestedModel: string): string {
         return targetModel;
     }
 
+    if (cleanedName.includes('flash-lite') || cleanedName.includes('lite')) {
+        return 'gemini-2.5-flash-lite';
+    }
     if (cleanedName.includes('flash')) {
         return 'gemini-2.5-flash';
     }
