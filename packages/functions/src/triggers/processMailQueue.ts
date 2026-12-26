@@ -69,13 +69,13 @@ export const processMailQueue = onDocumentCreated({
         break;
     }
 
-    // Send via Resend (pass through attachments if present)
+    // Send via Resend (pass through attachments and optional sender if present)
     const success = await sendEmail(
       to,
       subject,
       html,
       attachments || undefined,
-      "XIRI Facility Solutions <billing@xiri.ai>"
+      data.from || "XIRI Facility Solutions <billing@xiri.ai>"
     );
 
     if (success) {

@@ -318,18 +318,18 @@ export default function WhyXiriPage() {
                 </div>
             </section>
 
-            {/* ═══ 15-MINUTE VIRTUAL WALKTHROUGH FORM ═══ */}
-            <section id="walkthrough" className="py-16 sm:py-20 bg-slate-50 scroll-mt-20">
+            {/* ═══ 15-MINUTE VIRTUAL WALKTHROUGH (TEXT / EMAIL) ═══ */}
+            <section id="walkthrough" className="py-16 sm:py-20 bg-slate-50 scroll-mt-32">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center max-w-2xl mx-auto mb-10">
                         <p className="text-xs font-bold uppercase tracking-widest text-sky-600 mb-2">
-                            Easy Next Step
+                            Easy Next Step · Text or Email
                         </p>
                         <h2 className="text-3xl font-heading font-bold text-slate-900">
                             Want to see what XIRI would cost for your office?
                         </h2>
                         <p className="mt-3 text-slate-600">
-                            Even if you&apos;re just benchmarking your current cleaner for next quarter, we&apos;re happy to do a quick 15-minute virtual walkthrough (or quick in-person stop-by) and send a flat-rate monthly number.
+                            Even if you&apos;re just benchmarking your current cleaner for next quarter, send a quick text or email — we&apos;ll coordinate a 15-minute virtual walkthrough around your patient schedule and send a flat-rate monthly number.
                         </p>
                     </div>
 

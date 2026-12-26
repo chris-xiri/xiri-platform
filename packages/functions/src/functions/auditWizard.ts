@@ -55,10 +55,11 @@ export const createAuditLead = onCall({
     const contactName = cleanString(data.contactName ?? data.name, 150);
     const contactPhone = cleanString(data.contactPhone ?? data.phone, 40);
     const contactRole = cleanString(data.contactRole ?? data.role, 100) || "Facility Manager";
+    const preferredContact = cleanString(data.preferredContact, 30).toLowerCase();
     const rawAttr = (data.attribution && typeof data.attribution === "object") ? data.attribution : {};
 
-    if (!zip && !address) {
-        throw new HttpsError("invalid-argument", "ZIP code or facility address is required.");
+    if (!zip && !address && !email && !contactPhone) {
+        throw new HttpsError("invalid-argument", "ZIP code, facility address, email, or phone number is required.");
     }
 
     const now = admin.firestore.FieldValue.serverTimestamp();
@@ -70,7 +71,7 @@ export const createAuditLead = onCall({
 
     // 1. Canonical CRM Company
     batch.set(companyRef, {
-        businessName: businessName || (email ? email.split("@")[1] || "Audit Prospect" : "Audit Prospect"),
+        businessName: businessName || (email ? email.split("@")[1] || "Audit Prospect" : (contactPhone ? `SMS/Walkthrough Lead (${contactPhone})` : "Audit Prospect")),
         status: "new",
         source: "audit_wizard",
         zipCode: zip || null,
@@ -79,6 +80,7 @@ export const createAuditLead = onCall({
         ...(contactName ? { name: contactName, contactName } : {}),
         ...(contactPhone ? { phone: contactPhone, contactPhone } : {}),
         ...(contactRole ? { role: contactRole, contactRole } : {}),
+        ...(preferredContact ? { preferredContact } : {}),
         serviceInterest: service,
         facilityType: facilityType || null,
         address: address || null,
@@ -92,17 +94,17 @@ export const createAuditLead = onCall({
         updatedAt: now,
     });
 
-    // 2. Primary CRM Contact (if email provided)
+    // 2. Primary CRM Contact (if email or phone provided)
     let contactId: string | null = null;
-    if (email) {
+    if (email || contactPhone) {
         const contactRef = db.collection("contacts").doc();
         contactId = contactRef.id;
         const { firstName, lastName } = splitName(contactName);
         batch.set(contactRef, {
-            name: contactName || businessName || email.split("@")[0] || "Facility Contact",
+            name: contactName || businessName || (email ? email.split("@")[0] : contactPhone) || "Facility Contact",
             firstName,
             lastName,
-            email,
+            email: email || "",
             phone: contactPhone || null,
             role: contactRole,
             title: contactRole,
@@ -112,7 +114,7 @@ export const createAuditLead = onCall({
             lifecycleStatus: "active",
             lifecycleReason: null,
             reviewReasons: [],
-            emailStatus: "unknown",
+            emailStatus: email ? "unknown" : "missing",
             suppressionReason: null,
             validationSource: "audit_wizard",
             duplicateOfContactId: null,
@@ -134,6 +136,7 @@ export const createAuditLead = onCall({
         ...(contactName ? { name: contactName, contactName } : {}),
         ...(contactPhone ? { phone: contactPhone, contactPhone } : {}),
         ...(contactRole ? { role: contactRole, contactRole } : {}),
+        ...(preferredContact ? { preferredContact } : {}),
         serviceInterest: service,
         facilityType: facilityType || null,
         businessName: businessName || null,
@@ -461,7 +464,8 @@ export const updateAuditLead = onCall({
             await Promise.all([
                 db.collection("mail_queue").add({
                     to: mergedEmail,
-                    subject: `We received your audit request — ${mergedBiz}`,
+                    from: "Chris Leung — XIRI <chris@xiri.ai>",
+                    subject: `We received your walkthrough request — ${mergedBiz}`,
                     templateType: "audit_confirmation",
                     templateData: {
                         html: buildAuditConfirmationEmail(mergedContactName, mergedBiz),

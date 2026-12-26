@@ -45,7 +45,7 @@ export function classifyLinkTopic(rawUrl: string): EmailLinkTopic {
     if (!rawUrl) return "general";
     const lower = rawUrl.toLowerCase();
 
-    if (lower.includes("#walkthrough") || lower.includes("/audit")) return "walkthrough";
+    if (lower.includes("#walkthrough") || lower.includes("/walkthrough") || lower.includes("/audit")) return "walkthrough";
     if (lower.includes("/why-xiri") || lower.includes("/demo")) return "why_xiri";
     if (lower.includes("/calculator") || lower.includes("hygienists-shouldnt-clean")) return "cost";
     if (lower.includes("equipment-flooring-care")) return "chair_care";

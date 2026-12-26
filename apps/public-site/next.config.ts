@@ -71,6 +71,20 @@ const nextConfig: NextConfig = {
       permanent: true,
     });
 
+    // Direct walkthrough & contact shortcuts → /why-xiri#walkthrough (Text / Email walkthrough section)
+    redirects.push(
+      {
+        source: '/walkthrough',
+        destination: '/why-xiri#walkthrough',
+        permanent: true,
+      },
+      {
+        source: '/contact',
+        destination: '/why-xiri#walkthrough',
+        permanent: true,
+      },
+    );
+
     // Legacy nested verification solution URLs → canonical /solutions/[slug]
     for (const slug of ['nfc-proof-of-work', 'digital-compliance-log', 'keep-your-cleaner']) {
       redirects.push({
