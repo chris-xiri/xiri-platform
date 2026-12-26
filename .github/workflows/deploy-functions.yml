@@ -1,0 +1,69 @@
+name: Deploy Firebase Functions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/functions/**"
+      - "packages/shared/**"
+      - "firebase.json"
+      - ".firebaserc"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Firebase deploy --only target (e.g. functions or functions:createAuditLead,functions:onAuditSubmitted,functions:processMailQueue)"
+        required: false
+        default: "functions"
+        type: string
+
+concurrency:
+  group: deploy-firebase-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy Functions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify FIREBASE_SERVICE_ACCOUNT secret is configured
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA_KEY" ]; then
+            echo "::error::Missing repository secret FIREBASE_SERVICE_ACCOUNT. Add your GCP service account JSON key under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build @xiri/functions
+        run: npm run build -w @xiri/functions
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+
+      - name: Deploy Firebase Functions
+        env:
+          DEPLOY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'functions' }}
+        run: |
+          echo "Deploying target: $DEPLOY_ONLY"
+          npx firebase deploy \
+            --project xiri-facility-solutions \
+            --only "$DEPLOY_ONLY" \
+            --non-interactive
