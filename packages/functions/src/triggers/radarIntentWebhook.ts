@@ -35,6 +35,9 @@ import {
     sendApprovedDraft,
     dismissDraft,
     regenerateDraft,
+    isSenderExplicitlyIgnored,
+    isKnownVendorEmail,
+    ignoreSenderFromDraft,
     CHAT_APPROVAL_ENDPOINT,
     type EmailDraftRecord,
     type DraftTriageInfo,
@@ -609,6 +612,14 @@ export const inboundReplyWebhook = onRequest({
 
         const email = resolved.email;
 
+        // 0. Hard ignore check ($0 LLM cost) — skip senders/domains Chris previously marked as vendor / not a prospect
+        const ignoredCheck = await isSenderExplicitlyIgnored(email.senderEmail);
+        if (ignoredCheck.ignored) {
+            logger.info(`[InboundReply] Ignored sender ${email.senderEmail} (scope=${ignoredCheck.scope}, reason=${ignoredCheck.reason}) — skipping.`);
+            res.status(200).json({ ok: true, skipped: "ignored_sender", scope: ignoredCheck.scope });
+            return;
+        }
+
         // Deduplicate retries by resendEmailId or inboundMessageId
         if (email.resendEmailId) {
             const dupSnap = await db.collection("email_drafts")
@@ -633,6 +644,17 @@ export const inboundReplyWebhook = onRequest({
         }
 
         const crmMatch = await matchSenderToCrm(email.senderEmail);
+
+        // If not a Sales CRM prospect, check if sender is a known supply-side vendor/contractor ($0 LLM cost)
+        if (!crmMatch.matched) {
+            const vendorCheck = await isKnownVendorEmail(email.senderEmail);
+            if (vendorCheck.isVendor) {
+                logger.info(`[InboundReply] Known vendor ${email.senderEmail} (${vendorCheck.vendorName || vendorCheck.vendorId}) — skipping sales SDR triage.`);
+                res.status(200).json({ ok: true, skipped: "known_vendor", vendorId: vendorCheck.vendorId });
+                return;
+            }
+        }
+
         const contactName = crmMatch.contactName || email.senderDisplayName || "Contact";
 
         // Log raw inbound reply in CRM timeline if matched
@@ -667,7 +689,11 @@ export const inboundReplyWebhook = onRequest({
         let draftId: string | null = null;
         let chatDeliveryMode: "chat_app" | "webhook" | undefined;
 
-        if (triage.isHotLead || triage.action === "hand_off_to_human") {
+        const isNonProspect =
+            triage.action === "ignore_non_prospect" ||
+            triage.intent === "non_prospect_vendor";
+
+        if (!isNonProspect && (triage.isHotLead || triage.action === "hand_off_to_human")) {
             const handoff = await executeHumanHandoff({
                 leadId: crmMatch.companyId,
                 contactId: crmMatch.contactId,
@@ -978,6 +1004,15 @@ export const googleChatSdrApproval = onRequest({
             } else if (action === "dismiss") {
                 updatedDraft = await dismissDraft(draftId, `Google Chat (${actor})`);
                 noteText = "🗑️ Draft dismissed";
+            } else if (action === "ignore_sender" || action === "ignore_domain") {
+                const resIgnore = await ignoreSenderFromDraft({
+                    draftId,
+                    scope: action === "ignore_domain" ? "domain" : "email",
+                    reason: "vendor_or_not_prospect",
+                    actor: `Google Chat (${actor})`,
+                });
+                updatedDraft = resIgnore.draft;
+                noteText = `🚫 Ignored ${resIgnore.ignoredKey} — won't triage or add to CRM`;
             } else if (action === "regenerate") {
                 updatedDraft = await regenerateDraft({
                     draftId,
@@ -1014,7 +1049,7 @@ export const googleChatSdrApproval = onRequest({
             return;
         }
 
-        // 3. @Mention commands inside Google Chat (`pending` or `revise <instructions>`)
+        // 3. @Mention commands inside Google Chat (`pending`, `revise <instructions>`, `ignore [domain]`)
         if (eventType === "MESSAGE") {
             const rawText: string =
                 event.message?.argumentText ||
@@ -1023,6 +1058,43 @@ export const googleChatSdrApproval = onRequest({
                 event.chat?.messagePayload?.message?.text ||
                 "";
             const cleaned = rawText.replace(/^@\S+\s*/, "").trim();
+
+            if (/^ignore\b/i.test(cleaned)) {
+                const wantsDomain = /\bdomain\b/i.test(cleaned);
+                const pendingSnap = await db.collection("email_drafts")
+                    .where("status", "==", "pending_approval")
+                    .limit(10)
+                    .get();
+
+                if (pendingSnap.empty) {
+                    const msg = { text: "No pending SDR reply drafts to ignore right now." };
+                    res.status(200).json(isWorkspaceAddon
+                        ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg } } } }
+                        : msg);
+                    return;
+                }
+
+                const latestDoc = pendingSnap.docs.sort((a, b) => {
+                    const ta = a.data().createdAt?.toDate?.()?.getTime() || 0;
+                    const tb = b.data().createdAt?.toDate?.()?.getTime() || 0;
+                    return tb - ta;
+                })[0];
+
+                const resIgnore = await ignoreSenderFromDraft({
+                    draftId: latestDoc.id,
+                    scope: wantsDomain ? "domain" : "email",
+                    reason: "vendor_or_not_prospect",
+                    actor: `Google Chat (${actor})`,
+                });
+
+                const msg = {
+                    text: `🚫 Ignored *${resIgnore.ignoredKey}* (${resIgnore.draft.businessName}). Future emails from them will be skipped automatically and won't be added to CRM.`,
+                };
+                res.status(200).json(isWorkspaceAddon
+                    ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg } } } }
+                    : msg);
+                return;
+            }
 
             if (/^revise\b/i.test(cleaned)) {
                 const instructions = cleaned.replace(/^revise\s*:?\s*/i, "").trim();
@@ -1150,6 +1222,34 @@ export const dismissEmailDraft = onCall({
     const actor = request.auth.token?.email || request.auth.uid;
     await dismissDraft(draftId, `CRM (${actor})`);
     return { ok: true, draftId };
+});
+
+export const ignoreEmailSender = onCall({
+    cors: DASHBOARD_CORS,
+    timeoutSeconds: 30,
+}, async (request) => {
+    if (!request.auth) {
+        throw new HttpsError("unauthenticated", "Authentication required to ignore senders.");
+    }
+    const { draftId, scope, reason } = request.data || {};
+    if (!draftId) {
+        throw new HttpsError("invalid-argument", "draftId is required.");
+    }
+
+    const actor = request.auth.token?.email || request.auth.uid;
+    const resIgnore = await ignoreSenderFromDraft({
+        draftId,
+        scope: scope === "domain" ? "domain" : "email",
+        reason: typeof reason === "string" && reason.trim() ? reason.trim() : "vendor_or_not_prospect",
+        actor: `CRM (${actor})`,
+    });
+
+    return {
+        ok: true,
+        draftId,
+        ignoredKey: resIgnore.ignoredKey,
+        scope: resIgnore.effectiveScope,
+    };
 });
 
 export const regenerateEmailDraft = onCall({

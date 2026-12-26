@@ -20,11 +20,18 @@ import {
     MessageSquareReply,
     ChevronDown,
     ChevronUp,
+    Ban,
 } from 'lucide-react';
+
+const FREE_WEBMAIL_DOMAINS = new Set([
+    'gmail.com', 'googlemail.com', 'yahoo.com', 'ymail.com', 'outlook.com',
+    'hotmail.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'mac.com',
+    'aol.com', 'protonmail.com', 'proton.me', 'comcast.net', 'verizon.net', 'optonline.net',
+]);
 
 interface EmailDraftDoc {
     id: string;
-    status: 'pending_approval' | 'sending' | 'sent' | 'dismissed' | 'failed';
+    status: 'pending_approval' | 'sending' | 'sent' | 'dismissed' | 'ignored' | 'failed';
     companyId?: string | null;
     crmMatched?: boolean;
     businessName: string;
@@ -67,7 +74,7 @@ export default function PendingReplyDraftsCard({
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [edits, setEdits] = useState<Record<string, { subject: string; body: string; instructions: string }>>({});
     const [busyId, setBusyId] = useState<string | null>(null);
-    const [busyAction, setBusyAction] = useState<'send' | 'regen' | 'dismiss' | null>(null);
+    const [busyAction, setBusyAction] = useState<'send' | 'regen' | 'dismiss' | 'ignore' | 'ignore_domain' | null>(null);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -208,6 +215,33 @@ export default function PendingReplyDraftsCard({
         }
     };
 
+    const handleIgnoreSender = async (draft: EmailDraftDoc, scope: 'email' | 'domain') => {
+        setBusyId(draft.id);
+        setBusyAction(scope === 'domain' ? 'ignore_domain' : 'ignore');
+        try {
+            const fn = httpsCallable(functions, 'ignoreEmailSender');
+            const res = await fn({
+                draftId: draft.id,
+                scope,
+                reason: 'vendor_or_not_prospect',
+            });
+            const data = res.data as { ignoredKey?: string };
+            toast({
+                title: `Ignored ${data.ignoredKey || draft.recipientEmail}`,
+                description: "Won't be added to Sales CRM or triaged again.",
+            });
+        } catch (err: any) {
+            toast({
+                title: 'Could not ignore sender',
+                description: err?.message || String(err),
+                variant: 'destructive',
+            });
+        } finally {
+            setBusyId(null);
+            setBusyAction(null);
+        }
+    };
+
     return (
         <Card className="border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-sm">
             <CardHeader className="pb-2">
@@ -228,6 +262,8 @@ export default function PendingReplyDraftsCard({
                     const isExpanded = expandedId === draft.id || (!compact && drafts.length === 1);
                     const isBusy = busyId === draft.id;
                     const form = edits[draft.id] || { subject: draft.subject, body: draft.body, instructions: '' };
+                    const senderDomain = (draft.recipientEmail || '').split('@')[1]?.toLowerCase() || '';
+                    const canIgnoreDomain = Boolean(senderDomain) && !FREE_WEBMAIL_DOMAINS.has(senderDomain);
 
                     return (
                         <div
@@ -357,21 +393,55 @@ export default function PendingReplyDraftsCard({
                                     </div>
 
                                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-8 text-xs text-muted-foreground hover:text-destructive gap-1.5"
-                                            disabled={isBusy}
-                                            onClick={() => handleDismiss(draft)}
-                                        >
-                                            {isBusy && busyAction === 'dismiss' ? (
-                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                            ) : (
-                                                <Trash2 className="w-3.5 h-3.5" />
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="h-8 text-xs text-amber-800 border-amber-300 hover:bg-amber-50 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-amber-950/40 gap-1.5"
+                                                disabled={isBusy}
+                                                onClick={() => handleIgnoreSender(draft, 'email')}
+                                                title="Never triage or add this sender to Sales CRM (e.g. vendor / not a prospect)"
+                                            >
+                                                {isBusy && busyAction === 'ignore' ? (
+                                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                ) : (
+                                                    <Ban className="w-3.5 h-3.5" />
+                                                )}
+                                                Ignore Sender (Vendor / Not Prospect)
+                                            </Button>
+                                            {canIgnoreDomain && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 text-xs text-muted-foreground hover:text-amber-800 gap-1"
+                                                    disabled={isBusy}
+                                                    onClick={() => handleIgnoreSender(draft, 'domain')}
+                                                    title={`Ignore all future emails from @${senderDomain}`}
+                                                >
+                                                    {isBusy && busyAction === 'ignore_domain' && (
+                                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                                    )}
+                                                    Ignore @{senderDomain}
+                                                </Button>
                                             )}
-                                            Dismiss
-                                        </Button>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-8 text-xs text-muted-foreground hover:text-destructive gap-1.5"
+                                                disabled={isBusy}
+                                                onClick={() => handleDismiss(draft)}
+                                            >
+                                                {isBusy && busyAction === 'dismiss' ? (
+                                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                ) : (
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                )}
+                                                Dismiss
+                                            </Button>
+                                        </div>
                                         <Button
                                             type="button"
                                             size="sm"

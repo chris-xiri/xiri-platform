@@ -104,6 +104,9 @@ service cloud.firestore {
     match /email_drafts/{draftId} {
       allow read, write: if isAuthenticated();
     }
+    match /sdr_ignored_senders/{senderId} {
+      allow read, write: if isAuthenticated();
+    }
     match /email_campaign_stats/{statId} {
       allow read, write: if isAuthenticated();
     }

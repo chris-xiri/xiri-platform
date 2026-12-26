@@ -173,6 +173,7 @@ export {
     approveEmailDraft,
     dismissEmailDraft,
     regenerateEmailDraft,
+    ignoreEmailSender,
 } from "./triggers/radarIntentWebhook";
 
 // ── Email Engagement Digest (scheduled + onCall) ──

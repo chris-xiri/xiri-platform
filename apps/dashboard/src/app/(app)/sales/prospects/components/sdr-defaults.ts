@@ -88,6 +88,7 @@ A human handoff is NOT required if:
 - Auto-responder / Out of Office ("I am out of office until Monday")
 - Hard negative / Unsubscribe ("Please remove us", "Not interested", "Stop emailing")
 - Spam or delivery bounce
+- Vendor, cleaning contractor/subcontractor (quoting a job, sending COI/W-9/onboarding docs, replying to an RFQ), SaaS/marketing sales pitch TO XIRI, invoice/receipt, or automated newsletter (NOT a prospective dental/facility client)
 
 LEAD CONTEXT:
 - Practice: {{businessName}}
@@ -98,11 +99,11 @@ LEAD CONTEXT:
 
 Return ONLY valid JSON:
 {
-  "intent": "positive_interest" | "question_pricing" | "question_scope" | "out_of_office" | "negative_not_interested" | "negative_unsubscribe" | "ambiguous",
+  "intent": "positive_interest" | "question_pricing" | "question_scope" | "out_of_office" | "negative_not_interested" | "negative_unsubscribe" | "non_prospect_vendor" | "ambiguous",
   "isHotLead": boolean,
   "confidence": number (0 to 1),
   "summary": "1-sentence executive summary of what the prospect said/did",
-  "action": "hand_off_to_human" | "continue_drip" | "suppress_contact"
+  "action": "hand_off_to_human" | "continue_drip" | "suppress_contact" | "ignore_non_prospect"
 }`;
 
 export const DEFAULT_UI_SDR_REPLY_WRITER_PROMPT = `You are Chris Leung, founder of XIRI Facility Solutions (serving private dental & orthodontic offices across Long Island, NYC 5 Boroughs, Yonkers, and Westchester).

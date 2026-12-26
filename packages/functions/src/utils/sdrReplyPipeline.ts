@@ -28,13 +28,13 @@ export interface DraftTriageInfo {
     isHotLead: boolean;
     confidence: number;
     summary: string;
-    action: "hand_off_to_human" | "continue_drip" | "suppress_contact";
+    action: "hand_off_to_human" | "continue_drip" | "suppress_contact" | "ignore_non_prospect";
     modelUsed?: string;
 }
 
 export interface EmailDraftRecord {
     id: string;
-    status: "pending_approval" | "sending" | "sent" | "dismissed" | "failed";
+    status: "pending_approval" | "sending" | "sent" | "dismissed" | "ignored" | "failed";
     companyId: string | null;
     contactId: string | null;
     crmMatched: boolean;
@@ -66,6 +66,8 @@ export interface EmailDraftRecord {
     resendSentId?: string | null;
     dismissedAt?: any;
     dismissedBy?: string | null;
+    ignoreScope?: "email" | "domain" | null;
+    ignoreReason?: string | null;
     error?: string | null;
 }
 
@@ -308,6 +310,10 @@ export function buildApprovalChatCard(
         sending: { title: "⏳ Sending Reply...", subtitlePrefix: "Sending via Resend" },
         sent: { title: "✅ Reply Approved & Sent", subtitlePrefix: `Sent${draft.sentBy ? ` by ${draft.sentBy}` : ""}` },
         dismissed: { title: "🗑️ Reply Draft Dismissed", subtitlePrefix: `Dismissed${draft.dismissedBy ? ` by ${draft.dismissedBy}` : ""}` },
+        ignored: {
+            title: "🚫 Sender Ignored (Not a Prospect)",
+            subtitlePrefix: `Added to ignore list${draft.dismissedBy ? ` by ${draft.dismissedBy}` : ""} — won't triage or add to CRM`,
+        },
         failed: { title: "⚠️ Reply Send Failed", subtitlePrefix: draft.error || "Check logs" },
     };
 
@@ -408,6 +414,18 @@ export function buildApprovalChatCard(
                     },
                 },
                 {
+                    text: "🚫 Ignore (Vendor / Not Prospect)",
+                    onClick: {
+                        action: {
+                            function: CHAT_APPROVAL_ENDPOINT,
+                            parameters: [
+                                { key: "action", value: "ignore_sender" },
+                                { key: "draftId", value: draft.id },
+                            ],
+                        },
+                    },
+                },
+                {
                     text: "🗑️ Dismiss",
                     onClick: {
                         action: {
@@ -423,14 +441,14 @@ export function buildApprovalChatCard(
         }
 
         buttons.push({
-            text: options.interactive ? "Open in CRM" : "✅ Review, Edit & Send in CRM",
+            text: options.interactive ? "Open in CRM" : "✅ Review, Send or Ignore in CRM",
             onClick: { openLink: { url: crmUrl } },
         });
 
         sections.push({
             widgets: [{ buttonList: { buttons } }],
         });
-    } else if (draft.companyId) {
+    } else if (draft.companyId && draft.status !== "ignored") {
         sections.push({
             widgets: [{
                 buttonList: {
@@ -768,3 +786,157 @@ export async function regenerateDraft(params: {
     await draftRef.update(updates);
     return { ...existing, ...updates };
 }
+
+const FREE_WEBMAIL_DOMAINS = new Set([
+    "gmail.com",
+    "googlemail.com",
+    "yahoo.com",
+    "ymail.com",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "msn.com",
+    "icloud.com",
+    "me.com",
+    "mac.com",
+    "aol.com",
+    "protonmail.com",
+    "proton.me",
+    "comcast.net",
+    "verizon.net",
+    "optonline.net",
+]);
+
+function encodeIgnoreDocId(value: string): string {
+    return value.trim().toLowerCase().replace(/\//g, "_");
+}
+
+/**
+ * 7. Check whether an email or its business domain has been explicitly ignored
+ *    (stored in `sdr_ignored_senders`). Runs BEFORE Gemini ($0 LLM cost).
+ */
+export async function isSenderExplicitlyIgnored(
+    senderEmail: string,
+): Promise<{ ignored: boolean; scope?: "email" | "domain"; reason?: string }> {
+    const normalized = senderEmail.trim().toLowerCase();
+    if (!normalized) return { ignored: false };
+
+    const domain = normalized.split("@")[1] || "";
+    const emailRef = db.collection("sdr_ignored_senders").doc(encodeIgnoreDocId(normalized));
+    const domainRef =
+        domain && !FREE_WEBMAIL_DOMAINS.has(domain)
+            ? db.collection("sdr_ignored_senders").doc(`domain:${encodeIgnoreDocId(domain)}`)
+            : null;
+
+    const [emailSnap, domainSnap] = await Promise.all([
+        emailRef.get().catch(() => null),
+        domainRef ? domainRef.get().catch(() => null) : Promise.resolve(null),
+    ]);
+
+    if (emailSnap?.exists) {
+        return { ignored: true, scope: "email", reason: emailSnap.data()?.reason || "ignored" };
+    }
+    if (domainSnap?.exists) {
+        return { ignored: true, scope: "domain", reason: domainSnap.data()?.reason || "ignored_domain" };
+    }
+    return { ignored: false };
+}
+
+/**
+ * 8. Check whether an unmatched inbound email belongs to an existing supply-side vendor/contractor
+ *    so vendor emails are never triaged as sales prospects or added to the Sales CRM.
+ */
+export async function isKnownVendorEmail(
+    senderEmail: string,
+): Promise<{ isVendor: boolean; vendorId?: string; vendorName?: string }> {
+    const normalized = senderEmail.trim().toLowerCase();
+    if (!normalized) return { isVendor: false };
+
+    const [byEmail, byContactEmail] = await Promise.all([
+        db.collection("vendors").where("email", "==", normalized).limit(1).get().catch(() => null),
+        db.collection("vendors").where("contactEmail", "==", normalized).limit(1).get().catch(() => null),
+    ]);
+
+    const doc = byEmail && !byEmail.empty
+        ? byEmail.docs[0]
+        : (byContactEmail && !byContactEmail.empty ? byContactEmail.docs[0] : null);
+
+    if (!doc) return { isVendor: false };
+    const data = doc.data();
+    return {
+        isVendor: true,
+        vendorId: doc.id,
+        vendorName: data.businessName || data.companyName || data.name || normalized,
+    };
+}
+
+/**
+ * 9. Permanently ignore a sender (or their non-webmail domain) from future SDR triage
+ *    and close the pending draft without adding them to the Sales CRM.
+ */
+export async function ignoreSenderFromDraft(params: {
+    draftId: string;
+    scope?: "email" | "domain";
+    reason?: string;
+    actor: string;
+}): Promise<{ draft: EmailDraftRecord; ignoredKey: string; effectiveScope: "email" | "domain" }> {
+    const draftRef = db.collection("email_drafts").doc(params.draftId);
+    const snap = await draftRef.get();
+    if (!snap.exists) {
+        throw new Error(`Draft ${params.draftId} not found.`);
+    }
+
+    const existing = { id: snap.id, ...snap.data() } as EmailDraftRecord;
+    const normalizedEmail = (existing.recipientEmail || "").trim().toLowerCase();
+    if (!normalizedEmail) {
+        throw new Error("Draft has no sender email to ignore.");
+    }
+
+    const domain = normalizedEmail.split("@")[1] || "";
+    const wantsDomain = params.scope === "domain" && Boolean(domain) && !FREE_WEBMAIL_DOMAINS.has(domain);
+    const effectiveScope: "email" | "domain" = wantsDomain ? "domain" : "email";
+    const docId = effectiveScope === "domain"
+        ? `domain:${encodeIgnoreDocId(domain)}`
+        : encodeIgnoreDocId(normalizedEmail);
+
+    const now = new Date();
+    const reason = params.reason || "vendor_or_not_prospect";
+
+    await db.collection("sdr_ignored_senders").doc(docId).set({
+        email: normalizedEmail,
+        domain: domain || null,
+        scope: effectiveScope,
+        reason,
+        businessName: existing.businessName || null,
+        contactName: existing.contactName || null,
+        sourceDraftId: existing.id,
+        addedBy: params.actor,
+        createdAt: now,
+        updatedAt: now,
+    }, { merge: true });
+
+    const nextStatus = existing.status === "sent" ? "sent" : ("ignored" as const);
+    await draftRef.update({
+        status: nextStatus,
+        dismissedAt: now,
+        dismissedBy: params.actor,
+        ignoreScope: effectiveScope,
+        ignoreReason: reason,
+        updatedAt: now,
+    });
+
+    return {
+        draft: {
+            ...existing,
+            status: nextStatus,
+            dismissedAt: now,
+            dismissedBy: params.actor,
+            ignoreScope: effectiveScope,
+            ignoreReason: reason,
+            updatedAt: now,
+        },
+        ignoredKey: effectiveScope === "domain" ? `@${domain}` : normalizedEmail,
+        effectiveScope,
+    };
+}
+
