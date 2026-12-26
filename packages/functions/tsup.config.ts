@@ -7,7 +7,7 @@ export default defineConfig({
     format: ['cjs'],
     outDir: 'lib',
     clean: true,
-    noExternal: ['@xiri/shared'],
+    noExternal: ['@xiri/shared', '@xiri-facility-solutions/shared'],
     target: 'node18',
     sourcemap: true,
     bundle: true,
