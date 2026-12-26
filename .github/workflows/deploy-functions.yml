@@ -7,14 +7,15 @@ on:
     paths:
       - "packages/functions/**"
       - "packages/shared/**"
+      - "firestore.rules"
       - "firebase.json"
       - ".firebaserc"
   workflow_dispatch:
     inputs:
       only:
-        description: "Firebase deploy --only target (e.g. functions or functions:createAuditLead,functions:onAuditSubmitted,functions:processMailQueue)"
+        description: "Firebase deploy --only target (e.g. functions,firestore:rules or functions:generateContractorRfq)"
         required: false
-        default: "functions"
+        default: "functions,firestore:rules"
         type: string
 
 concurrency:
@@ -61,9 +62,9 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           create_credentials_file: true
 
-      - name: Deploy Firebase Functions
+      - name: Deploy Firebase Functions & Firestore Rules
         env:
-          DEPLOY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'functions' }}
+          DEPLOY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'functions,firestore:rules' }}
         run: |
           echo "Deploying target: $DEPLOY_ONLY"
           npx firebase deploy \

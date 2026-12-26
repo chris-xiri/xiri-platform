@@ -201,7 +201,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
 
     const showClientsNav = canAccess('sales/crm', profile.roles) || canAccess('operations/contracts', profile.roles);
-    const showContractorsNav = canAccess('supply/recruitment', profile.roles);
+    const showContractorsNav = canAccess('supply/recruitment', profile.roles) || canAccess('supply/quote-requests', profile.roles);
     const showOpsNav = canAccess('operations/work-orders', profile.roles) || canAccess('operations/nfc-zones', profile.roles) || canAccess('sales/quotes', profile.roles) || canAccess('operations/contracts', profile.roles);
     const showFinanceNav = canAccess('accounting/invoices', profile.roles);
     const showAdminNav = canAccess('admin/settings', profile.roles);
@@ -225,6 +225,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             show: showContractorsNav,
             items: [
                 { label: 'Pipeline', href: '/supply/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+                ...(canAccess('supply/quote-requests', profile.roles) ? [{ label: 'Quote Requests', href: '/supply/quote-requests', icon: <Mail className="w-4 h-4" /> }] : []),
                 ...(canAccess('accounting/vendor-remittances', profile.roles) ? [{ label: 'Payments', href: '/accounting/vendor-remittances', icon: <DollarSign className="w-4 h-4" /> }] : []),
             ],
         },

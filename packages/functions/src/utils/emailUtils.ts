@@ -419,6 +419,10 @@ export interface SendEmailOptions {
     attachments?: any[];
     /** Omit the centered logo header (recommended for 1-to-1 cold lead outreach). */
     skipHeader?: boolean;
+    /** Optional reply-to address override (defaults to chris@xiri.ai). */
+    replyTo?: string;
+    /** Additional Resend tags for webhook correlation (e.g. rfqId). */
+    extraTags?: { name: string; value: string }[];
 }
 
 export async function sendEmail(
@@ -467,6 +471,11 @@ export async function sendEmail(
         // contactId tag enables webhook resolution without a secondary DB fetch
         if (resolvedContactId) tags.push({ name: 'contactId', value: resolvedContactId });
         if (options?.variantId) tags.push({ name: 'variantId', value: options.variantId });
+        if (options?.extraTags?.length) {
+            for (const tag of options.extraTags) {
+                if (tag?.name && tag?.value) tags.push(tag);
+            }
+        }
 
         // Build Resend List-Unsubscribe header for one-click unsubscribe
         const headers: Record<string, string> = {};
@@ -479,7 +488,7 @@ export async function sendEmail(
 
         const { data, error } = await getResendClient().emails.send({
             from: from || 'XIRI Facility Solutions <onboarding@xiri.ai>',
-            replyTo: 'chris@xiri.ai',
+            replyTo: options?.replyTo || 'chris@xiri.ai',
             to,
             subject,
             html: htmlWithFooter,

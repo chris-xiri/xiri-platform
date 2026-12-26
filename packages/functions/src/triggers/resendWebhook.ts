@@ -147,6 +147,7 @@ export const resendWebhook = onRequest({
         let tagContactId: string | null = null;
         let tagTemplateId: string | null = null;
         let tagVariantId: string | null = null;
+        let tagRfqId: string | null = null;
 
         if (tags) {
             const getTag = (key: string): string | null => {
@@ -164,6 +165,7 @@ export const resendWebhook = onRequest({
             tagContactId = getTag('contactId');
             tagTemplateId = getTag('templateId');
             tagVariantId = getTag('variantId');
+            tagRfqId = getTag('rfqId');
             if (vendorId) {
                 entityId = vendorId;
                 entityType = 'vendor';
@@ -294,6 +296,63 @@ export const resendWebhook = onRequest({
         }
 
         await db.collection(activitiesCollection).add(activityData);
+
+        // ─── Sync Contractor RFQ recipient status when tagged with rfqId ───
+        if (entityType === 'vendor' && tagRfqId && !isUnsubscribeClick) {
+            try {
+                const rfqRef = db.collection('contractor_rfqs').doc(tagRfqId);
+                await db.runTransaction(async (tx) => {
+                    const rfqSnap = await tx.get(rfqRef);
+                    if (!rfqSnap.exists) return;
+                    const rfqData = rfqSnap.data() || {};
+                    const recipients: any[] = Array.isArray(rfqData.recipients) ? [...rfqData.recipients] : [];
+                    const idx = recipients.findIndex((r) => r.vendorId === entityId);
+                    if (idx === -1) return;
+
+                    const statusPriority: Record<string, number> = {
+                        pending: 0,
+                        sent: 1,
+                        delivered: 2,
+                        opened: 3,
+                        clicked: 4,
+                    };
+
+                    const mappedStatus =
+                        effectiveMapping.deliveryStatus === 'spam'
+                            ? 'bounced'
+                            : effectiveMapping.deliveryStatus;
+                    const prevStatus = recipients[idx].deliveryStatus || 'sent';
+                    const isFailure = mappedStatus === 'bounced' || mappedStatus === 'failed';
+                    const shouldUpdate =
+                        isFailure ||
+                        (statusPriority[mappedStatus] ?? 0) >= (statusPriority[prevStatus] ?? 0);
+
+                    if (shouldUpdate) {
+                        recipients[idx] = {
+                            ...recipients[idx],
+                            deliveryStatus: mappedStatus,
+                            lastEventAt: new Date().toISOString(),
+                        };
+                    }
+
+                    const deliveredCount = recipients.filter((r) =>
+                        ['delivered', 'opened', 'clicked'].includes(r.deliveryStatus)
+                    ).length;
+                    const openedCount = recipients.filter((r) =>
+                        ['opened', 'clicked'].includes(r.deliveryStatus)
+                    ).length;
+
+                    tx.update(rfqRef, {
+                        recipients,
+                        deliveredCount,
+                        openedCount,
+                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    });
+                });
+            } catch (rfqErr) {
+                logger.warn(`Resend webhook: failed to sync contractor_rfqs/${tagRfqId}:`, rfqErr);
+            }
+        }
 
         // ─── Update entity doc engagement cache ───
         // Resolve the correct collection for leads (companies first, then leads)

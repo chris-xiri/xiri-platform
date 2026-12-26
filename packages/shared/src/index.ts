@@ -8,6 +8,7 @@ export * from "./proposalDefaults";
 export * from "./taxRates";
 export * from "./pseo-types";
 export * from "./rfp-bid-analyzer";
+export * from "./contractor-rfq";
 
 // --- SHARED DOMAIN TYPES ---
 

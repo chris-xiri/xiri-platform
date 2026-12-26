@@ -177,3 +177,12 @@ export {
     triggerDailyEngagementDigest,
 } from "./triggers/dailyEmailEngagementDigest";
 
+// ── Contractor Quote Requests / RFQ Blast (onCall) ──
+export {
+    generateContractorRfq,
+    translateContractorRfq,
+    listSuppressedVendorEmails,
+    sendContractorRfqBlast,
+} from "./functions/contractorRfq";
+
+

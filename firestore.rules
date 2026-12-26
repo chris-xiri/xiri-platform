@@ -173,6 +173,11 @@ service cloud.firestore {
       allow read, write: if isAuthenticated();
     }
 
+    // ── Contractor Quote Requests (RFQs) ──
+    match /contractor_rfqs/{rfqId} {
+      allow read, write: if isAuthenticated();
+    }
+
     // ════════════════════════════════════════════════════
     // PUBLIC COLLECTIONS (limited access for public site)
     // ════════════════════════════════════════════════════

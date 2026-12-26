@@ -18,6 +18,7 @@ const ACCESS_MAP: Record<string, string[]> = {
     'supply/recruitment': ['admin', 'recruiter', 'fsm', 'qa'],
     'supply/crm': ['admin', 'recruiter', 'fsm', 'qa'],
     'supply/dashboard': ['admin', 'recruiter', 'fsm', 'qa'],
+    'supply/quote-requests': ['admin', 'recruiter', 'fsm', 'sales', 'sales_exec', 'sales_mgr', 'qa'],
 
     // Operations (FSM)
     'operations/work-orders': ['admin', 'fsm', 'sales', 'sales_exec', 'sales_mgr', 'qa'],
