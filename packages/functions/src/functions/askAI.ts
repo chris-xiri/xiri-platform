@@ -8,9 +8,9 @@
  * Uses the existing GEMINI_API_KEY Firebase secret.
  */
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { GoogleGenerativeAI, Content } from "@google/generative-ai";
+import type { Content } from "@google/generative-ai";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 
 // ── Types ─────────────────────────────────────────────────────────
 
@@ -23,27 +23,6 @@ interface AskAIRequest {
     messages: ChatMessage[];
     pageUrl?: string;
     sessionId?: string;
-}
-
-// Request/response callable path prefers non-live models.
-// Use 3.5 Flash first, then fall back to older/other flash variants.
-const AI_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash", "gemini-1.5-flash"] as const;
-
-function delay(ms: number) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function isRetryableAiError(error: any): boolean {
-    const message = String(error?.message || "").toLowerCase();
-    return (
-        message.includes("429") ||
-        message.includes("quota") ||
-        message.includes("rate") ||
-        message.includes("resource_exhausted") ||
-        message.includes("unavailable") ||
-        message.includes("503") ||
-        message.includes("deadline")
-    );
 }
 
 // ── System Prompt ─────────────────────────────────────────────────
@@ -183,39 +162,16 @@ export const askAI = onCall({
     }));
 
     try {
-        const genAI = new GoogleGenerativeAI(apiKey);
-        let lastError: any = null;
-
-        for (const modelName of AI_MODELS) {
-            for (let attempt = 1; attempt <= 3; attempt++) {
-                try {
-                    const model = genAI.getGenerativeModel({
-                        model: resolveGeminiModel(modelName),
-                        systemInstruction: fullSystemPrompt,
-                        generationConfig: {
-                            temperature: 0.7,
-                            maxOutputTokens: 800,
-                            topP: 0.9,
-                        },
-                    });
-
-                    const result = await model.generateContent({ contents });
-                    const reply = result.response.text();
-                    if (reply && reply.trim()) {
-                        return { reply: reply.trim() };
-                    }
-                    throw new Error(`[askAI] Empty reply from model ${modelName}`);
-                } catch (error: any) {
-                    lastError = error;
-                    const retryable = isRetryableAiError(error);
-                    console.error(`[askAI] model=${modelName} attempt=${attempt} retryable=${retryable} error=${error?.message || error}`);
-                    if (!retryable || attempt === 3) break;
-                    await delay(250 * attempt);
-                }
-            }
-        }
-
-        throw lastError || new Error("No model could generate a response");
+        const { text: reply } = await generateGeminiText({
+            apiKey,
+            task: "fast",
+            contents,
+            systemInstruction: fullSystemPrompt,
+            maxOutputTokens: 1024,
+            retriesPerModel: 2,
+            logContext: "askAI",
+        });
+        return { reply: reply.trim() };
     } catch (error: any) {
         console.error("[askAI] Gemini error:", error.message);
         if (error.message?.includes("quota") || error.message?.includes("429") || error.message?.includes("resource_exhausted")) {

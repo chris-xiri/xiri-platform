@@ -1,10 +1,9 @@
 import { onCall } from "firebase-functions/v2/https";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { sendLeadChatNotification } from "../utils/leadChatWebhook";
 import { normalizeAttribution, formatAttributionSummary } from "../utils/attribution";
 import { db } from "../utils/firebase";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import {
     buildRfpDraft,
     normalizeBidExtraction,
@@ -92,8 +91,6 @@ export const parseRfpBrief = onCall({
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return { parsed: sanitizeRfpInput({}) };
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const prompt = `
 Extract janitorial RFP fields from this brief and return ONLY valid JSON.
 Use keys:
@@ -115,8 +112,13 @@ ${brief}
 `.trim();
 
     try {
-        const result = await model.generateContent(prompt);
-        const raw = result.response.text();
+        const { text: raw } = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "parseRfpBrief",
+        });
         const parsed = safeJsonParse<Partial<RfpInput>>(raw, {});
         return { parsed: sanitizeRfpInput(parsed) };
     } catch {
@@ -151,8 +153,6 @@ export const extractBidData = onCall({
         return { candidate: fallback, confidence: { overall: 0.35 } };
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const prompt = `
 Extract bid details from this janitorial proposal text. Return ONLY valid JSON with:
 - vendorName (string)
@@ -170,8 +170,13 @@ ${content}
 `.trim();
 
     try {
-        const result = await model.generateContent(prompt);
-        const raw = result.response.text();
+        const { text: raw } = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "extractBidData",
+        });
         const parsed = safeJsonParse<{ confidence?: Record<string, number> } & BidExtractionCandidate>(raw, {});
         const candidate = normalizeBidExtraction(parsed);
         const confidence = parsed.confidence ?? { overall: 0.65 };

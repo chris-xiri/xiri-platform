@@ -71,8 +71,8 @@ var init_firebase = __esm({
     db = admin.firestore();
     try {
       db.settings({ ignoreUndefinedProperties: true });
-    } catch (error24) {
-      console.log("Firestore settings usage note:", error24);
+    } catch (error26) {
+      console.log("Firestore settings usage note:", error26);
     }
   }
 });
@@ -17242,7 +17242,7 @@ var require_define_global_property = __commonJS({
     module2.exports = function(key, value) {
       try {
         defineProperty(globalThis2, key, { value, configurable: true, writable: true });
-      } catch (error24) {
+      } catch (error26) {
         globalThis2[key] = value;
       }
       return value;
@@ -17287,7 +17287,7 @@ var require_fails = __commonJS({
     module2.exports = function(exec) {
       try {
         return !!exec();
-      } catch (error24) {
+      } catch (error26) {
         return true;
       }
     };
@@ -17642,7 +17642,7 @@ var require_try_to_string = __commonJS({
     module2.exports = function(argument) {
       try {
         return $String(argument);
-      } catch (error24) {
+      } catch (error26) {
         return "Object";
       }
     };
@@ -17772,7 +17772,7 @@ var require_object_define_property = __commonJS({
       anObject(Attributes);
       if (IE8_DOM_DEFINE) try {
         return $defineProperty(O, P, Attributes);
-      } catch (error24) {
+      } catch (error26) {
       }
       if ("get" in Attributes || "set" in Attributes) throw new $TypeError("Accessors not supported");
       if ("value" in Attributes) O[P] = Attributes.value;
@@ -17997,7 +17997,7 @@ var require_make_built_in = __commonJS({
         if (options && hasOwn(options, "constructor") && options.constructor) {
           if (DESCRIPTORS) defineProperty(value, "prototype", { writable: false });
         } else if (value.prototype) value.prototype = void 0;
-      } catch (error24) {
+      } catch (error26) {
       }
       var state = enforceInternalState(value);
       if (!hasOwn(state, "source")) {
@@ -18031,7 +18031,7 @@ var require_define_built_in = __commonJS({
         try {
           if (!options.unsafe) delete O[key];
           else if (O[key]) simple = true;
-        } catch (error24) {
+        } catch (error26) {
         }
         if (simple) O[key] = value;
         else definePropertyModule.f(O, key, {
@@ -18075,7 +18075,7 @@ var require_classof = __commonJS({
     var tryGet = function(it, key) {
       try {
         return it[key];
-      } catch (error24) {
+      } catch (error26) {
       }
     };
     module2.exports = TO_STRING_TAG_SUPPORT ? classofRaw : function(it) {
@@ -18171,7 +18171,7 @@ var require_object_get_own_property_descriptor = __commonJS({
       P = toPropertyKey(P);
       if (IE8_DOM_DEFINE) try {
         return $getOwnPropertyDescriptor(O, P);
-      } catch (error24) {
+      } catch (error26) {
       }
       if (hasOwn(O, P)) return createPropertyDescriptor(!call(propertyIsEnumerableModule.f, O, P), O[P]);
     };
@@ -18492,7 +18492,7 @@ var require_function_uncurry_this_accessor = __commonJS({
     module2.exports = function(object, key, method) {
       try {
         return uncurryThis(aCallable(Object.getOwnPropertyDescriptor(object, key)[method]));
-      } catch (error24) {
+      } catch (error26) {
       }
     };
   }
@@ -18539,7 +18539,7 @@ var require_object_set_prototype_of = __commonJS({
         setter = uncurryThisAccessor(Object.prototype, "__proto__", "set");
         setter(test, []);
         CORRECT_SETTER = test instanceof Array;
-      } catch (error24) {
+      } catch (error26) {
       }
       return function setPrototypeOf(O, proto) {
         requireObjectCoercible(O);
@@ -18641,7 +18641,7 @@ var require_is_constructor = __commonJS({
       try {
         construct(noop, [], argument);
         return true;
-      } catch (error24) {
+      } catch (error26) {
         return false;
       }
     };
@@ -18655,7 +18655,7 @@ var require_is_constructor = __commonJS({
       }
       try {
         return INCORRECT_TO_STRING || !!exec(constructorRegExp, inspectSource(argument));
-      } catch (error24) {
+      } catch (error26) {
         return true;
       }
     };
@@ -18975,9 +18975,9 @@ var require_microtask = __commonJS({
         if (IS_NODE && (parent = process2.domain)) parent.exit();
         while (fn = queue.get()) try {
           fn();
-        } catch (error24) {
+        } catch (error26) {
           if (queue.head) notify();
-          throw error24;
+          throw error26;
         }
         if (parent) parent.enter();
       };
@@ -19023,7 +19023,7 @@ var require_host_report_errors = __commonJS({
     module2.exports = function(a2, b) {
       try {
         arguments.length === 1 ? console.error(a2) : console.error(a2, b);
-      } catch (error24) {
+      } catch (error26) {
       }
     };
   }
@@ -19036,8 +19036,8 @@ var require_perform = __commonJS({
     module2.exports = function(exec) {
       try {
         return { error: false, value: exec() };
-      } catch (error24) {
-        return { error: true, value: error24 };
+      } catch (error26) {
+        return { error: true, value: error26 };
       }
     };
   }
@@ -19208,9 +19208,9 @@ var require_es_promise_constructor = __commonJS({
             call(then, result, resolve3, reject);
           } else resolve3(result);
         } else reject(value);
-      } catch (error24) {
+      } catch (error26) {
         if (domain && !exited) domain.exit();
-        reject(error24);
+        reject(error26);
       }
     };
     var notify = function(state, isReject) {
@@ -19296,8 +19296,8 @@ var require_es_promise_constructor = __commonJS({
                 bind(internalResolve, wrapper, state),
                 bind(internalReject, wrapper, state)
               );
-            } catch (error24) {
-              internalReject(wrapper, error24, state);
+            } catch (error26) {
+              internalReject(wrapper, error26, state);
             }
           });
         } else {
@@ -19305,8 +19305,8 @@ var require_es_promise_constructor = __commonJS({
           state.state = FULFILLED;
           notify(state, false);
         }
-      } catch (error24) {
-        internalReject({ done: false }, error24, state);
+      } catch (error26) {
+        internalReject({ done: false }, error26, state);
       }
     };
     if (FORCED_PROMISE_CONSTRUCTOR) {
@@ -19317,8 +19317,8 @@ var require_es_promise_constructor = __commonJS({
         var state = getInternalPromiseState(this);
         try {
           executor(bind(internalResolve, state), bind(internalReject, state));
-        } catch (error24) {
-          internalReject(state, error24);
+        } catch (error26) {
+          internalReject(state, error26);
         }
       };
       PromisePrototype = PromiseConstructor.prototype;
@@ -19369,7 +19369,7 @@ var require_es_promise_constructor = __commonJS({
         }
         try {
           delete NativePromisePrototype.constructor;
-        } catch (error24) {
+        } catch (error26) {
         }
         if (setPrototypeOf) {
           setPrototypeOf(NativePromisePrototype, PromisePrototype);
@@ -19458,9 +19458,9 @@ var require_iterator_close = __commonJS({
           return value;
         }
         innerResult = call(innerResult, iterator);
-      } catch (error24) {
+      } catch (error26) {
         innerError = true;
-        innerResult = error24;
+        innerResult = error26;
       }
       if (kind === "throw") throw value;
       if (innerError) throw innerResult;
@@ -19529,8 +19529,8 @@ var require_iterate = __commonJS({
       while (!(step = call(next, iterator)).done) {
         try {
           result = callFn(step.value);
-        } catch (error24) {
-          iteratorClose(iterator, "throw", error24);
+        } catch (error26) {
+          iteratorClose(iterator, "throw", error26);
         }
         if (typeof result == "object" && result && isPrototypeOf(ResultPrototype, result)) return result;
       }
@@ -19562,14 +19562,14 @@ var require_check_correctness_of_iteration = __commonJS({
       Array.from(iteratorWithReturn, function() {
         throw 2;
       });
-    } catch (error24) {
+    } catch (error26) {
     }
     var called;
     var iteratorWithReturn;
     module2.exports = function(exec, SKIP_CLOSING) {
       try {
         if (!SKIP_CLOSING && !SAFE_CLOSING) return false;
-      } catch (error24) {
+      } catch (error26) {
         return false;
       }
       var ITERATION_SUPPORT = false;
@@ -19583,7 +19583,7 @@ var require_check_correctness_of_iteration = __commonJS({
           };
         };
         exec(object);
-      } catch (error24) {
+      } catch (error26) {
       }
       return ITERATION_SUPPORT;
     };
@@ -20568,7 +20568,7 @@ var require_object_create = __commonJS({
     var NullProtoObject = function() {
       try {
         activeXDocument = new ActiveXObject("htmlfile");
-      } catch (error24) {
+      } catch (error26) {
       }
       NullProtoObject = typeof document != "undefined" ? document.domain && activeXDocument ? NullProtoObjectViaActiveX(activeXDocument) : NullProtoObjectViaIFrame() : NullProtoObjectViaActiveX(activeXDocument);
       var length = enumBugKeys.length;
@@ -20843,7 +20843,7 @@ var require_regexp_flags_detection = __commonJS({
       var INDICES_SUPPORT = true;
       try {
         RegExp2(".", "d");
-      } catch (error24) {
+      } catch (error26) {
         INDICES_SUPPORT = false;
       }
       var O = {};
@@ -21177,7 +21177,7 @@ var require_correct_is_regexp_logic = __commonJS({
         try {
           regexp[MATCH2] = false;
           return "/./"[METHOD_NAME](regexp);
-        } catch (error24) {
+        } catch (error26) {
         }
       }
       return false;
@@ -21454,8 +21454,8 @@ var require_array_set_length = __commonJS({
       if (this !== void 0) return true;
       try {
         Object.defineProperty([], "length", { writable: false }).length = 1;
-      } catch (error24) {
-        return error24 instanceof TypeError;
+      } catch (error26) {
+        return error26 instanceof TypeError;
       }
     })();
     module2.exports = SILENT_ON_NON_WRITABLE_LENGTH_SET ? function(O, length) {
@@ -21862,7 +21862,7 @@ var require_es_function_name = __commonJS({
         get: function() {
           try {
             return regExpExec(nameRE, functionToString(this))[1];
-          } catch (error24) {
+          } catch (error26) {
             return "";
           }
         }
@@ -22265,7 +22265,7 @@ var require_web_dom_collections_for_each = __commonJS({
     var handlePrototype = function(CollectionPrototype) {
       if (CollectionPrototype && CollectionPrototype.forEach !== forEach) try {
         createNonEnumerableProperty(CollectionPrototype, "forEach", forEach);
-      } catch (error24) {
+      } catch (error26) {
         CollectionPrototype.forEach = forEach;
       }
     };
@@ -22362,8 +22362,8 @@ var require_call_with_safe_iteration_closing = __commonJS({
     module2.exports = function(iterator, fn, value, ENTRIES) {
       try {
         return ENTRIES ? fn(anObject(value)[0], value[1]) : fn(value);
-      } catch (error24) {
-        iteratorClose(iterator, "throw", error24);
+      } catch (error26) {
+        iteratorClose(iterator, "throw", error26);
       }
     };
   }
@@ -23504,7 +23504,7 @@ var require_es_array_iterator = __commonJS({
     addToUnscopables("entries");
     if (!IS_PURE && DESCRIPTORS && values.name !== "values") try {
       defineProperty(values, "name", { value: "values" });
-    } catch (error24) {
+    } catch (error26) {
     }
   }
 });
@@ -23526,14 +23526,14 @@ var require_web_dom_collections_iterator = __commonJS({
       if (CollectionPrototype) {
         if (CollectionPrototype[ITERATOR] !== ArrayValues) try {
           createNonEnumerableProperty(CollectionPrototype, ITERATOR, ArrayValues);
-        } catch (error24) {
+        } catch (error26) {
           CollectionPrototype[ITERATOR] = ArrayValues;
         }
         setToStringTag(CollectionPrototype, COLLECTION_NAME2, true);
         if (DOMIterables[COLLECTION_NAME2]) for (var METHOD_NAME in ArrayIteratorMethods) {
           if (CollectionPrototype[METHOD_NAME] !== ArrayIteratorMethods[METHOD_NAME]) try {
             createNonEnumerableProperty(CollectionPrototype, METHOD_NAME, ArrayIteratorMethods[METHOD_NAME]);
-          } catch (error24) {
+          } catch (error26) {
             CollectionPrototype[METHOD_NAME] = ArrayIteratorMethods[METHOD_NAME];
           }
         }
@@ -23559,7 +23559,7 @@ var require_object_get_own_property_names_external = __commonJS({
     var getWindowNames = function(it) {
       try {
         return $getOwnPropertyNames(it);
-      } catch (error24) {
+      } catch (error26) {
         return arraySlice(windowNames);
       }
     };
@@ -31428,8 +31428,8 @@ var require_lib = __commonJS({
                   image2.onload = function() {
                     resolve3(image2);
                   };
-                  image2.onerror = function(_event, _source, _lineno, _colno, error24) {
-                    reject(error24);
+                  image2.onerror = function(_event, _source, _lineno, _colno, error26) {
+                    reject(error26);
                   };
                   image2.src = src;
                 }));
@@ -39251,6 +39251,169 @@ var init_rfp_bid_analyzer = __esm({
   }
 });
 
+// ../shared/src/contractor-rfq.ts
+var RFQ_COUNTIES, COUNTY_META_MAP;
+var init_contractor_rfq = __esm({
+  "../shared/src/contractor-rfq.ts"() {
+    "use strict";
+    RFQ_COUNTIES = [
+      { value: "new_york", label: "Manhattan (New York County)", shortLabel: "Manhattan", region: "nyc" },
+      { value: "kings", label: "Brooklyn (Kings County)", shortLabel: "Brooklyn", region: "nyc" },
+      { value: "queens", label: "Queens (Queens County)", shortLabel: "Queens", region: "nyc" },
+      { value: "bronx", label: "Bronx (Bronx County)", shortLabel: "Bronx", region: "nyc" },
+      { value: "richmond", label: "Staten Island (Richmond Co.)", shortLabel: "Staten Island", region: "nyc" },
+      { value: "nassau", label: "Nassau County", shortLabel: "Nassau", region: "long_island" },
+      { value: "suffolk", label: "Suffolk County", shortLabel: "Suffolk", region: "long_island" },
+      { value: "westchester", label: "Westchester County", shortLabel: "Westchester", region: "hudson_valley" },
+      { value: "rockland", label: "Rockland County", shortLabel: "Rockland", region: "hudson_valley" },
+      { value: "orange", label: "Orange County", shortLabel: "Orange", region: "hudson_valley" },
+      { value: "dutchess", label: "Dutchess County", shortLabel: "Dutchess", region: "hudson_valley" },
+      { value: "bergen", label: "Bergen County, NJ", shortLabel: "Bergen, NJ", region: "nj" },
+      { value: "hudson", label: "Hudson County, NJ", shortLabel: "Hudson, NJ", region: "nj" },
+      { value: "essex", label: "Essex County, NJ", shortLabel: "Essex, NJ", region: "nj" },
+      { value: "passaic", label: "Passaic County, NJ", shortLabel: "Passaic, NJ", region: "nj" }
+    ];
+    COUNTY_META_MAP = new Map(
+      RFQ_COUNTIES.map((c) => [c.value, c])
+    );
+  }
+});
+
+// ../shared/src/gemini-models.ts
+function isActiveFreeGeminiModel(model) {
+  if (!model) return false;
+  return GEMINI_FREE_MODEL_SET.has(model.trim().toLowerCase());
+}
+function normalizeFreeGeminiModel(requested, task = "fast") {
+  const cleaned = (requested || "").trim().toLowerCase();
+  if (!cleaned || cleaned === "auto" || cleaned === "default") {
+    return GEMINI_TASK_CHAINS[task][0];
+  }
+  if (GEMINI_FREE_MODEL_SET.has(cleaned)) {
+    return cleaned;
+  }
+  if (LEGACY_GEMINI_MODEL_ALIASES[cleaned]) {
+    return LEGACY_GEMINI_MODEL_ALIASES[cleaned];
+  }
+  if (cleaned.includes("lite") || cleaned.includes("flash")) {
+    return "gemini-3.5-flash-lite";
+  }
+  if (cleaned.includes("pro") || cleaned.includes("ultra") || cleaned.includes("helium") || cleaned.includes("hydrogen") || cleaned.includes("carbon") || cleaned.includes("neon") || cleaned.includes("argon")) {
+    return "gemini-helium";
+  }
+  return GEMINI_TASK_CHAINS[task][0];
+}
+function getGeminiModelChain(options = {}) {
+  const task = options.task ?? "fast";
+  const env = options.env ?? (typeof process !== "undefined" ? process.env : void 0);
+  const ignoreLegacy = options.ignoreLegacyOverride ?? true;
+  const candidates = [];
+  const rawPreferred = (options.preferredModel || "").trim().toLowerCase();
+  if (rawPreferred && rawPreferred !== "auto" && rawPreferred !== "default") {
+    if (isActiveFreeGeminiModel(rawPreferred)) {
+      candidates.push(rawPreferred);
+    } else if (!ignoreLegacy) {
+      candidates.push(normalizeFreeGeminiModel(rawPreferred, task));
+    }
+  }
+  const taskEnvKey = task === "reasoning" ? "GEMINI_MODEL_REASONING" : "GEMINI_MODEL_FAST";
+  const rawTaskEnv = (env?.[taskEnvKey] || "").trim();
+  if (rawTaskEnv && rawTaskEnv.toLowerCase() !== "auto") {
+    candidates.push(normalizeFreeGeminiModel(rawTaskEnv, task));
+  }
+  const rawGlobalEnv = (env?.GEMINI_MODEL || "").trim();
+  if (rawGlobalEnv && rawGlobalEnv.toLowerCase() !== "auto") {
+    candidates.push(normalizeFreeGeminiModel(rawGlobalEnv, task));
+  }
+  for (const modelId of GEMINI_TASK_CHAINS[task]) {
+    candidates.push(modelId);
+  }
+  return Array.from(new Set(candidates));
+}
+var GEMINI_FREE_MODELS, GEMINI_FREE_MODEL_IDS, GEMINI_FREE_MODEL_SET, GEMINI_TASK_CHAINS, LEGACY_GEMINI_MODEL_ALIASES, GEMINI_MODEL_UI_OPTIONS;
+var init_gemini_models = __esm({
+  "../shared/src/gemini-models.ts"() {
+    "use strict";
+    GEMINI_FREE_MODELS = [
+      {
+        id: "gemini-3.5-flash-lite",
+        label: "Gemini 3.5 Flash-Lite (Fastest / Max Free Quota)",
+        tier: "fast",
+        description: "Highest throughput & lowest latency on the free tier. Default for scraping, classification, chat, extraction, and translations."
+      },
+      {
+        id: "gemini-helium",
+        label: "Gemini Helium (Best Free Intelligence)",
+        tier: "reasoning",
+        description: "Best reasoning & writing quality on the free tier. Default for RFP/PDF verification and sequence/SEO copywriting."
+      },
+      {
+        id: "gemini-3.8-flash",
+        label: "Gemini 3.8 Flash (Balanced Free Fallback)",
+        tier: "reasoning",
+        description: "Balanced free-tier fallback model with strong reasoning and fast response times."
+      },
+      {
+        id: "gemini-4-hydrogen",
+        label: "Gemini 4 Hydrogen (Previous-Gen Free Fallback)",
+        tier: "reasoning",
+        description: "Previous-gen Gemini 4 free-tier model kept as an additional fallback."
+      }
+    ];
+    GEMINI_FREE_MODEL_IDS = GEMINI_FREE_MODELS.map((m) => m.id);
+    GEMINI_FREE_MODEL_SET = new Set(
+      GEMINI_FREE_MODEL_IDS
+    );
+    GEMINI_TASK_CHAINS = {
+      fast: ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"],
+      reasoning: ["gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    };
+    LEGACY_GEMINI_MODEL_ALIASES = {
+      // Deprecated Flash / Lite models -> fast free tier
+      "gemini-1.0-flash": "gemini-3.5-flash-lite",
+      "gemini-1.5-flash": "gemini-3.5-flash-lite",
+      "gemini-2.0-flash": "gemini-3.5-flash-lite",
+      "gemini-2.0-flash-001": "gemini-3.5-flash-lite",
+      "gemini-2.0-flash-lite": "gemini-3.5-flash-lite",
+      "gemini-2.0-flash-lite-001": "gemini-3.5-flash-lite",
+      "gemini-2.5-flash": "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite": "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview": "gemini-3.5-flash-lite",
+      "gemini-3.5-flash": "gemini-3.5-flash-lite",
+      "gemini-3.6-flash": "gemini-3.8-flash",
+      "gemini-3.7-flash": "gemini-3.8-flash",
+      "flash": "gemini-3.5-flash-lite",
+      "fast": "gemini-3.5-flash-lite",
+      // Deprecated Pro / Paid-only models -> reasoning free tier
+      "gemini-1.0-pro": "gemini-helium",
+      "gemini-1.5-pro": "gemini-helium",
+      "gemini-2.0-pro": "gemini-helium",
+      "gemini-2.5-pro": "gemini-helium",
+      "gemini-pro": "gemini-helium",
+      "gemini-3-pro-preview": "gemini-helium",
+      "gemini-3.1-pro-preview": "gemini-helium",
+      "gemini-4-argon": "gemini-helium",
+      "gemini-4-carbon": "gemini-helium",
+      "gemini-4-neon": "gemini-helium",
+      "pro": "gemini-helium",
+      "reasoning": "gemini-helium"
+    };
+    GEMINI_MODEL_UI_OPTIONS = [
+      {
+        value: "auto",
+        label: "Auto (Recommended \u2014 Task Free-Tier Default)",
+        description: "Dynamically picks the best free-tier model for this task and falls back automatically on rate limits."
+      },
+      ...GEMINI_FREE_MODELS.map((m) => ({
+        value: m.id,
+        label: m.label,
+        description: m.description
+      }))
+    ];
+  }
+});
+
 // ../shared/src/index.ts
 function getFacilityPhrases(facilityType) {
   if (!facilityType) return FACILITY_PHRASE_MAP.other;
@@ -39349,6 +39512,8 @@ var init_src = __esm({
     init_taxRates();
     init_pseo_types();
     init_rfp_bid_analyzer();
+    init_contractor_rfq();
+    init_gemini_models();
     init_taxRates();
     FACILITY_TYPE_LABELS = {
       medical_urgent_care: "Urgent Care",
@@ -39531,66 +39696,179 @@ var init_src = __esm({
 // src/utils/gemini.ts
 var gemini_exports = {};
 __export(gemini_exports, {
-  resolveGeminiModel: () => resolveGeminiModel
+  GEMINI_FREE_MODELS: () => GEMINI_FREE_MODELS,
+  GEMINI_FREE_MODEL_IDS: () => GEMINI_FREE_MODEL_IDS,
+  GEMINI_TASK_CHAINS: () => GEMINI_TASK_CHAINS,
+  generateGeminiRest: () => generateGeminiRest,
+  generateGeminiText: () => generateGeminiText,
+  getGeminiModelChain: () => getGeminiModelChain,
+  isActiveFreeGeminiModel: () => isActiveFreeGeminiModel,
+  isFallbackableGeminiError: () => isFallbackableGeminiError,
+  normalizeFreeGeminiModel: () => normalizeFreeGeminiModel,
+  resolveGeminiModel: () => resolveGeminiModel,
+  withGeminiFallback: () => withGeminiFallback
 });
-function resolveGeminiModel(requestedModel) {
-  if (process.env.GEMINI_MODEL) {
-    return process.env.GEMINI_MODEL;
+function resolveGeminiModel(requestedModel, task = "fast") {
+  const chain = getGeminiModelChain({
+    task,
+    preferredModel: requestedModel,
+    ignoreLegacyOverride: false
+  });
+  const resolved = chain[0];
+  if (requestedModel && requestedModel.trim().toLowerCase() !== resolved) {
+    logger.debug(`[resolveGeminiModel] Mapped "${requestedModel}" -> "${resolved}" (task=${task})`);
   }
-  const cleanedName = requestedModel.toLowerCase().trim();
-  if (MODEL_MAPPING[cleanedName]) {
-    const targetModel = MODEL_MAPPING[cleanedName];
-    if (targetModel !== cleanedName) {
-      logger.debug(`[resolveGeminiModel] Mapped "${requestedModel}" -> "${targetModel}"`);
-    }
-    return targetModel;
-  }
-  if (cleanedName.includes("flash")) {
-    return "gemini-2.5-flash";
-  }
-  if (cleanedName.includes("pro") || cleanedName.includes("ultra")) {
-    return "gemini-2.5-pro";
-  }
-  return "gemini-2.5-flash";
+  return resolved;
 }
-var logger, MODEL_MAPPING;
+function isFallbackableGeminiError(error26) {
+  const err2 = error26;
+  const status = err2?.status ?? err2?.statusCode;
+  if (status === 429 || status === 404 || status === 500 || status === 503 || status === 504) {
+    return true;
+  }
+  const msg = String(err2?.message || error26 || "").toLowerCase();
+  return msg.includes("429") || msg.includes("404") || msg.includes("503") || msg.includes("500") || msg.includes("quota") || msg.includes("rate") || msg.includes("resource_exhausted") || msg.includes("unavailable") || msg.includes("overloaded") || msg.includes("deadline") || msg.includes("not found") || msg.includes("no longer available") || msg.includes("deprecated") || msg.includes("empty reply") || msg.includes("empty response");
+}
+function delay(ms) {
+  return new Promise((resolve3) => setTimeout(resolve3, ms));
+}
+function sanitizeGenerationConfig(config2, modelId) {
+  if (!config2) return void 0;
+  const { temperature: _t, topP: _tp, topK: _tk, ...rest } = config2;
+  const cleaned = { ...rest };
+  if (typeof cleaned.maxOutputTokens === "number") {
+    const minSafeTokens = modelId === "gemini-3.5-flash-lite" ? 512 : 2048;
+    if (cleaned.maxOutputTokens < minSafeTokens) {
+      cleaned.maxOutputTokens = minSafeTokens;
+    }
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : void 0;
+}
+async function withGeminiFallback(options, fn) {
+  const chain = getGeminiModelChain(options);
+  const retriesPerModel = Math.max(1, options.retriesPerModel ?? 1);
+  const retryDelayMs = options.retryDelayMs ?? 250;
+  const tag = options.logContext ? `[${options.logContext}] ` : "";
+  let lastError = null;
+  for (let i = 0; i < chain.length; i++) {
+    const modelId = chain[i];
+    for (let attempt = 1; attempt <= retriesPerModel; attempt++) {
+      try {
+        const result = await fn(modelId);
+        if (i > 0) {
+          logger.info(`${tag}Succeeded with fallback free-tier model "${modelId}" (primary was "${chain[0]}")`);
+        }
+        return { result, model: modelId };
+      } catch (error26) {
+        lastError = error26;
+        const fallbackable = isFallbackableGeminiError(error26);
+        const msg = error26?.message || String(error26);
+        logger.warn(
+          `${tag}Gemini model="${modelId}" attempt=${attempt}/${retriesPerModel} fallbackable=${fallbackable}: ${msg}`
+        );
+        if (!fallbackable) {
+          throw error26;
+        }
+        if (attempt < retriesPerModel) {
+          await delay(retryDelayMs * attempt);
+        }
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError || "All free-tier Gemini models failed"));
+}
+async function generateGeminiText(options) {
+  const apiKey = (options.apiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+  const genAI = new import_generative_ai.GoogleGenerativeAI(apiKey);
+  const mergedConfig = options.generationConfig || options.responseMimeType || options.maxOutputTokens ? {
+    ...options.generationConfig,
+    ...options.responseMimeType ? { responseMimeType: options.responseMimeType } : {},
+    ...options.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}
+  } : void 0;
+  const { result, model } = await withGeminiFallback(options, async (modelId) => {
+    const modelClient = genAI.getGenerativeModel({
+      model: modelId,
+      ...options.systemInstruction ? { systemInstruction: options.systemInstruction } : {},
+      generationConfig: sanitizeGenerationConfig(mergedConfig, modelId)
+    });
+    const response = options.contents ? await modelClient.generateContent({ contents: options.contents }) : await modelClient.generateContent(options.prompt ?? "");
+    const text = response.response.text();
+    if (!text || !text.trim()) {
+      throw new Error(`Empty response from model ${modelId}`);
+    }
+    return text;
+  });
+  return { text: result, model };
+}
+async function generateGeminiRest(options) {
+  const apiKey = (options.apiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const { result, model } = await withGeminiFallback(options, async (modelId) => {
+    const bodyCopy = { ...options.body };
+    if (bodyCopy.generationConfig && typeof bodyCopy.generationConfig === "object") {
+      bodyCopy.generationConfig = sanitizeGenerationConfig(
+        bodyCopy.generationConfig,
+        modelId
+      );
+    }
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyCopy),
+        signal: AbortSignal.timeout(timeoutMs)
+      }
+    );
+    if (!resp.ok) {
+      const errText = (await resp.text()).slice(0, 300);
+      const err2 = new Error(`HTTP ${resp.status}: ${errText}`);
+      err2.status = resp.status;
+      throw err2;
+    }
+    const data = await resp.json();
+    const candidate = data?.candidates?.[0];
+    const text = (candidate?.content?.parts || []).map((p) => p.text || "").join("\n");
+    return { data, text };
+  });
+  return { data: result.data, text: result.text, model };
+}
+var logger, import_generative_ai, DEFAULT_TIMEOUT_MS;
 var init_gemini = __esm({
   "src/utils/gemini.ts"() {
     "use strict";
     logger = __toESM(require("firebase-functions/logger"));
-    MODEL_MAPPING = {
-      // Flash models → gemini-2.5-flash
-      "gemini-1.0-flash": "gemini-2.5-flash",
-      "gemini-1.5-flash": "gemini-2.5-flash",
-      "gemini-2.0-flash": "gemini-2.5-flash",
-      "gemini-2.5-flash": "gemini-2.5-flash",
-      // Pro models → gemini-2.5-pro
-      "gemini-1.0-pro": "gemini-2.5-pro",
-      "gemini-1.5-pro": "gemini-2.5-pro",
-      "gemini-2.0-pro": "gemini-2.5-pro",
-      "gemini-2.5-pro": "gemini-2.5-pro",
-      "gemini-pro": "gemini-2.5-pro"
-    };
+    import_generative_ai = require("@google/generative-ai");
+    init_src();
+    DEFAULT_TIMEOUT_MS = 3e4;
   }
 });
 
 // src/utils/promptUtils.ts
-async function getPrompt(promptId, fallback, variables) {
+async function getPromptWithModel(promptId, fallback, variables) {
   try {
     const doc = await db.collection("prompts").doc(promptId).get();
     if (!doc.exists) {
       logger2.warn(`[getPrompt] Prompt "${promptId}" not found in Firestore, using fallback.`);
-      return applyVariables(fallback, variables);
+      return { content: applyVariables(fallback, variables) };
     }
-    const content2 = doc.data()?.content;
+    const data = doc.data();
+    const model = typeof data?.model === "string" && data.model.trim() ? data.model.trim() : void 0;
+    const content2 = data?.content;
     if (!content2) {
       logger2.warn(`[getPrompt] Prompt "${promptId}" has no content field, using fallback.`);
-      return applyVariables(fallback, variables);
+      return { content: applyVariables(fallback, variables), model };
     }
-    return applyVariables(content2, variables);
+    return { content: applyVariables(content2, variables), model };
   } catch (err2) {
     logger2.error(`[getPrompt] Error fetching prompt "${promptId}":`, err2);
-    return applyVariables(fallback, variables);
+    return { content: applyVariables(fallback, variables) };
   }
 }
 function applyVariables(content2, variables) {
@@ -39631,23 +39909,27 @@ async function generateOutreachDraft(params) {
   const greetingName = formatGreetingName(params.contactName);
   if (apiKey) {
     try {
-      const { GoogleGenerativeAI: GoogleGenerativeAI21 } = await import("@google/generative-ai");
-      const { resolveGeminiModel: resolveGeminiModel2 } = await Promise.resolve().then(() => (init_gemini(), gemini_exports));
-      const genAI4 = new GoogleGenerativeAI21(apiKey);
-      const model2 = genAI4.getGenerativeModel({
-        model: resolveGeminiModel2("gemini-2.5-flash"),
-        generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+      const { generateGeminiText: generateGeminiText2 } = await Promise.resolve().then(() => (init_gemini(), gemini_exports));
+      const { content: prompt, model: promptModel } = await getPromptWithModel(
+        "sdr_copywriter",
+        DEFAULT_SDR_COPYWRITER_PROMPT,
+        {
+          cleanBizName: cleanBiz,
+          contactName: greetingName,
+          contactTitle: params.contactTitle || "Office Manager",
+          city,
+          clinicType: clinicTypeLabel,
+          keyObservation: params.keyObservation || `private ${clinicTypeLabel} in ${city}`
+        }
+      );
+      const { text: rawText } = await generateGeminiText2({
+        apiKey,
+        task: "fast",
+        preferredModel: promptModel,
+        prompt,
+        responseMimeType: "application/json",
+        logContext: "generateOutreachDraft"
       });
-      const prompt = await getPrompt("sdr_copywriter", DEFAULT_SDR_COPYWRITER_PROMPT, {
-        cleanBizName: cleanBiz,
-        contactName: greetingName,
-        contactTitle: params.contactTitle || "Office Manager",
-        city,
-        clinicType: clinicTypeLabel,
-        keyObservation: params.keyObservation || `private ${clinicTypeLabel} in ${city}`
-      });
-      const result = await model2.generateContent(prompt);
-      const rawText = result.response.text();
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
@@ -39695,7 +39977,7 @@ Chris`,
     promptVersion
   };
 }
-var logger2, DEFAULT_SDR_PROFILER_PROMPT, DEFAULT_SDR_COPYWRITER_PROMPT, DEFAULT_SDR_INTENT_TRIAGE_PROMPT;
+var logger2, DEFAULT_SDR_PROFILER_PROMPT, DEFAULT_SDR_COPYWRITER_PROMPT, DEFAULT_SDR_INTENT_TRIAGE_PROMPT, DEFAULT_SDR_REPLY_WRITER_PROMPT;
 var init_promptUtils = __esm({
   "src/utils/promptUtils.ts"() {
     "use strict";
@@ -39786,6 +40068,7 @@ A human handoff is NOT required if:
 - Auto-responder / Out of Office ("I am out of office until Monday")
 - Hard negative / Unsubscribe ("Please remove us", "Not interested", "Stop emailing")
 - Spam or delivery bounce
+- Vendor, cleaning contractor/subcontractor (quoting a job, sending COI/W-9/onboarding docs, replying to an RFQ), SaaS/marketing sales pitch TO XIRI, invoice/receipt, or automated newsletter (NOT a prospective dental/facility client)
 
 LEAD CONTEXT:
 - Practice: {{businessName}}
@@ -39796,11 +40079,47 @@ LEAD CONTEXT:
 
 Return ONLY valid JSON:
 {
-  "intent": "positive_interest" | "question_pricing" | "question_scope" | "out_of_office" | "negative_not_interested" | "negative_unsubscribe" | "ambiguous",
+  "intent": "positive_interest" | "question_pricing" | "question_scope" | "out_of_office" | "negative_not_interested" | "negative_unsubscribe" | "non_prospect_vendor" | "ambiguous",
   "isHotLead": boolean,
   "confidence": number (0 to 1),
   "summary": "1-sentence executive summary of what the prospect said/did",
-  "action": "hand_off_to_human" | "continue_drip" | "suppress_contact"
+  "action": "hand_off_to_human" | "continue_drip" | "suppress_contact" | "ignore_non_prospect"
+}`;
+    DEFAULT_SDR_REPLY_WRITER_PROMPT = `You are Chris Leung, founder of XIRI Facility Solutions (serving private dental & orthodontic offices across Long Island, NYC 5 Boroughs, Yonkers, and Westchester).
+
+Your job: Draft a concise, natural, human-sounding 1-to-1 email reply for Chris to review and approve before sending.
+
+VOICE & POLICY RULES:
+1. Plain English, warm, peer-to-peer founder tone \u2014 NEVER robotic, pushy, or filled with marketing buzzwords.
+2. Keep it concise (strictly under 130 words) and answer the prospect's exact question first.
+3. Reference relevant details from the CRM context naturally (e.g. practice city, chair count/specialty, guides they clicked, or active quote) ONLY when genuinely helpful \u2014 never creepily say "I saw you clicked our link 3 times."
+4. GUARDRAILS:
+   - Never invent binding pricing or promise a specific monthly price unless a quote already exists in CRM context. If they ask for rates/pricing, explain we do one flat monthly rate (month-to-month, chair-safe EPA List N products included, local NY night manager verifying every shift) and ask for their approximate chair/operatory count + cleaning nights/week \u2014 OR offer a quick 15-minute virtual walkthrough (https://xiri.ai/why-xiri#walkthrough) for a flat-rate quote within 24 hours.
+   - If they ask for a sample verification log or how XIRI works, share https://xiri.ai/why-xiri.
+   - If they ask about insurance/compliance/hours: yes, fully insured ($2M GL), background-checked local NY crews, after-hours/overnight cleaning tailored to their clinic schedule, with timestamped 7 AM photo-verified NFC logs.
+   - Do NOT include an email signature block (Chris's signature is appended automatically on send). End cleanly after the last sentence or CTA.
+5. Keep the subject line natural for a reply (e.g. "Re: {{originalSubject}}" unless a better short subject is needed).
+
+INBOUND EMAIL FROM PROSPECT:
+- Practice: {{businessName}}
+- Sender: {{contactName}} ({{contactTitle}}) <{{leadEmail}}>
+- Subject: {{originalSubject}}
+- Triage Classification: {{triageIntent}} \u2014 {{triageSummary}}
+- Message:
+{{inboundContent}}
+
+CRM CONTEXT BRIEF:
+{{crmContext}}
+
+OPTIONAL REVISION INSTRUCTIONS FROM CHRIS:
+{{revisionInstructions}}
+
+Return ONLY valid JSON:
+{
+  "subject": "Re: ...",
+  "body": "Plain-text reply body with natural paragraph breaks (no signature block)",
+  "crmReasoning": "1 short sentence explaining what CRM context you used and why you chose this angle",
+  "suggestedNextStep": "1 short action recommendation for Chris (e.g. Book 15-min virtual walkthrough / Ask for operatory count)"
 }`;
   }
 });
@@ -39898,13 +40217,13 @@ async function cancelContactTasks(db29, leadId, contactId) {
   return matching.length;
 }
 async function cancelLeadScheduledEmails(db29, leadId, collection = "companies") {
-  const { Resend: Resend5 } = await import("resend");
+  const { Resend: Resend6 } = await import("resend");
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn("[cancelLeadScheduledEmails] RESEND_API_KEY not set \u2014 skipping Resend cancellation.");
     return 0;
   }
-  const resend = new Resend5(apiKey);
+  const resend = new Resend6(apiKey);
   const docRef = db29.collection(collection).doc(leadId);
   const snap = await docRef.get();
   const ids = snap.data()?.scheduledEmailIds || [];
@@ -39953,7 +40272,7 @@ async function addToResendSuppression(email, reason, metadata) {
   }
   const resend = getResend();
   try {
-    const { error: error24 } = await resend.contacts.create({
+    const { error: error26 } = await resend.contacts.create({
       audienceId,
       email,
       unsubscribed: true,
@@ -39961,7 +40280,7 @@ async function addToResendSuppression(email, reason, metadata) {
       lastName: reason
       // Stash the reason in lastName for visibility in Resend dashboard
     });
-    if (error24) {
+    if (error26) {
       try {
         const { data: listData } = await resend.contacts.list({ audienceId });
         const existing = listData?.data?.find((c) => c.email === email);
@@ -39978,7 +40297,7 @@ async function addToResendSuppression(email, reason, metadata) {
       } catch (updateErr) {
         logger4.warn(`[Suppression] Could not update contact ${email}:`, updateErr);
       }
-      logger4.warn(`[Suppression] Resend contacts.create error for ${email}:`, error24);
+      logger4.warn(`[Suppression] Resend contacts.create error for ${email}:`, error26);
       return false;
     }
     logger4.info(`[Suppression] Added ${email} to Resend suppression audience (${reason})`);
@@ -40057,8 +40376,8 @@ async function getTemplate(templateId) {
       return null;
     }
     return doc.data();
-  } catch (error24) {
-    console.error("Error fetching template:", error24);
+  } catch (error26) {
+    console.error("Error fetching template:", error26);
     return null;
   }
 }
@@ -40078,7 +40397,6 @@ async function generatePersonalizedEmail(templateId, variables) {
   try {
     const template = await getTemplate(templateId);
     if (!template) return null;
-    const model2 = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const FALLBACK = `You are a professional email writer for XIRI Facility Solutions.
 
 Take this email template and personalize it while maintaining the core message:
@@ -40098,15 +40416,17 @@ Instructions:
 SUBJECT: [subject line]
 BODY:
 [email body]`;
-    const prompt = await getPrompt("email_personalizer", FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("email_personalizer", FALLBACK, {
       templateSubject: template.subject,
       templateBody: template.content,
       variablesList: Object.entries(variables).map(([key, val]) => `- ${key}: ${val}`).join("\n")
     });
-    const result = await model2.generateContent({
-      contents: [{ role: "user", parts: [{ text: prompt }] }]
+    const { text: response } = await generateGeminiText({
+      task: "fast",
+      preferredModel: promptModel,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      logContext: `emailUtils:${templateId}`
     });
-    const response = result.response.text();
     const subjectMatch = response.match(/SUBJECT:\s*(.+)/);
     const bodyMatch = response.match(/BODY:\s*([\s\S]+)/);
     if (!subjectMatch || !bodyMatch) {
@@ -40119,8 +40439,8 @@ BODY:
       subject: subjectMatch[1].trim(),
       body: bodyMatch[1].trim()
     };
-  } catch (error24) {
-    console.error("Error generating email:", error24);
+  } catch (error26) {
+    console.error("Error generating email:", error26);
     return null;
   }
 }
@@ -40188,8 +40508,8 @@ async function sendTemplatedEmail(vendorId, templateId, customVariables) {
       });
       resendId = data?.id;
       console.log(`\u2705 Email sent to ${vendor?.companyName}: ${email.subject} (Resend ID: ${data?.id})`);
-    } catch (error24) {
-      console.error("\u274C Resend API error:", error24);
+    } catch (error26) {
+      console.error("\u274C Resend API error:", error26);
       await db3.collection("vendor_activities").add({
         vendorId,
         type: "EMAIL_FAILED",
@@ -40199,7 +40519,7 @@ async function sendTemplatedEmail(vendorId, templateId, customVariables) {
           templateId,
           subject: email.subject,
           to: vendor?.email || "unknown",
-          error: String(error24)
+          error: String(error26)
         }
       });
       return;
@@ -40220,8 +40540,8 @@ async function sendTemplatedEmail(vendorId, templateId, customVariables) {
         // NEW: Track Resend email ID
       }
     });
-  } catch (error24) {
-    console.error("Error sending email:", error24);
+  } catch (error26) {
+    console.error("Error sending email:", error26);
   }
 }
 function buildEmailHeader() {
@@ -40304,7 +40624,7 @@ async function sendEmail(to, subject, html, attachments, from, vendorId, templat
     const header = skipHeader ? "" : buildEmailHeader();
     const sigConfig = await getEmailSignatureConfig();
     const signature = buildEmailSignature(sigConfig);
-    const footer = buildEmailFooter(resolvedEntityId, resolvedEntityType, resolvedContactId);
+    const footer = options?.skipFooter ? "" : buildEmailFooter(resolvedEntityId, resolvedEntityType, resolvedContactId);
     const htmlWithFooter = header + html + signature + (footer || "");
     const tags = [];
     if (resolvedEntityId) {
@@ -40314,27 +40634,39 @@ async function sendEmail(to, subject, html, attachments, from, vendorId, templat
     if (resolvedTemplateId) tags.push({ name: "templateId", value: resolvedTemplateId });
     if (resolvedContactId) tags.push({ name: "contactId", value: resolvedContactId });
     if (options?.variantId) tags.push({ name: "variantId", value: options.variantId });
+    if (options?.extraTags?.length) {
+      for (const tag of options.extraTags) {
+        if (tag?.name && tag?.value) tags.push(tag);
+      }
+    }
     const headers2 = {};
-    if (resolvedEntityId && resolvedEntityType) {
+    if (!options?.skipFooter && resolvedEntityId && resolvedEntityType) {
       const cidParam = resolvedContactId ? `&contactId=${encodeURIComponent(resolvedContactId)}` : "";
       const unsubscribeUrl = `${FUNCTIONS_BASE_URL}/handleUnsubscribe?id=${resolvedEntityId}&type=${resolvedEntityType}${cidParam}`;
       headers2["List-Unsubscribe"] = `<${unsubscribeUrl}>`;
       headers2["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
     }
-    const { data, error: error24 } = await getResendClient().emails.send({
+    if (options?.inReplyTo) {
+      headers2["In-Reply-To"] = options.inReplyTo;
+      headers2["References"] = options.references || options.inReplyTo;
+    } else if (options?.references) {
+      headers2["References"] = options.references;
+    }
+    const { data, error: error26 } = await getResendClient().emails.send({
       from: from || "XIRI Facility Solutions <onboarding@xiri.ai>",
-      replyTo: "chris@xiri.ai",
+      replyTo: options?.replyTo || "chris@xiri.ai",
       to,
       subject,
       html: htmlWithFooter,
+      ...options?.text ? { text: options.text } : {},
       attachments: resolvedAttachments,
-      headers: headers2,
+      ...Object.keys(headers2).length > 0 ? { headers: headers2 } : {},
       ...tags.length > 0 ? { tags } : {},
       // Native Resend scheduling (Pro feature) — ISO 8601 string
       ...resolvedScheduledAt ? { scheduledAt: resolvedScheduledAt.toISOString() } : {}
     });
-    if (error24) {
-      console.error("\u274C Resend API error:", error24);
+    if (error26) {
+      console.error("\u274C Resend API error:", error26);
       return { success: false };
     }
     const scheduled = resolvedScheduledAt ? ` (scheduled: ${resolvedScheduledAt.toISOString()})` : "";
@@ -40358,10 +40690,10 @@ async function sendBatchEmails(emails) {
       subject: e2.subject,
       html: header + e2.html + signature
     }));
-    const { data, error: error24 } = await getResendClient().batch.send(payload);
-    if (error24) {
-      console.error("\u274C Batch send error:", error24);
-      return { success: false, error: error24.message || String(error24) };
+    const { data, error: error26 } = await getResendClient().batch.send(payload);
+    if (error26) {
+      console.error("\u274C Batch send error:", error26);
+      return { success: false, error: error26.message || String(error26) };
     }
     const ids = data?.data?.map((d) => d.id) || [];
     console.log(`\u2705 Batch sent ${emails.length} emails (IDs: ${ids.join(", ")})`);
@@ -40371,19 +40703,17 @@ async function sendBatchEmails(emails) {
     return { success: false, error: err2.message };
   }
 }
-var admin5, import_generative_ai2, import_resend2, db3, genAI, FUNCTIONS_BASE_URL, COMPANY_NAME, COMPANY_ADDRESS, SERVICE_AREA, LOGO_URL, DEFAULT_SIGNATURE, _signatureCache;
+var admin5, import_resend2, db3, FUNCTIONS_BASE_URL, COMPANY_NAME, COMPANY_ADDRESS, SERVICE_AREA, LOGO_URL, DEFAULT_SIGNATURE, _signatureCache;
 var init_emailUtils = __esm({
   "src/utils/emailUtils.ts"() {
     "use strict";
     admin5 = __toESM(require("firebase-admin"));
-    import_generative_ai2 = require("@google/generative-ai");
     import_resend2 = require("resend");
     init_promptUtils();
     init_gemini();
     init_src();
     init_suppressionUtils();
     db3 = admin5.firestore();
-    genAI = new import_generative_ai2.GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
     FUNCTIONS_BASE_URL = "https://us-central1-xiri-facility-solutions.cloudfunctions.net";
     COMPANY_NAME = "XIRI Group LLC";
     COMPANY_ADDRESS = "418 Broadway, Ste N \xB7 Albany, NY 12207";
@@ -40457,12 +40787,12 @@ async function publishPost(message, link, imageUrl, placeId) {
       success: true,
       postUrl: `https://facebook.com/${postId}`
     };
-  } catch (error24) {
-    console.error("Facebook publish error:", error24);
+  } catch (error26) {
+    console.error("Facebook publish error:", error26);
     return {
       id: "",
       success: false,
-      error: error24.message || "Failed to publish to Facebook"
+      error: error26.message || "Failed to publish to Facebook"
     };
   }
 }
@@ -40532,12 +40862,12 @@ async function publishReel(videoUrl, description, placeId) {
       success: true,
       postUrl: `https://facebook.com/reel/${finishData.id || videoId}`
     };
-  } catch (error24) {
-    console.error("[FB Reels] Publish error:", error24);
+  } catch (error26) {
+    console.error("[FB Reels] Publish error:", error26);
     return {
       id: "",
       success: false,
-      error: error24.message || "Failed to publish reel"
+      error: error26.message || "Failed to publish reel"
     };
   }
 }
@@ -40555,8 +40885,8 @@ async function searchFacebookPlaces(query, lat, lng) {
       return [];
     }
     return data.data || [];
-  } catch (error24) {
-    console.error("[FB Places] Search error:", error24);
+  } catch (error26) {
+    console.error("[FB Places] Search error:", error26);
     return [];
   }
 }
@@ -40591,12 +40921,12 @@ async function schedulePost(message, scheduledTime, link) {
       id: data.id,
       success: true
     };
-  } catch (error24) {
-    console.error("Facebook schedule error:", error24);
+  } catch (error26) {
+    console.error("Facebook schedule error:", error26);
     return {
       id: "",
       success: false,
-      error: error24.message || "Failed to schedule post"
+      error: error26.message || "Failed to schedule post"
     };
   }
 }
@@ -40618,8 +40948,8 @@ async function getRecentPosts(limit = 10) {
       return !url.includes("/reel/") && !url.includes("/videos/");
     });
     return posts.slice(0, limit);
-  } catch (error24) {
-    console.error("Facebook get posts error:", error24);
+  } catch (error26) {
+    console.error("Facebook get posts error:", error26);
     return [];
   }
 }
@@ -40645,8 +40975,8 @@ async function getRecentReels(limit = 10) {
       comments: reel.comments,
       duration: reel.length
     }));
-  } catch (error24) {
-    console.error("Facebook get reels error:", error24);
+  } catch (error26) {
+    console.error("Facebook get reels error:", error26);
     return [];
   }
 }
@@ -40671,8 +41001,8 @@ async function getPageInsights(period = "week") {
       }
     }
     return insights;
-  } catch (error24) {
-    console.error("Facebook insights error:", error24);
+  } catch (error26) {
+    console.error("Facebook insights error:", error26);
     return {};
   }
 }
@@ -40685,8 +41015,8 @@ async function deletePost(postId) {
     );
     const data = await response.json();
     return data.success === true;
-  } catch (error24) {
-    console.error("Facebook delete post error:", error24);
+  } catch (error26) {
+    console.error("Facebook delete post error:", error26);
     return false;
   }
 }
@@ -41061,21 +41391,21 @@ var require_tr46 = __commonJS({
         label = punycode.toUnicode(label);
         processing_option = PROCESSING_OPTIONS.NONTRANSITIONAL;
       }
-      var error24 = false;
+      var error26 = false;
       if (normalize(label) !== label || label[3] === "-" && label[4] === "-" || label[0] === "-" || label[label.length - 1] === "-" || label.indexOf(".") !== -1 || label.search(combiningMarksRegex) === 0) {
-        error24 = true;
+        error26 = true;
       }
       var len = countSymbols(label);
       for (var i = 0; i < len; ++i) {
         var status = findStatus(label.codePointAt(i));
         if (processing === PROCESSING_OPTIONS.TRANSITIONAL && status[1] !== "valid" || processing === PROCESSING_OPTIONS.NONTRANSITIONAL && status[1] !== "valid" && status[1] !== "deviation") {
-          error24 = true;
+          error26 = true;
           break;
         }
       }
       return {
         label,
-        error: error24
+        error: error26
       };
     }
     function processing(domain_name, useSTD3, processing_option) {
@@ -46292,8 +46622,8 @@ function Body(body) {
   this.timeout = timeout;
   if (body instanceof import_stream.default) {
     body.on("error", function(err2) {
-      const error24 = err2.name === "AbortError" ? err2 : new FetchError(`Invalid response body while trying to fetch ${_this.url}: ${err2.message}`, "system", err2);
-      _this[INTERNALS].error = error24;
+      const error26 = err2.name === "AbortError" ? err2 : new FetchError(`Invalid response body while trying to fetch ${_this.url}: ${err2.message}`, "system", err2);
+      _this[INTERNALS].error = error26;
     });
   }
 }
@@ -46626,13 +46956,13 @@ function fetch2(url, opts) {
     const signal = request.signal;
     let response = null;
     const abort = function abort2() {
-      let error24 = new AbortError("The user aborted a request.");
-      reject(error24);
+      let error26 = new AbortError("The user aborted a request.");
+      reject(error26);
       if (request.body && request.body instanceof import_stream.default.Readable) {
-        destroyStream(request.body, error24);
+        destroyStream(request.body, error26);
       }
       if (!response || !response.body) return;
-      response.body.emit("error", error24);
+      response.body.emit("error", error26);
     };
     if (signal && signal.aborted) {
       abort();
@@ -47634,12 +47964,12 @@ var require_common = __commonJS({
         }
         return Function.prototype[Symbol.hasInstance].call(_GaxiosError, instance);
       }
-      constructor(message, config2, response, error24) {
+      constructor(message, config2, response, error26) {
         var _b;
         super(message);
         this.config = config2;
         this.response = response;
-        this.error = error24;
+        this.error = error26;
         this[_a] = util_1.pkg.version;
         this.config = (0, extend_1.default)(true, {}, config2);
         if (this.response) {
@@ -47652,8 +47982,8 @@ var require_common = __commonJS({
           }
           this.status = this.response.status;
         }
-        if (error24 && "code" in error24 && error24.code) {
-          this.code = error24.code;
+        if (error26 && "code" in error26 && error26.code) {
+          this.code = error26.code;
         }
         if (config2.errorRedactor) {
           config2.errorRedactor({
@@ -48298,14 +48628,14 @@ var require_browser = __commonJS({
         } else {
           exports2.storage.removeItem("debug");
         }
-      } catch (error24) {
+      } catch (error26) {
       }
     }
     function load3() {
       let r;
       try {
         r = exports2.storage.getItem("debug") || exports2.storage.getItem("DEBUG");
-      } catch (error24) {
+      } catch (error26) {
       }
       if (!r && typeof process !== "undefined" && "env" in process) {
         r = process.env.DEBUG;
@@ -48315,7 +48645,7 @@ var require_browser = __commonJS({
     function localstorage() {
       try {
         return localStorage;
-      } catch (error24) {
+      } catch (error26) {
       }
     }
     module2.exports = require_common2()(exports2);
@@ -48323,8 +48653,8 @@ var require_browser = __commonJS({
     formatters.j = function(v) {
       try {
         return JSON.stringify(v);
-      } catch (error24) {
-        return "[UnexpectedJSONParseError]: " + error24.message;
+      } catch (error26) {
+        return "[UnexpectedJSONParseError]: " + error26.message;
       }
     };
   }
@@ -48545,7 +48875,7 @@ var require_node2 = __commonJS({
           221
         ];
       }
-    } catch (error24) {
+    } catch (error26) {
     }
     exports2.inspectOpts = Object.keys(process.env).filter((key) => {
       return /^debug_/i.test(key);
@@ -51091,7 +51421,7 @@ var require_parse = __commonJS({
         n: "\n",
         r: "\r",
         t: "	"
-      }, text, error24 = function(m) {
+      }, text, error26 = function(m) {
         throw {
           name: "SyntaxError",
           message: m,
@@ -51100,7 +51430,7 @@ var require_parse = __commonJS({
         };
       }, next = function(c) {
         if (c && c !== ch) {
-          error24("Expected '" + c + "' instead of '" + ch + "'");
+          error26("Expected '" + c + "' instead of '" + ch + "'");
         }
         ch = text.charAt(at);
         at += 1;
@@ -51135,7 +51465,7 @@ var require_parse = __commonJS({
         }
         number2 = +string2;
         if (!isFinite(number2)) {
-          error24("Bad number");
+          error26("Bad number");
         } else {
           if (BigNumber == null) BigNumber = require_bignumber();
           if (string2.length > 15)
@@ -51175,7 +51505,7 @@ var require_parse = __commonJS({
             }
           }
         }
-        error24("Bad string");
+        error26("Bad string");
       }, white = function() {
         while (ch && ch <= " ") {
           next();
@@ -51202,7 +51532,7 @@ var require_parse = __commonJS({
             next("l");
             return null;
         }
-        error24("Unexpected '" + ch + "'");
+        error26("Unexpected '" + ch + "'");
       }, value, array = function() {
         var array2 = [];
         if (ch === "[") {
@@ -51223,7 +51553,7 @@ var require_parse = __commonJS({
             white();
           }
         }
-        error24("Bad array");
+        error26("Bad array");
       }, object = function() {
         var key, object2 = /* @__PURE__ */ Object.create(null);
         if (ch === "{") {
@@ -51238,11 +51568,11 @@ var require_parse = __commonJS({
             white();
             next(":");
             if (_options.strict === true && Object.hasOwnProperty.call(object2, key)) {
-              error24('Duplicate key "' + key + '"');
+              error26('Duplicate key "' + key + '"');
             }
             if (suspectProtoRx.test(key) === true) {
               if (_options.protoAction === "error") {
-                error24("Object contains forbidden prototype property");
+                error26("Object contains forbidden prototype property");
               } else if (_options.protoAction === "ignore") {
                 value();
               } else {
@@ -51250,7 +51580,7 @@ var require_parse = __commonJS({
               }
             } else if (suspectConstructorRx.test(key) === true) {
               if (_options.constructorAction === "error") {
-                error24("Object contains forbidden constructor property");
+                error26("Object contains forbidden constructor property");
               } else if (_options.constructorAction === "ignore") {
                 value();
               } else {
@@ -51268,7 +51598,7 @@ var require_parse = __commonJS({
             white();
           }
         }
-        error24("Bad object");
+        error26("Bad object");
       };
       value = function() {
         white();
@@ -51293,7 +51623,7 @@ var require_parse = __commonJS({
         result = value();
         white();
         if (ch) {
-          error24("Syntax error");
+          error26("Syntax error");
         }
         return typeof reviver === "function" ? (function walk(holder, key) {
           var k, v, value2 = holder[key];
@@ -51549,12 +51879,12 @@ var require_logging_utils = __commonJS({
             this.setFilters();
             this.filtersSet = true;
           }
-          let logger55 = this.cached.get(namespace);
-          if (!logger55) {
-            logger55 = this.makeLogger(namespace);
-            this.cached.set(namespace, logger55);
+          let logger57 = this.cached.get(namespace);
+          if (!logger57) {
+            logger57 = this.makeLogger(namespace);
+            this.cached.set(namespace, logger57);
           }
-          logger55(fields, ...args);
+          logger57(fields, ...args);
         } catch (e2) {
           console.error(e2);
         }
@@ -51691,7 +52021,7 @@ var require_logging_utils = __commonJS({
       } else if (cachedBackend === void 0) {
         cachedBackend = getNodeBackend();
       }
-      const logger55 = (() => {
+      const logger57 = (() => {
         let previousBackend = void 0;
         const newLogger = new AdhocDebugLogger(namespace, (fields, ...args) => {
           if (previousBackend !== cachedBackend) {
@@ -51706,8 +52036,8 @@ var require_logging_utils = __commonJS({
         });
         return newLogger;
       })();
-      loggerCache.set(namespace, logger55);
-      return logger55.func;
+      loggerCache.set(namespace, logger57);
+      return logger57.func;
     }
   }
 });
@@ -51771,14 +52101,14 @@ var require_src4 = __commonJS({
     var gaxios_1 = require_src2();
     var jsonBigint = require_json_bigint();
     var gcp_residency_1 = require_gcp_residency();
-    var logger55 = require_src3();
+    var logger57 = require_src3();
     exports2.BASE_PATH = "/computeMetadata/v1";
     exports2.HOST_ADDRESS = "http://169.254.169.254";
     exports2.SECONDARY_HOST_ADDRESS = "http://metadata.google.internal.";
     exports2.HEADER_NAME = "Metadata-Flavor";
     exports2.HEADER_VALUE = "Google";
     exports2.HEADERS = Object.freeze({ [exports2.HEADER_NAME]: exports2.HEADER_VALUE });
-    var log = logger55.log("gcp metadata");
+    var log = logger57.log("gcp metadata");
     exports2.METADATA_SERVER_DETECTION = Object.freeze({
       "assume-present": "don't try to ping the metadata server, but assume it's present",
       none: "don't try to ping the metadata server, but don't try to use it either",
@@ -52193,22 +52523,22 @@ var require_crypto2 = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.NodeCrypto = void 0;
-    var crypto10 = require("crypto");
+    var crypto11 = require("crypto");
     var NodeCrypto = class {
       async sha256DigestBase64(str) {
-        return crypto10.createHash("sha256").update(str).digest("base64");
+        return crypto11.createHash("sha256").update(str).digest("base64");
       }
       randomBytesBase64(count) {
-        return crypto10.randomBytes(count).toString("base64");
+        return crypto11.randomBytes(count).toString("base64");
       }
       async verify(pubkey, data, signature) {
-        const verifier = crypto10.createVerify("RSA-SHA256");
+        const verifier = crypto11.createVerify("RSA-SHA256");
         verifier.update(data);
         verifier.end();
         return verifier.verify(pubkey, signature, "base64");
       }
       async sign(privateKey, data) {
-        const signer = crypto10.createSign("RSA-SHA256");
+        const signer = crypto11.createSign("RSA-SHA256");
         signer.update(data);
         signer.end();
         return signer.sign(privateKey, "base64");
@@ -52226,7 +52556,7 @@ var require_crypto2 = __commonJS({
        *   string in hexadecimal encoding.
        */
       async sha256DigestHex(str) {
-        return crypto10.createHash("sha256").update(str).digest("hex");
+        return crypto11.createHash("sha256").update(str).digest("hex");
       }
       /**
        * Computes the HMAC hash of a message using the provided crypto key and the
@@ -52238,7 +52568,7 @@ var require_crypto2 = __commonJS({
        */
       async signWithHmacSha256(key, msg) {
         const cryptoKey = typeof key === "string" ? key : toBuffer(key);
-        return toArrayBuffer(crypto10.createHmac("sha256", cryptoKey).update(msg).digest());
+        return toArrayBuffer(crypto11.createHmac("sha256", cryptoKey).update(msg).digest());
       }
     };
     exports2.NodeCrypto = NodeCrypto;
@@ -53017,10 +53347,10 @@ var require_oauth2client = __commonJS({
        * https://github.com/googleapis/google-auth-library-nodejs/blob/main/samples/oauth2-codeVerifier.js
        */
       async generateCodeVerifierAsync() {
-        const crypto10 = (0, crypto_1.createCrypto)();
-        const randomString = crypto10.randomBytesBase64(96);
+        const crypto11 = (0, crypto_1.createCrypto)();
+        const randomString = crypto11.randomBytesBase64(96);
         const codeVerifier = randomString.replace(/\+/g, "~").replace(/=/g, "_").replace(/\//g, "-");
-        const unencodedCodeChallenge = await crypto10.sha256DigestBase64(codeVerifier);
+        const unencodedCodeChallenge = await crypto11.sha256DigestBase64(codeVerifier);
         const codeChallenge = unencodedCodeChallenge.split("=")[0].replace(/\+/g, "-").replace(/\//g, "_");
         return { codeVerifier, codeChallenge };
       }
@@ -53355,13 +53685,13 @@ var require_oauth2client = __commonJS({
           },
           url: this.endpoints.tokenInfoUrl.toString()
         });
-        const info45 = Object.assign({
+        const info47 = Object.assign({
           expiry_date: (/* @__PURE__ */ new Date()).getTime() + data.expires_in * 1e3,
           scopes: data.scope.split(" ")
         }, data);
-        delete info45.expires_in;
-        delete info45.scope;
-        return info45;
+        delete info47.expires_in;
+        delete info47.scope;
+        return info47;
       }
       getFederatedSignonCerts(callback) {
         if (callback) {
@@ -53464,7 +53794,7 @@ var require_oauth2client = __commonJS({
        * @return Returns a promise resolving to LoginTicket on verification.
        */
       async verifySignedJwtWithCertsAsync(jwt, certs, requiredAudience, issuers, maxExpiry) {
-        const crypto10 = (0, crypto_1.createCrypto)();
+        const crypto11 = (0, crypto_1.createCrypto)();
         if (!maxExpiry) {
           maxExpiry = _OAuth2Client.DEFAULT_MAX_TOKEN_LIFETIME_SECS_;
         }
@@ -53477,7 +53807,7 @@ var require_oauth2client = __commonJS({
         let envelope;
         let payload;
         try {
-          envelope = JSON.parse(crypto10.decodeBase64StringUtf8(segments[0]));
+          envelope = JSON.parse(crypto11.decodeBase64StringUtf8(segments[0]));
         } catch (err2) {
           if (err2 instanceof Error) {
             err2.message = `Can't parse token envelope: ${segments[0]}': ${err2.message}`;
@@ -53488,7 +53818,7 @@ var require_oauth2client = __commonJS({
           throw new Error("Can't parse token envelope: " + segments[0]);
         }
         try {
-          payload = JSON.parse(crypto10.decodeBase64StringUtf8(segments[1]));
+          payload = JSON.parse(crypto11.decodeBase64StringUtf8(segments[1]));
         } catch (err2) {
           if (err2 instanceof Error) {
             err2.message = `Can't parse token payload '${segments[0]}`;
@@ -53505,7 +53835,7 @@ var require_oauth2client = __commonJS({
         if (envelope.alg === "ES256") {
           signature = formatEcdsa.joseToDer(signature, "ES256").toString("base64");
         }
-        const verified = await crypto10.verify(cert, signed, signature);
+        const verified = await crypto11.verify(cert, signed, signature);
         if (!verified) {
           throw new Error("Invalid token signature: " + jwt);
         }
@@ -53875,14 +54205,14 @@ var require_jwa = __commonJS({
   "../../node_modules/jwa/index.js"(exports2, module2) {
     "use strict";
     var Buffer2 = require_safe_buffer().Buffer;
-    var crypto10 = require("crypto");
+    var crypto11 = require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util = require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto10.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto11.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
@@ -53972,18 +54302,18 @@ var require_jwa = __commonJS({
       return function sign(thing, secret) {
         checkIsSecretKey(secret);
         thing = normalizeInput(thing);
-        var hmac = crypto10.createHmac("sha" + bits, secret);
+        var hmac = crypto11.createHmac("sha" + bits, secret);
         var sig = (hmac.update(thing), hmac.digest("base64"));
         return fromBase64(sig);
       };
     }
     var bufferEqual;
-    var timingSafeEqual2 = "timingSafeEqual" in crypto10 ? function timingSafeEqual3(a2, b) {
+    var timingSafeEqual3 = "timingSafeEqual" in crypto11 ? function timingSafeEqual4(a2, b) {
       if (a2.byteLength !== b.byteLength) {
         return false;
       }
-      return crypto10.timingSafeEqual(a2, b);
-    } : function timingSafeEqual3(a2, b) {
+      return crypto11.timingSafeEqual(a2, b);
+    } : function timingSafeEqual4(a2, b) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
       }
@@ -53992,14 +54322,14 @@ var require_jwa = __commonJS({
     function createHmacVerifier(bits) {
       return function verify(thing, signature, secret) {
         var computedSig = createHmacSigner(bits)(thing, secret);
-        return timingSafeEqual2(Buffer2.from(signature), Buffer2.from(computedSig));
+        return timingSafeEqual3(Buffer2.from(signature), Buffer2.from(computedSig));
       };
     }
     function createKeySigner(bits) {
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto10.createSign("RSA-SHA" + bits);
+        var signer = crypto11.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase64(sig);
       };
@@ -54009,7 +54339,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto10.createVerify("RSA-SHA" + bits);
+        var verifier = crypto11.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -54018,11 +54348,11 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto10.createSign("RSA-SHA" + bits);
+        var signer = crypto11.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto10.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto10.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto11.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto11.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase64(sig);
       };
@@ -54032,12 +54362,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto10.createVerify("RSA-SHA" + bits);
+        var verifier = crypto11.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto10.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto10.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto11.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto11.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -54200,7 +54530,7 @@ var require_verify_stream = __commonJS({
     function isObject(thing) {
       return Object.prototype.toString.call(thing) === "[object Object]";
     }
-    function safeJsonParse3(thing) {
+    function safeJsonParse4(thing) {
       if (isObject(thing))
         return thing;
       try {
@@ -54211,7 +54541,7 @@ var require_verify_stream = __commonJS({
     }
     function headerFromJWS(jwsSig) {
       var encodedHeader = jwsSig.split(".", 1)[0];
-      return safeJsonParse3(Buffer2.from(encodedHeader, "base64").toString("binary"));
+      return safeJsonParse4(Buffer2.from(encodedHeader, "base64").toString("binary"));
     }
     function securedInputFromJWS(jwsSig) {
       return jwsSig.split(".", 2).join(".");
@@ -55250,21 +55580,21 @@ var require_impersonated = __commonJS({
             tokens: this.credentials,
             res
           };
-        } catch (error24) {
-          if (!(error24 instanceof Error))
-            throw error24;
+        } catch (error26) {
+          if (!(error26 instanceof Error))
+            throw error26;
           let status = 0;
           let message = "";
-          if (error24 instanceof gaxios_1.GaxiosError) {
-            status = (_c = (_b = (_a = error24 === null || error24 === void 0 ? void 0 : error24.response) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.error) === null || _c === void 0 ? void 0 : _c.status;
-            message = (_f = (_e = (_d = error24 === null || error24 === void 0 ? void 0 : error24.response) === null || _d === void 0 ? void 0 : _d.data) === null || _e === void 0 ? void 0 : _e.error) === null || _f === void 0 ? void 0 : _f.message;
+          if (error26 instanceof gaxios_1.GaxiosError) {
+            status = (_c = (_b = (_a = error26 === null || error26 === void 0 ? void 0 : error26.response) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.error) === null || _c === void 0 ? void 0 : _c.status;
+            message = (_f = (_e = (_d = error26 === null || error26 === void 0 ? void 0 : error26.response) === null || _d === void 0 ? void 0 : _d.data) === null || _e === void 0 ? void 0 : _e.error) === null || _f === void 0 ? void 0 : _f.message;
           }
           if (status && message) {
-            error24.message = `${status}: unable to impersonate: ${message}`;
-            throw error24;
+            error26.message = `${status}: unable to impersonate: ${message}`;
+            throw error26;
           } else {
-            error24.message = `unable to impersonate: ${error24}`;
-            throw error24;
+            error26.message = `unable to impersonate: ${error26}`;
+            throw error26;
           }
         }
       }
@@ -55527,15 +55857,15 @@ var require_stscredentials = __commonJS({
           const stsSuccessfulResponse = response.data;
           stsSuccessfulResponse.res = response;
           return stsSuccessfulResponse;
-        } catch (error24) {
-          if (error24 instanceof gaxios_1.GaxiosError && error24.response) {
+        } catch (error26) {
+          if (error26 instanceof gaxios_1.GaxiosError && error26.response) {
             throw (0, oauth2common_1.getErrorFromOAuthErrorResponse)(
-              error24.response.data,
+              error26.response.data,
               // Preserve other fields from the original error.
-              error24
+              error26
             );
           }
-          throw error24;
+          throw error26;
         }
       }
     };
@@ -56199,14 +56529,14 @@ var require_awsrequestsigner = __commonJS({
       }
     };
     exports2.AwsRequestSigner = AwsRequestSigner;
-    async function sign(crypto10, key, msg) {
-      return await crypto10.signWithHmacSha256(key, msg);
+    async function sign(crypto11, key, msg) {
+      return await crypto11.signWithHmacSha256(key, msg);
     }
-    async function getSigningKey(crypto10, key, dateStamp, region, serviceName) {
-      const kDate = await sign(crypto10, `AWS4${key}`, dateStamp);
-      const kRegion = await sign(crypto10, kDate, region);
-      const kService = await sign(crypto10, kRegion, serviceName);
-      const kSigning = await sign(crypto10, kService, "aws4_request");
+    async function getSigningKey(crypto11, key, dateStamp, region, serviceName) {
+      const kDate = await sign(crypto11, `AWS4${key}`, dateStamp);
+      const kRegion = await sign(crypto11, kDate, region);
+      const kService = await sign(crypto11, kRegion, serviceName);
+      const kSigning = await sign(crypto11, kService, "aws4_request");
       return kSigning;
     }
     async function generateAuthenticationHeaderMap(options) {
@@ -56694,9 +57024,9 @@ var require_pluggable_auth_handler = __commonJS({
                 const responseJson = JSON.parse(output);
                 const response = new executable_response_1.ExecutableResponse(responseJson);
                 return resolve3(response);
-              } catch (error24) {
-                if (error24 instanceof executable_response_1.ExecutableResponseError) {
-                  return reject(error24);
+              } catch (error26) {
+                if (error26 instanceof executable_response_1.ExecutableResponseError) {
+                  return reject(error26);
                 }
                 return reject(new executable_response_1.ExecutableResponseError(`The executable returned an invalid response: ${output}`));
               }
@@ -56736,9 +57066,9 @@ var require_pluggable_auth_handler = __commonJS({
             return new executable_response_1.ExecutableResponse(responseJson);
           }
           return void 0;
-        } catch (error24) {
-          if (error24 instanceof executable_response_1.ExecutableResponseError) {
-            throw error24;
+        } catch (error26) {
+          if (error26 instanceof executable_response_1.ExecutableResponseError) {
+            throw error26;
           }
           throw new executable_response_1.ExecutableResponseError(`The output file contained an invalid response: ${responseString}`);
         }
@@ -56986,15 +57316,15 @@ var require_externalAccountAuthorizedUserClient = __commonJS({
           const tokenRefreshResponse = response.data;
           tokenRefreshResponse.res = response;
           return tokenRefreshResponse;
-        } catch (error24) {
-          if (error24 instanceof gaxios_1.GaxiosError && error24.response) {
+        } catch (error26) {
+          if (error26 instanceof gaxios_1.GaxiosError && error26.response) {
             throw (0, oauth2common_1.getErrorFromOAuthErrorResponse)(
-              error24.response.data,
+              error26.response.data,
               // Preserve other fields from the original error.
-              error24
+              error26
             );
           }
-          throw error24;
+          throw error26;
         }
       }
     };
@@ -57791,24 +58121,24 @@ var require_googleauth = __commonJS({
           const signed = await client.sign(data);
           return signed.signedBlob;
         }
-        const crypto10 = (0, crypto_1.createCrypto)();
+        const crypto11 = (0, crypto_1.createCrypto)();
         if (client instanceof jwtclient_1.JWT && client.key) {
-          const sign = await crypto10.sign(client.key, data);
+          const sign = await crypto11.sign(client.key, data);
           return sign;
         }
         const creds = await this.getCredentials();
         if (!creds.client_email) {
           throw new Error("Cannot sign data without `client_email`.");
         }
-        return this.signBlob(crypto10, creds.client_email, data, endpoint);
+        return this.signBlob(crypto11, creds.client_email, data, endpoint);
       }
-      async signBlob(crypto10, emailOrUniqueId, data, endpoint) {
+      async signBlob(crypto11, emailOrUniqueId, data, endpoint) {
         const url = new URL(endpoint + `${emailOrUniqueId}:signBlob`);
         const res = await this.request({
           method: "POST",
           url: url.href,
           data: {
-            payload: crypto10.encodeBase64StringUtf8(data)
+            payload: crypto11.encodeBase64StringUtf8(data)
           },
           retry: true,
           retryConfig: {
@@ -58506,8 +58836,8 @@ async function searchNycDca(query, location, dcaCategory, limit = 50) {
       rating: void 0,
       user_ratings_total: void 0
     }));
-  } catch (error24) {
-    console.error("[SODA/NYC] Error:", error24.message);
+  } catch (error26) {
+    console.error("[SODA/NYC] Error:", error26.message);
     return [];
   }
 }
@@ -58542,8 +58872,8 @@ async function searchNyState(query, location, limit = 50) {
       rating: void 0,
       user_ratings_total: void 0
     }));
-  } catch (error24) {
-    console.error("[SODA/NYS] Error:", error24.message);
+  } catch (error26) {
+    console.error("[SODA/NYS] Error:", error26.message);
     return [];
   }
 }
@@ -58766,6 +59096,7 @@ __export(index_exports, {
   addVendorProspectsToCrm: () => addVendorProspectsToCrm,
   adminCreateUser: () => adminCreateUser,
   adminUpdateAuthUser: () => adminUpdateAuthUser,
+  approveEmailDraft: () => approveEmailDraft,
   askAI: () => askAI,
   autoCategorizeProspects: () => autoCategorizeProspects,
   backfillEngagement: () => backfillEngagement,
@@ -58788,6 +59119,7 @@ __export(index_exports, {
   deleteFacebookPost: () => deleteFacebookPost,
   deployApprovedNudges: () => deployApprovedNudges,
   disconnectGsc: () => disconnectGsc,
+  dismissEmailDraft: () => dismissEmailDraft,
   downgradeSubscription: () => downgradeSubscription,
   enrichFromWebsite: () => enrichFromWebsite,
   exchangeGbpToken: () => exchangeGbpToken,
@@ -58796,6 +59128,7 @@ __export(index_exports, {
   expandLocation: () => expandLocation,
   extractBidData: () => extractBidData,
   generateAISequence: () => generateAISequence,
+  generateContractorRfq: () => generateContractorRfq,
   generateLeads: () => generateLeads,
   generateMonthlyInvoices: () => generateMonthlyInvoices,
   generateMorningReports: () => generateMorningReports,
@@ -58817,8 +59150,11 @@ __export(index_exports, {
   getPseoRunStatus: () => getPseoRunStatus,
   getTidyCalBookings: () => getTidyCalBookings,
   getVendorProspectingConfig: () => getVendorProspectingConfig,
+  googleChatSdrApproval: () => googleChatSdrApproval,
   handleUnsubscribe: () => handleUnsubscribe,
+  ignoreEmailSender: () => ignoreEmailSender,
   inboundReplyWebhook: () => inboundReplyWebhook,
+  listSuppressedVendorEmails: () => listSuppressedVendorEmails,
   onAuditFailed: () => onAuditFailed,
   onAuditSubmitted: () => onAuditSubmitted,
   onAwaitingOnboarding: () => onAwaitingOnboarding,
@@ -58856,6 +59192,7 @@ __export(index_exports, {
   rebuildCrmCompanyRows: () => rebuildCrmCompanyRows,
   rebuildCrmContactRows: () => rebuildCrmContactRows,
   refreshContactReviewQueue: () => refreshContactReviewQueue,
+  regenerateEmailDraft: () => regenerateEmailDraft,
   regeneratePostCaption: () => regeneratePostCaption,
   regeneratePostImage: () => regeneratePostImage,
   regenerateProspectingConfig: () => regenerateProspectingConfig,
@@ -58871,6 +59208,7 @@ __export(index_exports, {
   searchPlaces: () => searchPlaces,
   seedInHouseSequence: () => seedInHouseSequence,
   sendBookingConfirmation: () => sendBookingConfirmation,
+  sendContractorRfqBlast: () => sendContractorRfqBlast,
   sendOnboardingInvite: () => sendOnboardingInvite,
   sendPreviewEmail: () => sendPreviewEmail,
   sendQuoteEmail: () => sendQuoteEmail,
@@ -58884,6 +59222,7 @@ __export(index_exports, {
   submitRfpLead: () => submitRfpLead,
   testGscConnection: () => testGscConnection,
   testSendEmail: () => testSendEmail,
+  translateContractorRfq: () => translateContractorRfq,
   triageLeadEngagement: () => triageLeadEngagement,
   triggerAbAutoOptimizer: () => triggerAbAutoOptimizer,
   triggerClarityReport: () => triggerClarityReport,
@@ -58926,7 +59265,6 @@ init_firebase();
 var cheerio = __toESM(require("cheerio"));
 var http = __toESM(require("http"));
 var https = __toESM(require("https"));
-var import_generative_ai = require("@google/generative-ai");
 init_promptUtils();
 init_gemini();
 var TIMEOUT_MS = 15e3;
@@ -59169,8 +59507,8 @@ async function scrapeWebsite(url, geminiApiKey, metadata) {
     }
     combinedData.confidence = determineConfidence(structuredData, patternData, mergedContact, linkData);
     return { success: true, data: combinedData };
-  } catch (error24) {
-    return { success: false, error: error24.message };
+  } catch (error26) {
+    return { success: false, error: error26.message };
   }
 }
 function extractMailtoAndTel($) {
@@ -59505,18 +59843,22 @@ function mergeContactPages(pages) {
 async function extractWithAI(html, geminiApiKey, metadata) {
   if (!geminiApiKey?.trim()) return {};
   try {
-    const genAI4 = new import_generative_ai.GoogleGenerativeAI(geminiApiKey);
-    const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const visibleHtml = stripNonVisibleContent(html).replace(/<svg[\s\S]*?<\/svg>/gi, " ");
     const text = visibleHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().substring(0, 18e3);
-    const prompt = await getPrompt("sdr_profiler", DEFAULT_SDR_PROFILER_PROMPT, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("sdr_profiler", DEFAULT_SDR_PROFILER_PROMPT, {
       businessName: metadata?.businessName || "",
       address: metadata?.address || "",
       website: metadata?.website || "",
       websiteText: text
     });
-    const result = await model2.generateContent(prompt);
-    const response = result.response.text();
+    const { text: response } = await generateGeminiText({
+      apiKey: geminiApiKey,
+      task: "fast",
+      preferredModel: promptModel,
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "websiteScraper:extract"
+    });
     const jsonMatch = response.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const data = JSON.parse(jsonMatch[0]);
@@ -59564,8 +59906,8 @@ async function extractWithAI(html, geminiApiKey, metadata) {
       };
     }
     return {};
-  } catch (error24) {
-    console.error("AI extraction error:", error24);
+  } catch (error26) {
+    console.error("AI extraction error:", error26);
     return {};
   }
 }
@@ -59643,8 +59985,8 @@ async function deepMailtoScan(baseUrl) {
       if (foundEmail) break;
     }
     return { email: foundEmail, phone: foundPhone, pagesScanned: visited.size };
-  } catch (error24) {
-    console.error("Deep mailto scan error:", error24);
+  } catch (error26) {
+    console.error("Deep mailto scan error:", error26);
     return { pagesScanned: visited.size };
   }
 }
@@ -59816,8 +60158,8 @@ async function searchWebForEmail(businessName, location, domain, serperApiKey, c
           };
         }
       }
-    } catch (error24) {
-      console.error(`Serper search error for query "${query}":`, error24);
+    } catch (error26) {
+      console.error(`Serper search error for query "${query}":`, error26);
     }
   }
   return { facebookUrl, source: "serper_exhausted" };
@@ -59837,7 +60179,7 @@ async function verifyEmail(email) {
     } else {
       return { valid: true, deliverable: false, reason: "No MX records found" };
     }
-  } catch (error24) {
+  } catch (error26) {
     return { valid: true, deliverable: false, reason: "Domain not found" };
   }
 }
@@ -59847,7 +60189,7 @@ async function resolveMX(domain) {
   const resolveMx = promisify(dns3.resolveMx);
   try {
     return await resolveMx(domain);
-  } catch (error24) {
+  } catch (error26) {
     return [];
   }
 }
@@ -60179,8 +60521,8 @@ async function runEnrichPipeline(vendorId, vendorData, previousStatus) {
       vendorId,
       vendorName ? "No email found \u2014 web search exhausted, no website on file" : "No email, no website, no business name \u2014 cannot enrich"
     );
-  } catch (error24) {
-    logger3.error("Error in enrich pipeline:", error24);
+  } catch (error26) {
+    logger3.error("Error in enrich pipeline:", error26);
   }
 }
 async function checkProfileCompleteness(vendorId, vendorData) {
@@ -60668,7 +61010,7 @@ function assignAbVariant(subjectKey, experimentId, weightA = 50) {
 function classifyLinkTopic(rawUrl) {
   if (!rawUrl) return "general";
   const lower = rawUrl.toLowerCase();
-  if (lower.includes("#walkthrough") || lower.includes("/audit")) return "walkthrough";
+  if (lower.includes("#walkthrough") || lower.includes("/walkthrough") || lower.includes("/audit")) return "walkthrough";
   if (lower.includes("/why-xiri") || lower.includes("/demo")) return "why_xiri";
   if (lower.includes("/calculator") || lower.includes("hygienists-shouldnt-clean")) return "cost";
   if (lower.includes("equipment-flooring-care")) return "chair_care";
@@ -61153,8 +61495,8 @@ var processOutreachQueue = (0, import_scheduler.onSchedule)({
         }
       }
     }
-  } catch (error24) {
-    logger7.error("Fatal error in queue processor:", error24);
+  } catch (error26) {
+    logger7.error("Fatal error in queue processor:", error26);
   }
 });
 async function handleGenerate(task) {
@@ -61961,12 +62303,10 @@ var admin8 = __toESM(require("firebase-admin"));
 var logger9 = __toESM(require("firebase-functions/logger"));
 
 // src/agents/documentVerifier.ts
-var import_generative_ai3 = require("@google/generative-ai");
 var logger8 = __toESM(require("firebase-functions/logger"));
 var https2 = __toESM(require("https"));
 init_promptUtils();
 init_gemini();
-var genAI2 = new import_generative_ai3.GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 function downloadFileAsBuffer(url) {
   return new Promise((resolve3, reject) => {
     https2.get(url, (res) => {
@@ -61984,7 +62324,6 @@ function downloadFileAsBuffer(url) {
   });
 }
 async function verifyDocument(docType, vendorName, specialty) {
-  const model2 = genAI2.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   let simulatedOcrText = "";
   if (docType === "COI") {
     const today = /* @__PURE__ */ new Date();
@@ -62035,25 +62374,27 @@ Verify compliance and extract key data. Return JSON:
     "extracted": {}
 }`;
     const requirements = docType === "COI" ? "Must have General Liability > $1,000,000 and valid dates." : "Must be signed and have a TIN.";
-    const prompt = await getPrompt("document_verifier_legacy", FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("document_verifier_legacy", FALLBACK, {
       documentType: docType,
       vendorName,
       specialty,
       requirements,
       ocrText: simulatedOcrText
     });
-    const result = await model2.generateContent({
-      contents: [{ role: "user", parts: [{ text: prompt }] }]
+    const { text: responseText } = await generateGeminiText({
+      task: "reasoning",
+      preferredModel: promptModel,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      logContext: "verifyDocument"
     });
-    const responseText = result.response.text();
     const jsonMatch = responseText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("No JSON found in response");
     return JSON.parse(jsonMatch[0]);
-  } catch (error24) {
-    console.error("AI Verification Failed:", error24);
+  } catch (error26) {
+    console.error("AI Verification Failed:", error26);
     return {
       valid: false,
-      reasoning: "AI Verification Failed: " + error24,
+      reasoning: "AI Verification Failed: " + error26,
       extracted: {}
     };
   }
@@ -62130,7 +62471,6 @@ function validateExtracted(extracted, vendorName, attestations, today) {
   return { valid, reasoning, flags };
 }
 async function verifyAcord25(fileUrl, vendorName, attestations) {
-  const model2 = genAI2.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   try {
     logger8.info(`Downloading ACORD 25 from: ${fileUrl}`);
     const buffer = await downloadFileAsBuffer(fileUrl);
@@ -62146,7 +62486,7 @@ Vendor: "{{vendorName}}"
 Today: {{todayDate}}
 
 Return ONLY the extracted JSON \u2014 do NOT make pass/fail judgments.`;
-    const prompt = await getPrompt("acord25_verifier", ACORD_FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("acord25_verifier", ACORD_FALLBACK, {
       vendorName,
       hasGL: attestations.hasGL ? "YES" : "NO",
       hasWC: attestations.hasWC ? "YES" : "NO",
@@ -62154,7 +62494,9 @@ Return ONLY the extracted JSON \u2014 do NOT make pass/fail judgments.`;
       hasEntity: attestations.hasEntity ? "YES" : "NO",
       todayDate: (/* @__PURE__ */ new Date()).toISOString().split("T")[0]
     });
-    const result = await model2.generateContent({
+    const { text: responseText } = await generateGeminiText({
+      task: "reasoning",
+      preferredModel: promptModel,
       contents: [{
         role: "user",
         parts: [
@@ -62166,9 +62508,9 @@ Return ONLY the extracted JSON \u2014 do NOT make pass/fail judgments.`;
           },
           { text: prompt }
         ]
-      }]
+      }],
+      logContext: "verifyAcord25"
     });
-    const responseText = result.response.text();
     logger8.info(`Gemini ACORD 25 response length: ${responseText.length}`);
     const jsonMatch = responseText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
@@ -62185,11 +62527,11 @@ Return ONLY the extracted JSON \u2014 do NOT make pass/fail judgments.`;
       extracted,
       flags: validation.flags
     };
-  } catch (error24) {
-    logger8.error("ACORD 25 verification failed:", error24);
+  } catch (error26) {
+    logger8.error("ACORD 25 verification failed:", error26);
     return {
       valid: false,
-      reasoning: `AI verification failed: ${error24}`,
+      reasoning: `AI verification failed: ${error26}`,
       extracted: {},
       flags: ["AI_PROCESSING_ERROR"]
     };
@@ -62277,13 +62619,13 @@ var onDocumentUploaded = (0, import_firestore3.onDocumentUpdated)({
       if (status === "FLAGGED") {
         await sendFlagNotification(vendorId, vendorName, result.flags, result.reasoning);
       }
-    } catch (error24) {
-      logger9.error(`ACORD 25 verification failed for ${vendorId}:`, error24);
+    } catch (error26) {
+      logger9.error(`ACORD 25 verification failed for ${vendorId}:`, error26);
       await db5.doc(`vendors/${vendorId}`).update({
         "compliance.acord25.status": "FLAGGED",
         "compliance.acord25.aiAnalysis": {
           valid: false,
-          reasoning: `Verification error: ${error24}`,
+          reasoning: `Verification error: ${error26}`,
           extracted: {}
         },
         updatedAt: admin8.firestore.FieldValue.serverTimestamp()
@@ -62330,14 +62672,14 @@ async function runLegacyVerification(vendorId, docType, vendorData) {
         documentType: docType === "COI" ? "Certificate of Insurance" : "W-9 Form"
       });
     }
-  } catch (error24) {
-    logger9.error(`Verification failed for ${docType}:`, error24);
+  } catch (error26) {
+    logger9.error(`Verification failed for ${docType}:`, error26);
   }
 }
 async function sendFlagNotification(vendorId, vendorName, flags, reasoning) {
   try {
-    const { Resend: Resend5 } = await import("resend");
-    const resend = new Resend5(process.env.RESEND_API_KEY);
+    const { Resend: Resend6 } = await import("resend");
+    const resend = new Resend6(process.env.RESEND_API_KEY);
     const flagList = flags.map((f2) => `<li style="color: #b45309;">${f2}</li>`).join("");
     const dashboardLink = `https://app.xiri.ai/supply/crm/${vendorId}`;
     await resend.emails.send({
@@ -62370,8 +62712,8 @@ async function sendFlagNotification(vendorId, vendorName, flags, reasoning) {
             </div>`
     });
     logger9.info(`Flag notification sent for vendor ${vendorId}`);
-  } catch (error24) {
-    logger9.error("Failed to send flag notification:", error24);
+  } catch (error26) {
+    logger9.error("Failed to send flag notification:", error26);
   }
 }
 
@@ -62738,12 +63080,12 @@ var enrichFromWebsite = (0, import_https2.onCall)({
         confidence: scrapedData.confidence
       }
     };
-  } catch (error24) {
-    console.error("Enrichment error:", error24);
-    if (error24 instanceof import_https2.HttpsError) {
-      throw error24;
+  } catch (error26) {
+    console.error("Enrichment error:", error26);
+    if (error26 instanceof import_https2.HttpsError) {
+      throw error26;
     }
-    throw new import_https2.HttpsError("internal", `Enrichment failed: ${error24.message}`);
+    throw new import_https2.HttpsError("internal", `Enrichment failed: ${error26.message}`);
   }
 });
 
@@ -63153,8 +63495,8 @@ var onCalculatorLeadCaptured = (0, import_firestore8.onDocumentCreated)(
         return;
       }
       logger12.info(`Calculator lead chat notification sent for vendor ${vendorId}`);
-    } catch (error24) {
-      logger12.error("Calculator chat webhook error:", error24);
+    } catch (error26) {
+      logger12.error("Calculator chat webhook error:", error26);
     }
   }
 );
@@ -63959,7 +64301,7 @@ var processMailQueue = (0, import_firestore11.onDocumentCreated)({
       subject,
       html,
       attachments || void 0,
-      "XIRI Facility Solutions <billing@xiri.ai>"
+      data.from || "XIRI Facility Solutions <billing@xiri.ai>"
     );
     if (success) {
       await docRef.update({ status: "sent", sentAt: admin15.firestore.FieldValue.serverTimestamp() });
@@ -63968,11 +64310,11 @@ var processMailQueue = (0, import_firestore11.onDocumentCreated)({
       await docRef.update({ status: "failed", error: "Resend API returned failure" });
       console.error(`\u274C Mail failed: ${templateType} \u2192 ${to}`);
     }
-  } catch (error24) {
-    console.error("Error processing mail_queue:", error24);
+  } catch (error26) {
+    console.error("Error processing mail_queue:", error26);
     await docRef.update({
       status: "failed",
-      error: error24.message || "Unknown error",
+      error: error26.message || "Unknown error",
       failedAt: admin15.firestore.FieldValue.serverTimestamp()
     });
   }
@@ -64431,10 +64773,10 @@ async function generateST1201(vendorData, xiriData, projectData) {
       // ISO for storage
       expiryDate
     };
-  } catch (error24) {
+  } catch (error26) {
     return {
       success: false,
-      error: `Failed to generate ST-120.1: ${error24.message}`
+      error: `Failed to generate ST-120.1: ${error26.message}`
     };
   }
 }
@@ -65273,13 +65615,16 @@ var onAuditSubmitted = (0, import_firestore15.onDocumentCreated)({
   if (data.source !== "audit_wizard") return;
   const businessName = data.businessName || data.companyName || "";
   const contactName = data.contactName || data.name || "";
-  const contactEmail = data.email || data.contactEmail;
+  const contactEmail = data.email || data.contactEmail || "";
+  const contactPhone = data.phone || data.contactPhone || "";
   const address = data.address || data.location || "";
-  if (!contactEmail) {
-    logger20.warn(`[AuditSubmitted] Lead ${leadId} has no email \u2014 skipping confirmation`);
+  const scopeBrief = data.scopeBrief || "";
+  const preferredContact = data.preferredContact || "";
+  if (!contactEmail && !contactPhone) {
+    logger20.warn(`[AuditSubmitted] Lead ${leadId} has no email or phone \u2014 skipping notification`);
     return;
   }
-  const isPartialStepZero = (data.wizardStep === 1 || data.wizardStep === void 0) && !businessName && !contactName && !address;
+  const isPartialStepZero = (data.wizardStep === 1 || data.wizardStep === void 0) && !businessName && !contactName && !contactPhone && !address && !scopeBrief;
   if (isPartialStepZero) {
     await db15.collection("activity_logs").add({
       type: "AUDIT_STARTED",
@@ -65293,19 +65638,24 @@ var onAuditSubmitted = (0, import_firestore15.onDocumentCreated)({
     return;
   }
   const displayBusiness = businessName || "Your Facility";
-  await db15.collection("mail_queue").add({
-    to: contactEmail,
-    subject: `We received your audit request \u2014 ${displayBusiness}`,
-    templateType: "audit_confirmation",
-    templateData: {
-      html: buildAuditConfirmationEmail(contactName, displayBusiness)
-    },
-    status: "pending",
-    createdAt: admin20.firestore.FieldValue.serverTimestamp()
-  });
+  const contactIdentifier = contactEmail || contactPhone;
+  if (contactEmail) {
+    await db15.collection("mail_queue").add({
+      to: contactEmail,
+      from: "Chris Leung \u2014 XIRI <chris@xiri.ai>",
+      subject: `We received your walkthrough request \u2014 ${displayBusiness}`,
+      templateType: "audit_confirmation",
+      templateData: {
+        html: buildAuditConfirmationEmail(contactName, displayBusiness)
+      },
+      status: "pending",
+      createdAt: admin20.firestore.FieldValue.serverTimestamp()
+    });
+  }
+  const preferTag = preferredContact === "text" ? " [Prefer Text]" : preferredContact === "email" ? " [Prefer Email]" : "";
   await db15.collection("mail_queue").add({
     to: INTERNAL_NOTIFY_EMAIL,
-    subject: `\u{1F514} New Audit Lead: ${displayBusiness}`,
+    subject: `\u{1F514} New Walkthrough Lead${preferTag}: ${displayBusiness !== "Your Facility" ? displayBusiness : contactIdentifier}`,
     templateType: "internal_notification",
     templateData: {
       html: buildInternalNotificationEmail(leadId, contactName, contactEmail, displayBusiness, address, data)
@@ -65320,30 +65670,36 @@ var onAuditSubmitted = (0, import_firestore15.onDocumentCreated)({
   await db15.collection("activity_logs").add({
     type: "AUDIT_SUBMITTED",
     leadId,
-    email: contactEmail,
+    email: contactEmail || null,
+    phone: contactPhone || null,
     businessName: displayBusiness,
-    description: `New audit lead from ${displayBusiness} (${contactEmail})`,
+    description: `New walkthrough/audit lead from ${displayBusiness} (${contactIdentifier})`,
     createdAt: admin20.firestore.FieldValue.serverTimestamp()
   });
   const locationText = [address, data.zipCode].filter(Boolean).join(" \xB7 ") || "Not specified";
   const sourceText = formatAttributionSummary(data.attribution, data.source || "audit_wizard");
+  const noteParts = [
+    preferredContact ? `Preferred reply: ${preferredContact.toUpperCase()}` : "",
+    scopeBrief
+  ].filter(Boolean);
   await sendLeadChatNotification({
     cardId: `audit-lead-${leadId}`,
-    title: "\u{1F3E2} New Inbound Audit Lead",
-    subtitle: `${displayBusiness !== "Your Facility" ? displayBusiness : contactEmail} \u2022 ${locationText}`,
-    fallbackText: `\u{1F3E2} New Audit Lead: ${contactEmail} (${locationText})`,
+    title: preferredContact === "text" ? "\u{1F4F1} New Walkthrough Lead (Text Requested)" : "\u{1F3E2} New Inbound Walkthrough / Audit Lead",
+    subtitle: `${displayBusiness !== "Your Facility" ? displayBusiness : contactIdentifier} \u2022 ${locationText}`,
+    fallbackText: `\u{1F3E2} New Walkthrough Lead${preferTag}: ${contactIdentifier} (${locationText})`,
     businessName: displayBusiness !== "Your Facility" ? displayBusiness : void 0,
     contactName: contactName || void 0,
-    email: contactEmail,
-    phone: data.phone || data.contactPhone || void 0,
+    email: contactEmail || void 0,
+    phone: contactPhone || void 0,
     location: locationText,
     facilityType: data.facilityType || data.propertyType || void 0,
     squareFootage: data.squareFootage || data.sqft || null,
     services: Array.isArray(data.services) ? data.services.join(", ") : data.serviceInterest || void 0,
     source: sourceText,
+    notes: noteParts.length > 0 ? noteParts.join(" \u2014 ") : void 0,
     crmUrl: `https://app.xiri.ai/sales/crm/${leadId}`
   });
-  logger20.info(`[AuditSubmitted] Confirmation + internal alert + chat sent for lead ${leadId} (${displayBusiness})`);
+  logger20.info(`[AuditSubmitted] Internal alert + chat${contactEmail ? " + confirmation" : ""} sent for lead ${leadId} (${displayBusiness})`);
 });
 var SERVICE_LABELS = {
   janitorial: "Janitorial Cleaning",
@@ -65381,21 +65737,21 @@ function buildAuditConfirmationEmail(contactName, businessName) {
         ${greeting},
       </p>
       <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">
-        Thank you for requesting a facility audit for <strong>${businessName}</strong>. We've received your information and a member of our team will reach out within <strong>24 hours</strong> to schedule your complimentary assessment.
+        Thank you for requesting a walkthrough for <strong>${businessName}</strong>. We've received your note and Chris will reach out within <strong>one business day</strong> to coordinate a quick 15-minute window around your schedule.
       </p>
 
       <!-- What's Next -->
       <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <p style="color: #0369a1; font-size: 14px; font-weight: 600; margin: 0 0 12px;">What happens next?</p>
         <ol style="color: #374151; font-size: 14px; line-height: 1.8; margin: 0; padding-left: 18px;">
-          <li>A Facility Solutions Manager will contact you</li>
+          <li>Chris will follow up directly by email or text to pick a convenient time</li>
           <li>We'll do a quick 15-minute virtual or on-site walkthrough of your facility</li>
-          <li>You'll receive a custom maintenance plan &amp; flat-rate quote</li>
+          <li>You'll receive a custom cleaning scope &amp; flat-rate monthly quote</li>
         </ol>
       </div>
 
       <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 24px 0 0;">
-        Questions in the meantime? Reply to this email \u2014 we're happy to help.
+        Want to share a preferred time right now? Just reply to this email or text us at <strong>(516) 399-0350</strong>.
       </p>
     </div>
 
@@ -65416,26 +65772,30 @@ function buildInternalNotificationEmail(leadId, contactName, contactEmail, busin
   const services = formatServicesList(data);
   const phone = data.contactPhone || data.phone || "";
   const role = data.contactRole || data.role || "";
+  const preferredContact = data.preferredContact ? String(data.preferredContact).toUpperCase() : "";
+  const scopeBrief = data.scopeBrief || "";
   const locationLine = address || (data.zipCode ? `ZIP ${data.zipCode}` : "N/A");
   const contactSummary = [
-    contactName ? role ? `${contactName} (${role})` : contactName : "N/A",
+    contactName ? role ? `${contactName} (${role})` : contactName : "",
     contactEmail,
     phone
-  ].filter(Boolean).join(" \u2014 ");
+  ].filter(Boolean).join(" \u2014 ") || "N/A";
   return `
 <!DOCTYPE html>
 <html>
 <body style="margin:0; padding:20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f4f6f8;">
   <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1);">
-    <h2 style="margin: 0 0 16px; color: #111827;">\u{1F514} New Audit Lead</h2>
+    <h2 style="margin: 0 0 16px; color: #111827;">\u{1F514} New Walkthrough / Audit Lead</h2>
     
     <table style="width: 100%; font-size: 14px; color: #374151;">
       <tr><td style="padding: 6px 0; color: #6b7280; width: 120px;">Business:</td><td style="padding: 6px 0; font-weight: 600;">${businessName}</td></tr>
       <tr><td style="padding: 6px 0; color: #6b7280;">Contact:</td><td style="padding: 6px 0;">${contactSummary}</td></tr>
+      ${preferredContact ? `<tr><td style="padding: 6px 0; color: #6b7280;">Reply Via:</td><td style="padding: 6px 0; font-weight: 600; color: #0369a1;">${preferredContact}</td></tr>` : ""}
       <tr><td style="padding: 6px 0; color: #6b7280;">Address:</td><td style="padding: 6px 0;">${locationLine}</td></tr>
       <tr><td style="padding: 6px 0; color: #6b7280;">Facility Type:</td><td style="padding: 6px 0;">${facilityType}</td></tr>
       <tr><td style="padding: 6px 0; color: #6b7280;">Sq Ft:</td><td style="padding: 6px 0;">${sqft}</td></tr>
       <tr><td style="padding: 6px 0; color: #6b7280;">Services:</td><td style="padding: 6px 0;">${services}</td></tr>
+      ${scopeBrief ? `<tr><td style="padding: 6px 0; color: #6b7280;">Notes:</td><td style="padding: 6px 0;">${scopeBrief}</td></tr>` : ""}
       <tr><td style="padding: 6px 0; color: #6b7280;">Attribution:</td><td style="padding: 6px 0;">${formatAttributionSummary(data.attribution, data.source || "audit_wizard")}</td></tr>
     </table>
 
@@ -66518,6 +66878,591 @@ Required attachments:
     generatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
 }
+var RFQ_COUNTIES2 = [
+  { value: "new_york", label: "Manhattan (New York County)", shortLabel: "Manhattan", region: "nyc" },
+  { value: "kings", label: "Brooklyn (Kings County)", shortLabel: "Brooklyn", region: "nyc" },
+  { value: "queens", label: "Queens (Queens County)", shortLabel: "Queens", region: "nyc" },
+  { value: "bronx", label: "Bronx (Bronx County)", shortLabel: "Bronx", region: "nyc" },
+  { value: "richmond", label: "Staten Island (Richmond Co.)", shortLabel: "Staten Island", region: "nyc" },
+  { value: "nassau", label: "Nassau County", shortLabel: "Nassau", region: "long_island" },
+  { value: "suffolk", label: "Suffolk County", shortLabel: "Suffolk", region: "long_island" },
+  { value: "westchester", label: "Westchester County", shortLabel: "Westchester", region: "hudson_valley" },
+  { value: "rockland", label: "Rockland County", shortLabel: "Rockland", region: "hudson_valley" },
+  { value: "orange", label: "Orange County", shortLabel: "Orange", region: "hudson_valley" },
+  { value: "dutchess", label: "Dutchess County", shortLabel: "Dutchess", region: "hudson_valley" },
+  { value: "bergen", label: "Bergen County, NJ", shortLabel: "Bergen, NJ", region: "nj" },
+  { value: "hudson", label: "Hudson County, NJ", shortLabel: "Hudson, NJ", region: "nj" },
+  { value: "essex", label: "Essex County, NJ", shortLabel: "Essex, NJ", region: "nj" },
+  { value: "passaic", label: "Passaic County, NJ", shortLabel: "Passaic, NJ", region: "nj" }
+];
+var COUNTY_META_MAP2 = new Map(
+  RFQ_COUNTIES2.map((c) => [c.value, c])
+);
+function getRfqCountyLabel(county) {
+  if (!county) return "";
+  return COUNTY_META_MAP2.get(county)?.shortLabel || county;
+}
+var QUEENS_110_ZIPS = /* @__PURE__ */ new Set(["11004", "11005"]);
+var NASSAU_117_ZIPS = /* @__PURE__ */ new Set([
+  "11709",
+  "11710",
+  "11714",
+  "11732",
+  "11735",
+  "11753",
+  "11756",
+  "11758",
+  "11762",
+  "11765",
+  "11771",
+  "11773",
+  "11783",
+  "11791",
+  "11793",
+  "11797"
+]);
+var ROCKLAND_109_ZIPS = /* @__PURE__ */ new Set([
+  "10901",
+  "10913",
+  "10920",
+  "10923",
+  "10927",
+  "10931",
+  "10952",
+  "10954",
+  "10956",
+  "10960",
+  "10962",
+  "10964",
+  "10965",
+  "10968",
+  "10970",
+  "10974",
+  "10976",
+  "10977",
+  "10980",
+  "10982",
+  "10983",
+  "10984",
+  "10986",
+  "10989",
+  "10993",
+  "10994"
+]);
+var BERGEN_070_ZIPS = /* @__PURE__ */ new Set([
+  "07010",
+  "07020",
+  "07022",
+  "07024",
+  "07026",
+  "07031",
+  "07057",
+  "07070",
+  "07071",
+  "07072",
+  "07073",
+  "07074",
+  "07075"
+]);
+var HUDSON_070_ZIPS = /* @__PURE__ */ new Set([
+  "07002",
+  "07029",
+  "07030",
+  "07032",
+  "07047",
+  "07086",
+  "07087",
+  "07093",
+  "07094",
+  "07096",
+  "07097",
+  "07099"
+]);
+var ESSEX_070_ZIPS = /* @__PURE__ */ new Set([
+  "07003",
+  "07004",
+  "07006",
+  "07007",
+  "07009",
+  "07017",
+  "07018",
+  "07019",
+  "07021",
+  "07028",
+  "07039",
+  "07040",
+  "07041",
+  "07042",
+  "07043",
+  "07044",
+  "07050",
+  "07051",
+  "07052",
+  "07068",
+  "07078",
+  "07079"
+]);
+var PASSAIC_070_ZIPS = /* @__PURE__ */ new Set([
+  "07011",
+  "07012",
+  "07013",
+  "07014",
+  "07015",
+  "07055"
+]);
+var BERGEN_074_ZIPS = /* @__PURE__ */ new Set([
+  "07401",
+  "07407",
+  "07410",
+  "07417",
+  "07423",
+  "07430",
+  "07432",
+  "07436",
+  "07446",
+  "07450",
+  "07451",
+  "07452",
+  "07458",
+  "07463",
+  "07481",
+  "07495"
+]);
+var PASSAIC_074_ZIPS = /* @__PURE__ */ new Set([
+  "07403",
+  "07405",
+  "07420",
+  "07421",
+  "07424",
+  "07435",
+  "07438",
+  "07442",
+  "07456",
+  "07465",
+  "07470",
+  "07474",
+  "07480"
+]);
+function resolveCountyFromZip(rawZip) {
+  if (!rawZip) return null;
+  const match = String(rawZip).match(/\b(\d{5})\b/);
+  if (!match) return null;
+  const zip = match[1];
+  const p3 = zip.slice(0, 3);
+  if (p3 === "100" || p3 === "101" || p3 === "102") return "new_york";
+  if (p3 === "103") return "richmond";
+  if (p3 === "104") return "bronx";
+  if (p3 === "112") return "kings";
+  if (p3 === "111" || p3 === "113" || p3 === "114" || p3 === "116") return "queens";
+  if (p3 === "110") {
+    return QUEENS_110_ZIPS.has(zip) ? "queens" : "nassau";
+  }
+  if (p3 === "115" || p3 === "118") return "nassau";
+  if (p3 === "117") return NASSAU_117_ZIPS.has(zip) ? "nassau" : "suffolk";
+  if (p3 === "119") return "suffolk";
+  if (p3 === "105" || p3 === "106" || p3 === "107" || p3 === "108") return "westchester";
+  if (p3 === "109") return ROCKLAND_109_ZIPS.has(zip) ? "rockland" : "orange";
+  if (p3 === "126") return "dutchess";
+  if (p3 === "125") {
+    const num = Number(zip);
+    if (num >= 12550 && num <= 12555) return "orange";
+    if ([12518, 12520, 12543, 12549, 12566, 12575, 12577, 12584, 12586].includes(num)) return "orange";
+    return "dutchess";
+  }
+  if (p3 === "076") return "bergen";
+  if (p3 === "073") return "hudson";
+  if (p3 === "071") return "essex";
+  if (p3 === "075") return "passaic";
+  if (p3 === "070") {
+    if (BERGEN_070_ZIPS.has(zip)) return "bergen";
+    if (HUDSON_070_ZIPS.has(zip)) return "hudson";
+    if (ESSEX_070_ZIPS.has(zip)) return "essex";
+    if (PASSAIC_070_ZIPS.has(zip)) return "passaic";
+  }
+  if (p3 === "074") {
+    if (BERGEN_074_ZIPS.has(zip)) return "bergen";
+    if (PASSAIC_074_ZIPS.has(zip)) return "passaic";
+  }
+  return null;
+}
+var PLACE_TO_COUNTY = [
+  // Explicit county / borough names
+  ["manhattan", "new_york"],
+  ["new york county", "new_york"],
+  ["midtown", "new_york"],
+  ["upper east side", "new_york"],
+  ["upper west side", "new_york"],
+  ["lower manhattan", "new_york"],
+  ["financial district", "new_york"],
+  ["tribeca", "new_york"],
+  ["soho", "new_york"],
+  ["chelsea", "new_york"],
+  ["harlem", "new_york"],
+  ["washington heights", "new_york"],
+  ["gramercy", "new_york"],
+  ["murray hill", "new_york"],
+  ["east village", "new_york"],
+  ["west village", "new_york"],
+  ["brooklyn", "kings"],
+  ["kings county", "kings"],
+  ["williamsburg", "kings"],
+  ["park slope", "kings"],
+  ["bay ridge", "kings"],
+  ["bushwick", "kings"],
+  ["bed-stuy", "kings"],
+  ["crown heights", "kings"],
+  ["flatbush", "kings"],
+  ["dumbo", "kings"],
+  ["greenpoint", "kings"],
+  ["bensonhurst", "kings"],
+  ["sheepshead bay", "kings"],
+  ["queens", "queens"],
+  ["astoria", "queens"],
+  ["long island city", "queens"],
+  ["flushing", "queens"],
+  ["forest hills", "queens"],
+  ["jamaica", "queens"],
+  ["bayside", "queens"],
+  ["jackson heights", "queens"],
+  ["elmhurst", "queens"],
+  ["rego park", "queens"],
+  ["sunnyside", "queens"],
+  ["woodside", "queens"],
+  ["ridgewood", "queens"],
+  ["fresh meadows", "queens"],
+  ["whitestone", "queens"],
+  ["college point", "queens"],
+  ["corona", "queens"],
+  ["kew gardens", "queens"],
+  ["ozone park", "queens"],
+  ["howard beach", "queens"],
+  ["far rockaway", "queens"],
+  ["rockaway", "queens"],
+  ["bronx", "bronx"],
+  ["riverdale", "bronx"],
+  ["pelham bay", "bronx"],
+  ["fordham", "bronx"],
+  ["staten island", "richmond"],
+  ["richmond county", "richmond"],
+  // Nassau County
+  ["nassau", "nassau"],
+  ["garden city", "nassau"],
+  ["mineola", "nassau"],
+  ["new hyde park", "nassau"],
+  ["great neck", "nassau"],
+  ["manhasset", "nassau"],
+  ["port washington", "nassau"],
+  ["roslyn", "nassau"],
+  ["westbury", "nassau"],
+  ["carle place", "nassau"],
+  ["hicksville", "nassau"],
+  ["syosset", "nassau"],
+  ["jericho", "nassau"],
+  ["plainview", "nassau"],
+  ["woodbury", "nassau"],
+  ["bethpage", "nassau"],
+  ["farmingdale", "nassau"],
+  ["levittown", "nassau"],
+  ["east meadow", "nassau"],
+  ["hempstead", "nassau"],
+  ["uniondale", "nassau"],
+  ["freeport", "nassau"],
+  ["merrick", "nassau"],
+  ["bellmore", "nassau"],
+  ["wantagh", "nassau"],
+  ["seaford", "nassau"],
+  ["massapequa", "nassau"],
+  ["rockville centre", "nassau"],
+  ["lynbrook", "nassau"],
+  ["valley stream", "nassau"],
+  ["elmont", "nassau"],
+  ["floral park", "nassau"],
+  ["franklin square", "nassau"],
+  ["oceanside", "nassau"],
+  ["long beach", "nassau"],
+  ["baldwin", "nassau"],
+  ["glen cove", "nassau"],
+  ["oyster bay", "nassau"],
+  ["cedarhurst", "nassau"],
+  ["hewlett", "nassau"],
+  ["woodmere", "nassau"],
+  ["lawrence", "nassau"],
+  ["inwood", "nassau"],
+  ["malverne", "nassau"],
+  ["williston park", "nassau"],
+  ["albertson", "nassau"],
+  // Suffolk County
+  ["suffolk", "suffolk"],
+  ["huntington", "suffolk"],
+  ["melville", "suffolk"],
+  ["dix hills", "suffolk"],
+  ["commack", "suffolk"],
+  ["hauppauge", "suffolk"],
+  ["smithtown", "suffolk"],
+  ["islip", "suffolk"],
+  ["bay shore", "suffolk"],
+  ["brentwood", "suffolk"],
+  ["babylon", "suffolk"],
+  ["deer park", "suffolk"],
+  ["lindenhurst", "suffolk"],
+  ["amityville", "suffolk"],
+  ["ronkonkoma", "suffolk"],
+  ["bohemia", "suffolk"],
+  ["patchogue", "suffolk"],
+  ["medford", "suffolk"],
+  ["stony brook", "suffolk"],
+  ["port jefferson", "suffolk"],
+  ["setauket", "suffolk"],
+  ["centereach", "suffolk"],
+  ["selden", "suffolk"],
+  ["coram", "suffolk"],
+  ["riverhead", "suffolk"],
+  ["southampton", "suffolk"],
+  ["east hampton", "suffolk"],
+  ["montauk", "suffolk"],
+  ["sayville", "suffolk"],
+  ["oakdale", "suffolk"],
+  ["holbrook", "suffolk"],
+  ["lake grove", "suffolk"],
+  ["northport", "suffolk"],
+  ["west islip", "suffolk"],
+  ["copiague", "suffolk"],
+  // Westchester & Hudson Valley
+  ["westchester", "westchester"],
+  ["yonkers", "westchester"],
+  ["white plains", "westchester"],
+  ["new rochelle", "westchester"],
+  ["mount vernon", "westchester"],
+  ["scarsdale", "westchester"],
+  ["tarrytown", "westchester"],
+  ["mamaroneck", "westchester"],
+  ["rye", "westchester"],
+  ["port chester", "westchester"],
+  ["harrison", "westchester"],
+  ["bronxville", "westchester"],
+  ["larchmont", "westchester"],
+  ["dobbs ferry", "westchester"],
+  ["elmsford", "westchester"],
+  ["peekskill", "westchester"],
+  ["ossining", "westchester"],
+  ["mount kisco", "westchester"],
+  ["yorktown", "westchester"],
+  ["rockland", "rockland"],
+  ["nanuet", "rockland"],
+  ["nyack", "rockland"],
+  ["spring valley", "rockland"],
+  ["new city", "rockland"],
+  ["suffern", "rockland"],
+  ["pearl river", "rockland"],
+  ["orange county", "orange"],
+  ["newburgh", "orange"],
+  ["middletown", "orange"],
+  ["monroe", "orange"],
+  ["dutchess", "dutchess"],
+  ["poughkeepsie", "dutchess"],
+  ["fishkill", "dutchess"],
+  ["beacon", "dutchess"],
+  // Northern NJ
+  ["bergen", "bergen"],
+  ["hackensack", "bergen"],
+  ["paramus", "bergen"],
+  ["fort lee", "bergen"],
+  ["englewood", "bergen"],
+  ["teaneck", "bergen"],
+  ["ridgewood, nj", "bergen"],
+  ["fair lawn", "bergen"],
+  ["garfield", "bergen"],
+  ["bergenfield", "bergen"],
+  ["mahwah", "bergen"],
+  ["rutherford", "bergen"],
+  ["secaucus", "hudson"],
+  ["hudson county", "hudson"],
+  ["jersey city", "hudson"],
+  ["hoboken", "hudson"],
+  ["union city", "hudson"],
+  ["bayonne", "hudson"],
+  ["north bergen", "hudson"],
+  ["weehawken", "hudson"],
+  ["west new york", "hudson"],
+  ["kearny", "hudson"],
+  ["essex county", "essex"],
+  ["newark", "essex"],
+  ["montclair", "essex"],
+  ["east orange", "essex"],
+  ["west orange", "essex"],
+  ["livingston", "essex"],
+  ["bloomfield", "essex"],
+  ["millburn", "essex"],
+  ["short hills", "essex"],
+  ["passaic", "passaic"],
+  ["paterson", "passaic"],
+  ["clifton", "passaic"],
+  ["wayne", "passaic"]
+];
+function resolveCountyFromText(text) {
+  if (!text) return null;
+  const fromZip = resolveCountyFromZip(text);
+  if (fromZip) return fromZip;
+  const lower = text.toLowerCase().trim();
+  if (!lower) return null;
+  if (COUNTY_META_MAP2.has(lower)) {
+    return lower;
+  }
+  if (/\bnew york\s*,\s*ny\b/.test(lower) || lower === "new york" || lower === "nyc") {
+    return "new_york";
+  }
+  for (const [needle, county] of PLACE_TO_COUNTY) {
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(?:^|[\\s,/(-])${escaped}(?:$|[\\s,/).-])`, "i");
+    if (re.test(lower)) {
+      return county;
+    }
+  }
+  return null;
+}
+var CAPABILITY_NORMALIZE_MAP = {
+  "janitorial": "janitorial",
+  "janitorial services": "janitorial",
+  "commercial cleaning": "commercial_cleaning",
+  "commercial-cleaning": "commercial_cleaning",
+  "commercial_cleaning": "commercial_cleaning",
+  "office cleaning": "commercial_cleaning",
+  "floor care": "floor_care",
+  "floor-care": "floor_care",
+  "floor_care": "floor_care",
+  "strip and wax": "floor_care",
+  "vct": "floor_care",
+  "carpet & upholstery": "carpet_upholstery",
+  "carpet and upholstery": "carpet_upholstery",
+  "carpet-upholstery": "carpet_upholstery",
+  "carpet_upholstery": "carpet_upholstery",
+  "carpet": "carpet_upholstery",
+  "window cleaning": "window_cleaning",
+  "window-cleaning": "window_cleaning",
+  "window_cleaning": "window_cleaning",
+  "pressure washing": "pressure_washing",
+  "pressure-washing": "pressure_washing",
+  "pressure_washing": "pressure_washing",
+  "power washing": "pressure_washing",
+  "disinfecting": "disinfecting",
+  "disinfecting services": "disinfecting",
+  "disinfecting-services": "disinfecting",
+  "sanitizing": "disinfecting",
+  "day porter": "day_porter",
+  "day porters": "day_porter",
+  "day-porter": "day_porter",
+  "day_porter": "day_porter",
+  "post-construction": "post_construction",
+  "post construction": "post_construction",
+  "post construction cleaning": "post_construction",
+  "post-construction cleaning": "post_construction",
+  "post_construction": "post_construction",
+  "construction cleanup": "post_construction",
+  "hvac": "hvac",
+  "hvac maintenance": "hvac",
+  "hvac-maintenance": "hvac",
+  "plumbing": "plumbing",
+  "electrical": "electrical",
+  "handyman": "handyman",
+  "handyman services": "handyman",
+  "handyman-services": "handyman",
+  "landscaping": "landscaping",
+  "snow removal": "snow_removal",
+  "snow & ice removal": "snow_removal",
+  "snow-ice-removal": "snow_removal",
+  "snow_removal": "snow_removal",
+  "pest control": "pest_control",
+  "pest-control": "pest_control",
+  "pest_control": "pest_control",
+  "waste management": "waste_management",
+  "waste-management": "waste_management",
+  "waste_management": "waste_management",
+  "interior plant maintenance": "interior_plant_maintenance",
+  "interior_plant_maintenance": "interior_plant_maintenance",
+  "indoor plant watering": "interior_plant_maintenance",
+  "indoor_plant_watering": "interior_plant_maintenance",
+  "plant maintenance": "interior_plant_maintenance",
+  "painting": "painting",
+  "roofing": "roofing",
+  "locksmith": "locksmith",
+  "elevator": "elevator",
+  "elevator maintenance": "elevator",
+  "fire safety": "fire_safety",
+  "fire_safety": "fire_safety",
+  "medical cleaning": "medical_cleaning",
+  "medical facility cleaning": "medical_cleaning",
+  "medical_cleaning": "medical_cleaning",
+  "medical": "medical_cleaning",
+  "auto detailing": "auto_detailing",
+  "car detailing": "auto_detailing",
+  "automobile detailing": "auto_detailing",
+  "auto_detailing": "auto_detailing"
+};
+function normalizeRfqCapability(raw) {
+  if (!raw) return "";
+  const key = raw.toLowerCase().trim();
+  return CAPABILITY_NORMALIZE_MAP[key] || key.replace(/[\s-]+/g, "_");
+}
+function normalizeRfqCapabilities(caps) {
+  if (!Array.isArray(caps)) return [];
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const c of caps) {
+    const norm = normalizeRfqCapability(c);
+    if (norm && !seen.has(norm)) {
+      seen.add(norm);
+      out.push(norm);
+    }
+  }
+  return out;
+}
+var SUPPRESSED_VENDOR_STATUSES = /* @__PURE__ */ new Set([
+  "dismissed",
+  "rejected",
+  "suspended"
+]);
+var GEMINI_FREE_MODELS2 = [
+  {
+    id: "gemini-3.5-flash-lite",
+    label: "Gemini 3.5 Flash-Lite (Fastest / Max Free Quota)",
+    tier: "fast",
+    description: "Highest throughput & lowest latency on the free tier. Default for scraping, classification, chat, extraction, and translations."
+  },
+  {
+    id: "gemini-helium",
+    label: "Gemini Helium (Best Free Intelligence)",
+    tier: "reasoning",
+    description: "Best reasoning & writing quality on the free tier. Default for RFP/PDF verification and sequence/SEO copywriting."
+  },
+  {
+    id: "gemini-3.8-flash",
+    label: "Gemini 3.8 Flash (Balanced Free Fallback)",
+    tier: "reasoning",
+    description: "Balanced free-tier fallback model with strong reasoning and fast response times."
+  },
+  {
+    id: "gemini-4-hydrogen",
+    label: "Gemini 4 Hydrogen (Previous-Gen Free Fallback)",
+    tier: "reasoning",
+    description: "Previous-gen Gemini 4 free-tier model kept as an additional fallback."
+  }
+];
+var GEMINI_FREE_MODEL_IDS2 = GEMINI_FREE_MODELS2.map((m) => m.id);
+var GEMINI_FREE_MODEL_SET2 = new Set(
+  GEMINI_FREE_MODEL_IDS2
+);
+var GEMINI_MODEL_UI_OPTIONS2 = [
+  {
+    value: "auto",
+    label: "Auto (Recommended \u2014 Task Free-Tier Default)",
+    description: "Dynamically picks the best free-tier model for this task and falls back automatically on rate limits."
+  },
+  ...GEMINI_FREE_MODELS2.map((m) => ({
+    value: m.id,
+    label: m.label,
+    description: m.description
+  }))
+];
 var FACILITY_TYPE_LABELS2 = {
   medical_urgent_care: "Urgent Care",
   medical_private: "Medical Office",
@@ -66876,6 +67821,7 @@ var resendWebhook = (0, import_https7.onRequest)({
     let tagContactId = null;
     let tagTemplateId = null;
     let tagVariantId = null;
+    let tagRfqId = null;
     if (tags) {
       const getTag = (key) => {
         if (typeof tags === "object" && !Array.isArray(tags) && tags[key]) return tags[key];
@@ -66890,6 +67836,7 @@ var resendWebhook = (0, import_https7.onRequest)({
       tagContactId = getTag("contactId");
       tagTemplateId = getTag("templateId");
       tagVariantId = getTag("variantId");
+      tagRfqId = getTag("rfqId");
       if (vendorId) {
         entityId = vendorId;
         entityType = "vendor";
@@ -66975,6 +67922,51 @@ var resendWebhook = (0, import_https7.onRequest)({
       activityData.metadata.contactId = resolvedContactId;
     }
     await db20.collection(activitiesCollection).add(activityData);
+    if (entityType === "vendor" && tagRfqId && !isUnsubscribeClick) {
+      try {
+        const rfqRef = db20.collection("contractor_rfqs").doc(tagRfqId);
+        await db20.runTransaction(async (tx) => {
+          const rfqSnap = await tx.get(rfqRef);
+          if (!rfqSnap.exists) return;
+          const rfqData = rfqSnap.data() || {};
+          const recipients = Array.isArray(rfqData.recipients) ? [...rfqData.recipients] : [];
+          const idx = recipients.findIndex((r) => r.vendorId === entityId);
+          if (idx === -1) return;
+          const statusPriority = {
+            pending: 0,
+            sent: 1,
+            delivered: 2,
+            opened: 3,
+            clicked: 4
+          };
+          const mappedStatus = effectiveMapping.deliveryStatus === "spam" ? "bounced" : effectiveMapping.deliveryStatus;
+          const prevStatus = recipients[idx].deliveryStatus || "sent";
+          const isFailure = mappedStatus === "bounced" || mappedStatus === "failed";
+          const shouldUpdate = isFailure || (statusPriority[mappedStatus] ?? 0) >= (statusPriority[prevStatus] ?? 0);
+          if (shouldUpdate) {
+            recipients[idx] = {
+              ...recipients[idx],
+              deliveryStatus: mappedStatus,
+              lastEventAt: (/* @__PURE__ */ new Date()).toISOString()
+            };
+          }
+          const deliveredCount = recipients.filter(
+            (r) => ["delivered", "opened", "clicked"].includes(r.deliveryStatus)
+          ).length;
+          const openedCount = recipients.filter(
+            (r) => ["opened", "clicked"].includes(r.deliveryStatus)
+          ).length;
+          tx.update(rfqRef, {
+            recipients,
+            deliveredCount,
+            openedCount,
+            updatedAt: admin25.firestore.FieldValue.serverTimestamp()
+          });
+        });
+      } catch (rfqErr) {
+        import_v22.logger.warn(`Resend webhook: failed to sync contractor_rfqs/${tagRfqId}:`, rfqErr);
+      }
+    }
     let entityCollection;
     if (entityType === "vendor") {
       entityCollection = "vendors";
@@ -67341,8 +68333,8 @@ var resendWebhook = (0, import_https7.onRequest)({
     }
     import_v22.logger.info(`Resend webhook: processed ${eventType} for ${entityType} ${entityId}`);
     res.status(200).json({ ok: true, processed: eventType });
-  } catch (error24) {
-    import_v22.logger.error("Resend webhook error:", error24);
+  } catch (error26) {
+    import_v22.logger.error("Resend webhook error:", error26);
     res.status(500).json({ error: "Internal error" });
   }
 });
@@ -67924,6 +68916,7 @@ var import_https10 = require("firebase-functions/v2/https");
 var admin28 = __toESM(require("firebase-admin"));
 var logger30 = __toESM(require("firebase-functions/logger"));
 init_promptUtils();
+init_gemini();
 if (!admin28.apps.length) {
   admin28.initializeApp();
 }
@@ -68052,7 +69045,7 @@ ${config2.mergeVars}
 
 ## Instructions
 Return improvements as JSON with analysis, suggestions[], and shortUrlTest. Return ONLY valid JSON, no markdown fences.`;
-  const prompt = await getPrompt("template_optimizer", FALLBACK, {
+  const { content: prompt, model: promptModel } = await getPromptWithModel("template_optimizer", FALLBACK, {
     templateName: template.name,
     templateId,
     templateCategory: category,
@@ -68067,22 +69060,15 @@ Return improvements as JSON with analysis, suggestions[], and shortUrlTest. Retu
     currentBody: template.body
   });
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2e3
-          }
-        })
-      }
-    );
-    const result = await response.json();
-    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const { text } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      preferredModel: promptModel,
+      prompt,
+      responseMimeType: "application/json",
+      maxOutputTokens: 4096,
+      logContext: `templateOptimizer:${templateId}`
+    });
     if (!text) {
       logger30.error("No response from Gemini for template optimization");
       throw new import_https10.HttpsError("internal", "Gemini returned empty response");
@@ -68442,7 +69428,6 @@ var onContactDeleted = (0, import_firestore19.onDocumentDeleted)("contacts/{cont
 var import_firestore20 = require("firebase-functions/v2/firestore");
 var import_v25 = require("firebase-functions/v2");
 var import_params3 = require("firebase-functions/params");
-var import_generative_ai4 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 var GEMINI_API_KEY3 = (0, import_params3.defineSecret)("GEMINI_API_KEY");
@@ -68474,11 +69459,14 @@ var onExperienceUpdated = (0, import_firestore20.onDocumentUpdated)({
   }
   import_v25.logger.info(`[ExperienceSummary] ${vendorId} \u2014 generating AI summary (${newRaw.length} chars)`);
   try {
-    const genAI4 = new import_generative_ai4.GoogleGenerativeAI(GEMINI_API_KEY3.value());
-    const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const prompt = SUMMARY_PROMPT.replace("{RAW_TEXT}", newRaw);
-    const result = await model2.generateContent(prompt);
-    const summary = result.response.text().trim();
+    const { text } = await generateGeminiText({
+      apiKey: GEMINI_API_KEY3.value(),
+      task: "fast",
+      prompt,
+      logContext: `onExperienceUpdated:${vendorId}`
+    });
+    const summary = text.trim();
     if (!summary) {
       import_v25.logger.warn(`[ExperienceSummary] ${vendorId} \u2014 Gemini returned empty summary.`);
       return;
@@ -68869,7 +69857,6 @@ var onLegacyLeadProjected = (0, import_firestore21.onDocumentWritten)("leads/{le
 
 // src/triggers/socialContentGenerator.ts
 var import_scheduler6 = require("firebase-functions/v2/scheduler");
-var import_generative_ai5 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 init_facebookApi();
@@ -68983,7 +69970,6 @@ Duration: 8 seconds. Smooth tracking shots. Professional quality. No text, no ti
 
 // src/triggers/socialContentGenerator.ts
 init_promptUtils();
-var API_KEY = process.env.GEMINI_API_KEY || "";
 var DAY_MAP = {
   sunday: 0,
   monday: 1,
@@ -69071,7 +70057,7 @@ Rotate between these formats to keep the feed fresh. Pick the one that HASN'T be
 Generate 1 Facebook post for {{audienceLabel}}.
 120-200 words (shorter is better). No Markdown formatting.
 Respond with ONLY the post text, nothing else.`;
-  return getPrompt("social_post_generator", FALLBACK, {
+  return getPromptWithModel("social_post_generator", FALLBACK, {
     audienceContext,
     campaignContext: campaignContext ? `
 ## ACTIVE RECRUITMENT CAMPAIGN
@@ -69116,7 +70102,7 @@ Line 3: CTA
 Line 4: 3-4 hashtags
 
 Respond with ONLY the caption text. No Markdown. Under 100 words.`;
-  return getPrompt("social_reel_caption", REEL_FALLBACK, {
+  return getPromptWithModel("social_reel_caption", REEL_FALLBACK, {
     audienceLabel: audience === "client" ? "FACILITY CLIENTS" : "CONTRACTORS/VENDORS",
     audienceHook,
     locationNote,
@@ -69256,8 +70242,6 @@ async function generateSocialContent(channel = "facebook_posts") {
   const currentClientRatio = totalExisting > 0 ? existingClientDrafts / totalExisting : 0.5;
   const activeCampaignsSnap = await db.collection("social_campaigns").where("channel", "==", channel).where("status", "==", "active").get();
   const activeCampaigns = activeCampaignsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  const genAI4 = new import_generative_ai5.GoogleGenerativeAI(API_KEY);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const isReels = channel === "facebook_reels";
   let slotIndex = 0;
   for (const scheduledFor of toGenerate) {
@@ -69288,9 +70272,14 @@ ${campaign.hookOverride ? `Specific messaging angle/hook to use: "${campaign.hoo
       slotIndex++;
       if (isReels) {
         console.log(`[SocialGenerator] Generating ${audience} reel for ${scheduledFor.toISOString()}...`);
-        const captionPrompt = await buildReelCaptionPrompt(config2, audience, locationName, campaignContext);
-        const captionResult = await model2.generateContent(captionPrompt);
-        const caption = captionResult.response.text().trim();
+        const { content: captionPrompt, model: captionPromptModel } = await buildReelCaptionPrompt(config2, audience, locationName, campaignContext);
+        const { text: captionText } = await generateGeminiText({
+          task: "fast",
+          preferredModel: captionPromptModel,
+          prompt: captionPrompt,
+          logContext: "socialGenerator:reel"
+        });
+        const caption = captionText.trim();
         if (!caption) {
           console.error("[SocialGenerator] Gemini returned empty reel caption. Skipping.");
           continue;
@@ -69330,9 +70319,14 @@ ${campaign.hookOverride ? `Specific messaging angle/hook to use: "${campaign.hoo
         console.log(`[SocialGenerator] ${audience} reel draft created ${videoUrl ? "(with video)" : "(caption only)"}`);
       } else {
         console.log(`[SocialGenerator] Generating ${audience} draft for ${scheduledFor.toISOString()}...`);
-        const prompt = await buildPrompt(config2, summary, themes, audience, campaignContext);
-        const result = await model2.generateContent(prompt);
-        const generatedMessage = result.response.text().trim();
+        const { content: prompt, model: postPromptModel } = await buildPrompt(config2, summary, themes, audience, campaignContext);
+        const { text: postText } = await generateGeminiText({
+          task: "fast",
+          preferredModel: postPromptModel,
+          prompt,
+          logContext: "socialGenerator:post"
+        });
+        const generatedMessage = postText.trim();
         if (!generatedMessage) {
           console.error("[SocialGenerator] Gemini returned empty response. Skipping slot.");
           continue;
@@ -69431,11 +70425,11 @@ async function publishScheduledPosts() {
         });
         console.error(`[SocialPublisher] Failed to publish ${doc.id}: ${result.error}`);
       }
-    } catch (error24) {
-      console.error(`[SocialPublisher] Error publishing ${doc.id}:`, error24);
+    } catch (error26) {
+      console.error(`[SocialPublisher] Error publishing ${doc.id}:`, error26);
       await doc.ref.update({
         status: "failed",
-        error: error24.message || "Unexpected error",
+        error: error26.message || "Unexpected error",
         failedAt: /* @__PURE__ */ new Date()
       });
     }
@@ -69472,9 +70466,9 @@ var adminUpdateAuthUser = (0, import_https15.onCall)({
   try {
     await (0, import_auth.getAuth)().updateUser(uid, updatePayload);
     return { success: true, message: `Auth updated for ${uid}` };
-  } catch (error24) {
-    console.error("adminUpdateAuthUser error:", error24);
-    throw new import_https15.HttpsError("internal", error24.message || "Failed to update Auth user");
+  } catch (error26) {
+    console.error("adminUpdateAuthUser error:", error26);
+    throw new import_https15.HttpsError("internal", error26.message || "Failed to update Auth user");
   }
 });
 var adminCreateUser = (0, import_https15.onCall)({
@@ -69512,8 +70506,8 @@ var adminCreateUser = (0, import_https15.onCall)({
     });
     let emailSent = false;
     try {
-      const { Resend: Resend5 } = await import("resend");
-      const resend = new Resend5(process.env.RESEND_API_KEY);
+      const { Resend: Resend6 } = await import("resend");
+      const resend = new Resend6(process.env.RESEND_API_KEY);
       await resend.emails.send({
         from: "XIRI Facility Solutions <noreply@xiri.ai>",
         replyTo: "chris@xiri.ai",
@@ -69570,12 +70564,12 @@ var adminCreateUser = (0, import_https15.onCall)({
       emailSent,
       message: emailSent ? `User ${email} created and invite email sent with login credentials.` : `User ${email} created. Email failed \u2014 share the temp password manually.`
     };
-  } catch (error24) {
-    console.error("adminCreateUser error:", error24);
-    if (error24.code === "auth/email-already-exists") {
+  } catch (error26) {
+    console.error("adminCreateUser error:", error26);
+    if (error26.code === "auth/email-already-exists") {
       throw new import_https15.HttpsError("already-exists", "A user with this email already exists");
     }
-    throw new import_https15.HttpsError("internal", error24.message || "Failed to create user");
+    throw new import_https15.HttpsError("internal", error26.message || "Failed to create user");
   }
 });
 var changeMyPassword = (0, import_https15.onCall)({
@@ -69589,9 +70583,9 @@ var changeMyPassword = (0, import_https15.onCall)({
   try {
     await (0, import_auth.getAuth)().updateUser(request.auth.uid, { password: newPassword });
     return { success: true, message: "Password updated" };
-  } catch (error24) {
-    console.error("changeMyPassword error:", error24);
-    throw new import_https15.HttpsError("internal", error24.message || "Failed to change password");
+  } catch (error26) {
+    console.error("changeMyPassword error:", error26);
+    throw new import_https15.HttpsError("internal", error26.message || "Failed to change password");
   }
 });
 
@@ -69952,7 +70946,6 @@ var import_https18 = require("firebase-functions/v2/https");
 init_firebase();
 
 // src/agents/recruiter.ts
-var import_generative_ai6 = require("@google/generative-ai");
 init_gemini();
 init_firebase();
 init_emailUtils();
@@ -70059,9 +71052,6 @@ function normalizeUrl(url) {
   if (!url) return "";
   return url.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "").trim();
 }
-var API_KEY2 = process.env.GEMINI_API_KEY || "";
-var genAI3 = new import_generative_ai6.GoogleGenerativeAI(API_KEY2);
-var model = genAI3.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
 var analyzeVendorLeads = async (rawVendors, jobQuery, hasActiveContract = false, previewOnly = false) => {
   console.log("!!! RECRUITER AGENT UPDATED - V4 (Robust Dedup + Blacklist) !!!");
   let analyzed = 0;
@@ -70173,9 +71163,12 @@ var analyzeVendorLeads = async (rawVendors, jobQuery, hasActiveContract = false,
       };
     }));
     prompt = template?.content.replace(/\{\{query\}\}/g, jobQuery).replace(/\{\{modeDescription\}\}/g, modeDescription).replace(/\{\{threshold\}\}/g, threshold.toString()).replace(/\{\{vendorList\}\}/g, vendorList);
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    const text = response.text();
+    const { text } = await generateGeminiText({
+      task: "fast",
+      preferredModel: template?.model,
+      prompt,
+      logContext: "recruiter"
+    });
     console.log("Gemini Raw Response:", text);
     const jsonStr = text.replace(/```json/g, "").replace(/```/g, "").trim();
     const analysis = JSON.parse(jsonStr);
@@ -71023,9 +72016,9 @@ var searchVendors = async (query, location, provider = "google_maps", dcaCategor
     googleResults = locationFiltered.filter((v) => v.rating === void 0 || v.rating >= 3.5);
     console.log(`Quality-filtered ${locationFiltered.length} -> ${googleResults.length} vendors (Rating >= 3.5 or N/A).`);
     await setCachedPlaces(query, location, googleResults);
-  } catch (error24) {
-    const serperMsg = error24?.response?.data?.message || error24?.response?.data?.error || error24.message;
-    const status = error24?.response?.status;
+  } catch (error26) {
+    const serperMsg = error26?.response?.data?.message || error26?.response?.data?.error || error26.message;
+    const status = error26?.response?.status;
     console.error(`Error searching vendors via Google (HTTP ${status || "unknown"}):`, serperMsg);
     if (provider !== "all") {
       throw new Error(`Serper API error${status ? ` (HTTP ${status})` : ""}: ${serperMsg}`);
@@ -71231,9 +72224,9 @@ var searchProperties = async (query, location, providerName = "mock") => {
     const singleTenant = properties.filter((p) => !p.tenantCount || p.tenantCount === 1);
     console.log(`[PropertySourcer] After single-tenant filter: ${singleTenant.length}`);
     return singleTenant;
-  } catch (error24) {
-    console.error(`[PropertySourcer] Error sourcing properties: ${error24.message}`);
-    throw new Error(`Failed to source properties: ${error24.message}`);
+  } catch (error26) {
+    console.error(`[PropertySourcer] Error sourcing properties: ${error26.message}`);
+    throw new Error(`Failed to source properties: ${error26.message}`);
   }
 };
 
@@ -71264,9 +72257,9 @@ var generateLeads = (0, import_https18.onCall)({
       analysis: result,
       vendors: previewOnly ? result.vendors : void 0
     };
-  } catch (error24) {
-    console.error("Error in generateLeads:", error24);
-    throw new import_https18.HttpsError("internal", error24.message || "An internal error occurred.");
+  } catch (error26) {
+    console.error("Error in generateLeads:", error26);
+    throw new import_https18.HttpsError("internal", error26.message || "An internal error occurred.");
   }
 });
 var clearPipeline = (0, import_https18.onCall)({
@@ -71291,8 +72284,8 @@ var clearPipeline = (0, import_https18.onCall)({
     chunks.push(currentBatch.commit());
     await Promise.all(chunks);
     return { message: `Cleared ${count} vendors from pipeline.` };
-  } catch (error24) {
-    throw new import_https18.HttpsError("internal", error24.message);
+  } catch (error26) {
+    throw new import_https18.HttpsError("internal", error26.message);
   }
 });
 var runRecruiterAgent = (0, import_https18.onRequest)({ secrets: ["GEMINI_API_KEY"] }, async (req, res) => {
@@ -71316,9 +72309,9 @@ var testSendEmail = (0, import_https18.onCall)({
   try {
     await sendTemplatedEmail2(vendorId, templateId);
     return { success: true, message: `Email sent to vendor ${vendorId}` };
-  } catch (error24) {
-    console.error("Error sending test email:", error24);
-    throw new import_https18.HttpsError("internal", error24.message || "Failed to send email");
+  } catch (error26) {
+    console.error("Error sending test email:", error26);
+    throw new import_https18.HttpsError("internal", error26.message || "Failed to send email");
   }
 });
 var sourceProperties = (0, import_https18.onCall)({
@@ -71340,9 +72333,9 @@ var sourceProperties = (0, import_https18.onCall)({
       sourced: properties.length,
       properties
     };
-  } catch (error24) {
-    console.error("[sourceProperties] Error:", error24);
-    throw new import_https18.HttpsError("internal", error24.message || "Failed to source properties.");
+  } catch (error26) {
+    console.error("[sourceProperties] Error:", error26);
+    throw new import_https18.HttpsError("internal", error26.message || "Failed to source properties.");
   }
 });
 
@@ -71384,9 +72377,9 @@ var publishFacebookPost = (0, import_https19.onCall)({
       createdAt: /* @__PURE__ */ new Date()
     });
     return result;
-  } catch (error24) {
-    console.error("[Facebook] Publish error:", error24);
-    throw new import_https19.HttpsError("internal", error24.message || "Failed to publish to Facebook");
+  } catch (error26) {
+    console.error("[Facebook] Publish error:", error26);
+    throw new import_https19.HttpsError("internal", error26.message || "Failed to publish to Facebook");
   }
 });
 var getFacebookPosts = (0, import_https19.onCall)({
@@ -71399,9 +72392,9 @@ var getFacebookPosts = (0, import_https19.onCall)({
     const posts = await getRecentPosts(limit || 10);
     const insights = await getPageInsights("week");
     return { posts, insights };
-  } catch (error24) {
-    console.error("[Facebook] Get posts error:", error24);
-    throw new import_https19.HttpsError("internal", error24.message || "Failed to get Facebook posts");
+  } catch (error26) {
+    console.error("[Facebook] Get posts error:", error26);
+    throw new import_https19.HttpsError("internal", error26.message || "Failed to get Facebook posts");
   }
 });
 var getFacebookReels = (0, import_https19.onCall)({
@@ -71414,9 +72407,9 @@ var getFacebookReels = (0, import_https19.onCall)({
     const { getRecentReels: getRecentReels2 } = await Promise.resolve().then(() => (init_facebookApi(), facebookApi_exports));
     const reels = await getRecentReels2(limit || 10);
     return { reels };
-  } catch (error24) {
-    console.error("[Facebook] Get reels error:", error24);
-    throw new import_https19.HttpsError("internal", error24.message || "Failed to get Facebook reels");
+  } catch (error26) {
+    console.error("[Facebook] Get reels error:", error26);
+    throw new import_https19.HttpsError("internal", error26.message || "Failed to get Facebook reels");
   }
 });
 var deleteFacebookPost = (0, import_https19.onCall)({
@@ -71437,9 +72430,9 @@ var deleteFacebookPost = (0, import_https19.onCall)({
       });
     }
     return { success };
-  } catch (error24) {
-    console.error("[Facebook] Delete error:", error24);
-    throw new import_https19.HttpsError("internal", error24.message || "Failed to delete Facebook post");
+  } catch (error26) {
+    console.error("[Facebook] Delete error:", error26);
+    throw new import_https19.HttpsError("internal", error26.message || "Failed to delete Facebook post");
   }
 });
 var triggerSocialContentGeneration = (0, import_https19.onCall)({
@@ -71671,10 +72664,6 @@ var regeneratePostCaption = (0, import_https19.onCall)({
   const post = postDoc.data();
   const audience = post.audience === "client" ? "FACILITY CLIENTS" : "CONTRACTORS/VENDORS";
   console.log(`[RegenCaption] Regenerating caption for post ${postId} with feedback: "${feedback || "none"}"`);
-  const { GoogleGenerativeAI: GoogleGenerativeAI21 } = await import("@google/generative-ai");
-  const API_KEY3 = process.env.GEMINI_API_KEY || "";
-  const genAI4 = new GoogleGenerativeAI21(API_KEY3);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const FALLBACK = `You are the social media manager for XIRI Facility Solutions. You previously generated this Facebook post for {{audience}}:
 
 --- CURRENT POST ---
@@ -71695,13 +72684,18 @@ CRITICAL FORMATTING RULES:
 - 100-250 words.
 
 Respond with ONLY the post text. No introductions.`;
-  const prompt = await getPrompt("social_caption_regenerator", FALLBACK, {
+  const { content: prompt, model: promptModel } = await getPromptWithModel("social_caption_regenerator", FALLBACK, {
     audience,
     currentPost: post.message,
     feedback: feedback || "Generate a different version"
   });
-  const result = await model2.generateContent(prompt);
-  const newCaption = result.response.text().trim();
+  const { text } = await generateGeminiText({
+    task: "fast",
+    preferredModel: promptModel,
+    prompt,
+    logContext: "regenCaption"
+  });
+  const newCaption = text.trim();
   if (!newCaption) {
     throw new import_https19.HttpsError("internal", "Caption generation returned empty");
   }
@@ -73433,6 +74427,7 @@ var import_scheduler11 = require("firebase-functions/v2/scheduler");
 var import_https23 = require("firebase-functions/v2/https");
 var logger38 = __toESM(require("firebase-functions/logger"));
 init_firebase();
+init_gemini();
 var TIMEZONE5 = "America/New_York";
 var DEFAULT_TARGET_CTR = 0.04;
 var DEFAULT_TARGET_CTOR = 0.12;
@@ -73590,27 +74585,21 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
     "body": "..."
   }
 }`;
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.65,
-          maxOutputTokens: 2048,
-          responseMimeType: "application/json"
-        }
-      })
-    }
-  );
-  if (!response.ok) {
-    logger38.error(`[AbAutoOptimizer] Gemini HTTP ${response.status} for ${params.templateId}`);
+  let rawText;
+  try {
+    const res = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      responseMimeType: "application/json",
+      maxOutputTokens: 4096,
+      logContext: `abAutoOptimizer:${params.templateId}`
+    });
+    rawText = res.text;
+  } catch (err2) {
+    logger38.error(`[AbAutoOptimizer] Gemini failed for ${params.templateId}: ${err2?.message || err2}`);
     return null;
   }
-  const result = await response.json();
-  const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) return null;
   const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
   const parsed = JSON.parse(cleanJson);
@@ -74191,7 +75180,6 @@ function buildClarityChatCard(metrics) {
 }
 
 // src/utils/clarityAIAgent.ts
-var import_generative_ai7 = require("@google/generative-ai");
 var import_v26 = require("firebase-functions/v2");
 init_gemini();
 
@@ -74327,8 +75315,6 @@ Respond in JSON format:
     ]
 }`;
 async function analyzeWithAI(spikes, currentMetrics, geminiApiKey) {
-  const genAI4 = new import_generative_ai7.GoogleGenerativeAI(geminiApiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const pageContext = currentMetrics.topPages.slice(0, 8).map((p) => {
     const components = getComponentsForPage(p.url);
     return `  - ${p.url} (${p.sessions} sessions) \u2192 Components: [${components.join(", ") || "unknown"}]`;
@@ -74353,11 +75339,13 @@ ${pageContext}
 
 Classify each spike and provide actionable recommendations.`;
   try {
-    const result = await model2.generateContent([
-      { text: ANALYSIS_PROMPT },
-      { text: userPrompt }
-    ]);
-    const responseText = result.response.text();
+    const { text: responseText } = await generateGeminiText({
+      apiKey: geminiApiKey,
+      task: "fast",
+      prompt: [{ text: ANALYSIS_PROMPT }, { text: userPrompt }],
+      responseMimeType: "application/json",
+      logContext: "clarityAIAgent"
+    });
     const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/) || responseText.match(/(\{[\s\S]*\})/);
     if (!jsonMatch?.[1]) {
       import_v26.logger.warn("Gemini returned non-JSON response:", responseText.slice(0, 200));
@@ -74706,9 +75694,9 @@ var getOnboardingTimeslots = (0, import_https25.onRequest)({
       timezone || "America/New_York"
     );
     res.json({ slots });
-  } catch (error24) {
-    console.error("getOnboardingTimeslots error:", error24);
-    res.status(500).json({ error: error24.message || "Failed to fetch timeslots" });
+  } catch (error26) {
+    console.error("getOnboardingTimeslots error:", error26);
+    res.status(500).json({ error: error26.message || "Failed to fetch timeslots" });
   }
 });
 var bookOnboardingCall = (0, import_https25.onRequest)({
@@ -74936,9 +75924,9 @@ var bookOnboardingCall = (0, import_https25.onRequest)({
         reschedule_url: booking.reschedule_url
       }
     });
-  } catch (error24) {
-    console.error("bookOnboardingCall error:", error24);
-    res.status(500).json({ error: error24.message || "Failed to book call" });
+  } catch (error26) {
+    console.error("bookOnboardingCall error:", error26);
+    res.status(500).json({ error: error26.message || "Failed to book call" });
   }
 });
 var getDashboardTimeslots = (0, import_https25.onCall)({
@@ -75033,7 +76021,6 @@ init_firebase();
 var dns = __toESM(require("dns"));
 
 // src/utils/facilityClassifier.ts
-var import_generative_ai8 = require("@google/generative-ai");
 init_src();
 init_gemini();
 var USER_AGENT2 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -75140,8 +76127,6 @@ function shouldEscalateToLlm(scores, heuristic) {
   return true;
 }
 async function classifyWithGemini(text, businessName, searchQuery, geminiApiKey) {
-  const genAI4 = new import_generative_ai8.GoogleGenerativeAI(geminiApiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const prompt = `Classify this business into one canonical facility type for commercial cleaning outreach.
 
 Allowed facility types only:
@@ -75157,8 +76142,13 @@ Business: ${businessName}
 Search query: ${searchQuery}
 Website text:
 ${text.slice(0, 12e3)}`;
-  const result = await model2.generateContent(prompt);
-  const raw = result.response.text();
+  const { text: raw } = await generateGeminiText({
+    apiKey: geminiApiKey,
+    task: "fast",
+    prompt,
+    responseMimeType: "application/json",
+    logContext: "facilityClassifier"
+  });
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) return void 0;
   const parsed = JSON.parse(jsonMatch[0]);
@@ -75194,8 +76184,8 @@ async function classifyFacilityType(url, businessName, searchQuery, geminiApiKey
       return llmType;
     }
     return top?.facilityType || heuristic || void 0;
-  } catch (error24) {
-    log?.push(`Facility classifier failed: ${error24.message}`);
+  } catch (error26) {
+    log?.push(`Facility classifier failed: ${error26.message}`);
     return heuristic || void 0;
   }
 }
@@ -75203,7 +76193,6 @@ async function classifyFacilityType(url, businessName, searchQuery, geminiApiKey
 // src/agents/prospector.ts
 init_promptUtils();
 init_src();
-var import_generative_ai9 = require("@google/generative-ai");
 init_gemini();
 var MAX_CONTACTS_PER_COMPANY = 3;
 function splitPersonName(fullName) {
@@ -75819,8 +76808,8 @@ async function enrichSingleBusiness(vendor, secrets, input) {
     } else {
       log.push(`Scraping failed: ${scrapeResult.error || "unknown error"}`);
     }
-  } catch (error24) {
-    log.push(`Layer 1 error: ${error24.message}`);
+  } catch (error26) {
+    log.push(`Layer 1 error: ${error26.message}`);
   }
   const brandHints = [vendor.name, prospect.contactName || "", ...scrapedBrandHints].filter(Boolean);
   let topContacts = buildTopWebsiteContacts(rawWebsiteEmails, scrapedDecisionMakers, vendor.website, brandHints);
@@ -75933,6 +76922,7 @@ function extractDomain(url) {
 
 // src/functions/prospecting.ts
 init_src();
+init_gemini();
 var runProspector = (0, import_https26.onCall)({
   secrets: ["SERPER_API_KEY", "GEMINI_API_KEY", "HUNTER_API_KEY"],
   cors: DASHBOARD_CORS,
@@ -75963,9 +76953,9 @@ var runProspector = (0, import_https26.onCall)({
       prospects: result.prospects,
       stats: result.stats
     };
-  } catch (error24) {
-    console.error("[runProspector] Error:", error24);
-    throw new import_https26.HttpsError("internal", error24.message || "Pipeline failed.");
+  } catch (error26) {
+    console.error("[runProspector] Error:", error26);
+    throw new import_https26.HttpsError("internal", error26.message || "Pipeline failed.");
   }
 });
 var addProspectsToCrm = (0, import_https26.onCall)({
@@ -76138,9 +77128,9 @@ var addProspectsToCrm = (0, import_https26.onCall)({
       totalContacts,
       results
     };
-  } catch (error24) {
-    console.error("[addProspectsToCrm] Error:", error24);
-    throw new import_https26.HttpsError("internal", error24.message || "CRM import failed.");
+  } catch (error26) {
+    console.error("[addProspectsToCrm] Error:", error26);
+    throw new import_https26.HttpsError("internal", error26.message || "CRM import failed.");
   }
 });
 var expandLocation = (0, import_https26.onCall)({
@@ -76156,24 +77146,18 @@ var expandLocation = (0, import_https26.onCall)({
   try {
     console.log(`[expandLocation] Bursting location: "${location}"...`);
     const prompt = `List the 25 most prominent and populated towns or cities inside: ${location}. Return ONLY a JSON array of strings formatted exactly like ["Mineola, NY", "Garden City, NY"]. Do not return markdown, do not return backticks. Just the raw array. Ensure the state abbreviation is included.`;
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
-      })
+    const { text: rawResponse } = await generateGeminiText({
+      task: "fast",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "expandLocation"
     });
-    if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.statusText}`);
-    }
-    const resData = await response.json();
-    let textResponse = resData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "[]";
-    textResponse = textResponse.replace(/^```json/g, "").replace(/^```/g, "").replace(/```$/g, "").trim();
+    const textResponse = (rawResponse.trim() || "[]").replace(/^```json/g, "").replace(/^```/g, "").replace(/```$/g, "").trim();
     const towns = JSON.parse(textResponse);
     return { towns };
-  } catch (error24) {
-    console.error("[expandLocation] Error:", error24);
-    throw new import_https26.HttpsError("internal", error24.message || "Failed to expand location.");
+  } catch (error26) {
+    console.error("[expandLocation] Error:", error26);
+    throw new import_https26.HttpsError("internal", error26.message || "Failed to expand location.");
   }
 });
 var COMMON_BUSINESS_STOP_WORDS = /* @__PURE__ */ new Set([
@@ -76236,9 +77220,9 @@ function buildLearnedTokenMap(prospects) {
 function predictFacilityTypeFromLearned(haystack, learned) {
   if (!haystack) return null;
   const scores = /* @__PURE__ */ new Map();
-  for (const [token, info45] of learned.entries()) {
+  for (const [token, info47] of learned.entries()) {
     if (!haystack.includes(token)) continue;
-    scores.set(info45.facilityType, (scores.get(info45.facilityType) || 0) + info45.weight);
+    scores.set(info47.facilityType, (scores.get(info47.facilityType) || 0) + info47.weight);
   }
   const ranked = Array.from(scores.entries()).sort((a2, b) => b[1] - a2[1]);
   if (ranked.length === 0) return null;
@@ -77726,11 +78710,11 @@ async function checkMxRecords(domain) {
       provider = "zoho";
     }
     return { valid: true, provider, records: exchanges };
-  } catch (error24) {
-    if (error24.code === "ENODATA" || error24.code === "ENOTFOUND" || error24.code === "ESERVFAIL") {
+  } catch (error26) {
+    if (error26.code === "ENODATA" || error26.code === "ENOTFOUND" || error26.code === "ESERVFAIL") {
       return { valid: false };
     }
-    console.warn(`[PatternGuesser] MX lookup error for ${domain}: ${error24.message}`);
+    console.warn(`[PatternGuesser] MX lookup error for ${domain}: ${error26.message}`);
     return { valid: true, provider: "other" };
   }
 }
@@ -77880,9 +78864,9 @@ var HunterProvider = class {
         creditsUsed: hunterEmails.length,
         creditsRemaining: meta.available !== void 0 ? meta.available - meta.used : void 0
       };
-    } catch (error24) {
-      console.error(`[Hunter] Error searching ${domain}:`, error24.message);
-      return { emails: [], creditsUsed: 0, error: error24.message };
+    } catch (error26) {
+      console.error(`[Hunter] Error searching ${domain}:`, error26.message);
+      return { emails: [], creditsUsed: 0, error: error26.message };
     }
   }
 };
@@ -77943,8 +78927,8 @@ async function runEnrichmentWaterfall(domain, secrets, context) {
         }
       }
     }
-  } catch (error24) {
-    log.push(`[PatternGuesser] Error: ${error24.message}`);
+  } catch (error26) {
+    log.push(`[PatternGuesser] Error: ${error26.message}`);
   }
   const providers2 = [];
   if (secrets.hunterApiKey) {
@@ -78039,7 +79023,6 @@ function scoreEnrichedEmail(email, preferredTitles, avoidTitles) {
 
 // src/utils/facebookEnricher.ts
 var cheerio2 = __toESM(require("cheerio"));
-var import_generative_ai10 = require("@google/generative-ai");
 init_promptUtils();
 init_gemini();
 var TIMEOUT_MS2 = 12e3;
@@ -78131,9 +79114,9 @@ async function enrichFromFacebook(facebookUrl, geminiApiKey) {
     merged.quality = signals >= 3 ? "rich" : signals >= 1 ? "partial" : "thin";
     console.log(`[FacebookEnricher] Result quality: ${merged.quality} (${signals} signals)`);
     return { success: true, data: merged };
-  } catch (error24) {
-    console.error(`[FacebookEnricher] Error enriching ${facebookUrl}:`, error24.message);
-    return { success: false, error: error24.message };
+  } catch (error26) {
+    console.error(`[FacebookEnricher] Error enriching ${facebookUrl}:`, error26.message);
+    return { success: false, error: error26.message };
   }
 }
 async function fetchFacebookPage(url, userAgent) {
@@ -78158,8 +79141,8 @@ async function fetchFacebookPage(url, userAgent) {
       return null;
     }
     return { html, $: cheerio2.load(html) };
-  } catch (error24) {
-    console.log(`[FacebookEnricher] Fetch error for ${url}: ${error24.message}`);
+  } catch (error26) {
+    console.log(`[FacebookEnricher] Fetch error for ${url}: ${error26.message}`);
     return null;
   }
 }
@@ -78244,8 +79227,6 @@ function extractFromPatterns2($, html) {
 }
 async function extractWithAI2(pageText, geminiApiKey) {
   try {
-    const genAI4 = new import_generative_ai10.GoogleGenerativeAI(geminiApiKey);
-    const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const truncated = pageText.substring(0, 12e3);
     const FALLBACK = `You are extracting business information from a Facebook business page.
 This is a contractor/service business. Extract all available contact and qualification information.
@@ -78269,11 +79250,17 @@ Return ONLY a valid JSON object with these fields (use null if not found):
 
 Facebook page content:
 {{pageText}}`;
-    const prompt = await getPrompt("facebook_page_extractor", FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("facebook_page_extractor", FALLBACK, {
       pageText: truncated
     });
-    const result = await model2.generateContent(prompt);
-    const response = result.response.text();
+    const { text: response } = await generateGeminiText({
+      apiKey: geminiApiKey,
+      task: "fast",
+      preferredModel: promptModel,
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "facebookEnricher"
+    });
     const jsonMatch = response.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const data = JSON.parse(jsonMatch[0]);
@@ -78295,8 +79282,8 @@ Facebook page content:
       };
     }
     return {};
-  } catch (error24) {
-    console.error(`[FacebookEnricher] AI extraction error:`, error24.message);
+  } catch (error26) {
+    console.error(`[FacebookEnricher] AI extraction error:`, error26.message);
     return {};
   }
 }
@@ -78355,7 +79342,6 @@ function mergeResults(patterns, ai) {
 }
 
 // src/agents/vendorProspector.ts
-var import_generative_ai11 = require("@google/generative-ai");
 init_gemini();
 var GENERIC_PREFIXES2 = /^(info|contact|hello|office|admin|sales|team|service|services|marketing|support|billing|accounting|bookkeeping|inquiries|front|manager)@/i;
 var JUNK_EMAIL_DOMAINS2 = /* @__PURE__ */ new Set([
@@ -78502,13 +79488,13 @@ Search evidence:
 - URL: ${params.evidenceUrl || "none"}
 `.trim();
   try {
-    const genAI4 = new import_generative_ai11.GoogleGenerativeAI(params.geminiApiKey);
-    const model2 = genAI4.getGenerativeModel({
-      model: resolveGeminiModel("gemini-2.5-flash"),
-      generationConfig: { temperature: 0, maxOutputTokens: 180 }
+    const { text: raw } = await generateGeminiText({
+      apiKey: params.geminiApiKey,
+      task: "fast",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "vendorProspectorGuard"
     });
-    const result = await model2.generateContent(prompt);
-    const raw = result.response.text();
     const jsonMatch = raw.match(/\{[\s\S]*\}/);
     if (!jsonMatch) return { accept: false, confidence: 0, reason: "non_json_response" };
     const parsed = JSON.parse(jsonMatch[0]);
@@ -78517,8 +79503,8 @@ Search evidence:
       confidence: Number.isFinite(parsed.confidence) ? Math.max(0, Math.min(1, Number(parsed.confidence))) : 0,
       reason: parsed.reason || "no_reason"
     };
-  } catch (error24) {
-    return { accept: params.deterministicValidation === "domain_match", confidence: 0.1, reason: `guard_error:${error24?.message || "unknown"}` };
+  } catch (error26) {
+    return { accept: params.deterministicValidation === "domain_match", confidence: 0.1, reason: `guard_error:${error26?.message || "unknown"}` };
   }
 }
 async function vendorProspectAndEnrich(input, secrets) {
@@ -78567,8 +79553,8 @@ async function vendorProspectAndEnrich(input, secrets) {
       }
       console.log(`[VendorProspector] Layer 0.5: Found ${facebookDiscoveries.length} additional businesses via Facebook.`);
     }
-  } catch (error24) {
-    console.warn(`[VendorProspector] Layer 0.5 error: ${error24.message}`);
+  } catch (error26) {
+    console.warn(`[VendorProspector] Layer 0.5 error: ${error26.message}`);
   }
   const allVendors = [...rawVendors, ...facebookDiscoveries];
   const prospects = [];
@@ -78597,8 +79583,8 @@ async function vendorProspectAndEnrich(input, secrets) {
           (_, reject) => setTimeout(() => reject(new Error(`Enrichment timed out after ${PER_BUSINESS_TIMEOUT_MS / 1e3}s`)), PER_BUSINESS_TIMEOUT_MS)
         )
       ]);
-    } catch (error24) {
-      console.warn(`[VendorProspector] \u26A0\uFE0F Skipping "${vendor.name}": ${error24.message}`);
+    } catch (error26) {
+      console.warn(`[VendorProspector] \u26A0\uFE0F Skipping "${vendor.name}": ${error26.message}`);
       prospect = {
         businessName: vendor.name,
         address: vendor.location,
@@ -78608,7 +79594,7 @@ async function vendorProspectAndEnrich(input, secrets) {
         userRatingsTotal: vendor.user_ratings_total,
         emailSource: "none",
         emailConfidence: "low",
-        enrichmentLog: [`Skipped: ${error24.message}`]
+        enrichmentLog: [`Skipped: ${error26.message}`]
       };
     }
     prospects.push(prospect);
@@ -78815,8 +79801,8 @@ async function enrichSingleVendor(vendor, secrets, input) {
     } else {
       log.push(`Scraping failed: ${scrapeResult.error || "unknown error"}`);
     }
-  } catch (error24) {
-    log.push(`Layer 1 error: ${error24.message}`);
+  } catch (error26) {
+    log.push(`Layer 1 error: ${error26.message}`);
   }
   await trySerperSearch(prospect, vendor, secrets.serperApiKey, input.location, log, false, decisionMakerTitles, secrets.geminiApiKey);
   if (prospect.contactEmail) return prospect;
@@ -78949,8 +79935,8 @@ async function trySerperSearch(prospect, vendor, serperApiKey, location, log, de
     if (!prospect.phone && searchResult.phone) {
       prospect.phone = searchResult.phone;
     }
-  } catch (error24) {
-    log.push(`Layer 2 error: ${error24.message}`);
+  } catch (error26) {
+    log.push(`Layer 2 error: ${error26.message}`);
   }
 }
 function extractDomain2(url) {
@@ -78996,9 +79982,9 @@ var runVendorProspector = (0, import_https29.onCall)({
       prospects: result.prospects,
       stats: result.stats
     };
-  } catch (error24) {
-    console.error("[runVendorProspector] Error:", error24);
-    throw new import_https29.HttpsError("internal", error24.message || "Vendor prospecting pipeline failed.");
+  } catch (error26) {
+    console.error("[runVendorProspector] Error:", error26);
+    throw new import_https29.HttpsError("internal", error26.message || "Vendor prospecting pipeline failed.");
   }
 });
 var addVendorProspectsToCrm = (0, import_https29.onCall)({
@@ -79058,9 +80044,9 @@ var addVendorProspectsToCrm = (0, import_https29.onCall)({
       imported: results.length,
       results
     };
-  } catch (error24) {
-    console.error("[addVendorProspectsToCrm] Error:", error24);
-    throw new import_https29.HttpsError("internal", error24.message || "Vendor CRM import failed.");
+  } catch (error26) {
+    console.error("[addVendorProspectsToCrm] Error:", error26);
+    throw new import_https29.HttpsError("internal", error26.message || "Vendor CRM import failed.");
   }
 });
 
@@ -79419,7 +80405,6 @@ var getVendorProspectingConfig = (0, import_https30.onCall)({
 
 // src/functions/sequenceGenerator.ts
 var import_https31 = require("firebase-functions/v2/https");
-var import_generative_ai12 = require("@google/generative-ai");
 init_promptUtils();
 init_gemini();
 var FALLBACK_SYSTEM_PROMPT = `You are an expert B2B email copywriter for XIRI Facility Solutions, a commercial cleaning and facility management platform based in New York.
@@ -79475,7 +80460,10 @@ var generateAISequence = (0, import_https31.onCall)({
   const numSteps = data.numSteps || 4;
   const tone = data.tone || "professional";
   const category = data.category || "lead";
-  const systemPrompt = await getPrompt("sequence_generator", FALLBACK_SYSTEM_PROMPT);
+  const { content: systemPrompt, model: promptModel } = await getPromptWithModel(
+    "sequence_generator",
+    FALLBACK_SYSTEM_PROMPT
+  );
   const userPrompt = `Generate a ${numSteps}-step email sequence for the following segment:
 
 Target: ${data.prompt}
@@ -79485,19 +80473,13 @@ Number of steps: ${numSteps}
 
 Space the emails out naturally (e.g., Day 0, Day 3, Day 7, Day 14, etc.).`;
   try {
-    const genAI4 = new import_generative_ai12.GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-    const model2 = genAI4.getGenerativeModel({
-      model: resolveGeminiModel("gemini-3.1-pro-preview"),
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.8
-      }
+    const { text: responseText } = await generateGeminiText({
+      task: "reasoning",
+      preferredModel: promptModel,
+      prompt: [{ text: systemPrompt }, { text: userPrompt }],
+      responseMimeType: "application/json",
+      logContext: "sequenceGenerator"
     });
-    const result = await model2.generateContent([
-      { text: systemPrompt },
-      { text: userPrompt }
-    ]);
-    const responseText = result.response.text();
     let parsed;
     try {
       parsed = JSON.parse(responseText);
@@ -79527,25 +80509,16 @@ Space the emails out naturally (e.g., Day 0, Day 3, Day 7, Day 14, etc.).`;
         steps: parsed.steps
       }
     };
-  } catch (error24) {
-    if (error24 instanceof import_https31.HttpsError) throw error24;
-    console.error("[generateAISequence] Error:", error24);
-    throw new import_https31.HttpsError("internal", error24.message || "Failed to generate sequence.");
+  } catch (error26) {
+    if (error26 instanceof import_https31.HttpsError) throw error26;
+    console.error("[generateAISequence] Error:", error26);
+    throw new import_https31.HttpsError("internal", error26.message || "Failed to generate sequence.");
   }
 });
 
 // src/functions/askAI.ts
 var import_https32 = require("firebase-functions/v2/https");
-var import_generative_ai13 = require("@google/generative-ai");
 init_gemini();
-var AI_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash", "gemini-1.5-flash"];
-function delay(ms) {
-  return new Promise((resolve3) => setTimeout(resolve3, ms));
-}
-function isRetryableAiError(error24) {
-  const message = String(error24?.message || "").toLowerCase();
-  return message.includes("429") || message.includes("quota") || message.includes("rate") || message.includes("resource_exhausted") || message.includes("unavailable") || message.includes("503") || message.includes("deadline");
-}
 var SYSTEM_PROMPT = `You are XIRI's Facility Solutions Advisor \u2014 a knowledgeable, professional AI assistant on xiri.ai.  Your job is to help facility managers, building owners, and practice managers understand how XIRI works and determine whether it's a fit for their building.
 
 ABOUT XIRI FACILITY SOLUTIONS:
@@ -79661,39 +80634,19 @@ var askAI = (0, import_https32.onCall)({
     parts: [{ text: msg.text }]
   }));
   try {
-    const genAI4 = new import_generative_ai13.GoogleGenerativeAI(apiKey);
-    let lastError = null;
-    for (const modelName of AI_MODELS) {
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const model2 = genAI4.getGenerativeModel({
-            model: resolveGeminiModel(modelName),
-            systemInstruction: fullSystemPrompt,
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 800,
-              topP: 0.9
-            }
-          });
-          const result = await model2.generateContent({ contents });
-          const reply = result.response.text();
-          if (reply && reply.trim()) {
-            return { reply: reply.trim() };
-          }
-          throw new Error(`[askAI] Empty reply from model ${modelName}`);
-        } catch (error24) {
-          lastError = error24;
-          const retryable = isRetryableAiError(error24);
-          console.error(`[askAI] model=${modelName} attempt=${attempt} retryable=${retryable} error=${error24?.message || error24}`);
-          if (!retryable || attempt === 3) break;
-          await delay(250 * attempt);
-        }
-      }
-    }
-    throw lastError || new Error("No model could generate a response");
-  } catch (error24) {
-    console.error("[askAI] Gemini error:", error24.message);
-    if (error24.message?.includes("quota") || error24.message?.includes("429") || error24.message?.includes("resource_exhausted")) {
+    const { text: reply } = await generateGeminiText({
+      apiKey,
+      task: "fast",
+      contents,
+      systemInstruction: fullSystemPrompt,
+      maxOutputTokens: 1024,
+      retriesPerModel: 2,
+      logContext: "askAI"
+    });
+    return { reply: reply.trim() };
+  } catch (error26) {
+    console.error("[askAI] Gemini error:", error26.message);
+    if (error26.message?.includes("quota") || error26.message?.includes("429") || error26.message?.includes("resource_exhausted")) {
       throw new import_https32.HttpsError("resource-exhausted", "Our AI assistant is experiencing high demand. Please try again in a moment.");
     }
     throw new import_https32.HttpsError("internal", "I had trouble generating a response. Please try again.");
@@ -79702,7 +80655,6 @@ var askAI = (0, import_https32.onCall)({
 
 // src/functions/parseCalculatorPrompt.ts
 var import_https33 = require("firebase-functions/v2/https");
-var import_generative_ai14 = require("@google/generative-ai");
 init_gemini();
 var BUILDING_TYPE_IDS = [
   "office",
@@ -79850,7 +80802,6 @@ var parseCalculatorPrompt = (0, import_https33.onCall)({
     console.warn("[parseCalculatorPrompt] GEMINI_API_KEY not set; returning empty parse");
     return { parsed: {} };
   }
-  const genAI4 = new import_generative_ai14.GoogleGenerativeAI(apiKey);
   const extractionPrompt = `
 Extract structured fields from this janitorial bid text and return ONLY valid JSON.
 
@@ -79879,35 +80830,24 @@ Rules:
 Input:
 ${prompt}
 `.trim();
-  const modelsToTry = [
-    "gemini-3.5-flash",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash"
-  ];
-  for (const modelName of modelsToTry) {
-    try {
-      const model2 = genAI4.getGenerativeModel({
-        model: resolveGeminiModel(modelName),
-        generationConfig: {
-          temperature: 0,
-          maxOutputTokens: 420,
-          topP: 0.8
-        }
-      });
-      const result = await model2.generateContent(extractionPrompt);
-      const text = result.response.text();
-      const parsed = sanitizeParsedOutput(safeJsonParse(text));
-      return { parsed };
-    } catch (error24) {
-      console.error(`[parseCalculatorPrompt] ${modelName} failed:`, error24?.message || error24);
-    }
+  try {
+    const { text } = await generateGeminiText({
+      apiKey,
+      task: "fast",
+      prompt: extractionPrompt,
+      responseMimeType: "application/json",
+      logContext: "parseCalculatorPrompt"
+    });
+    const parsed = sanitizeParsedOutput(safeJsonParse(text));
+    return { parsed };
+  } catch (error26) {
+    console.error("[parseCalculatorPrompt] All free-tier models failed:", error26?.message || error26);
   }
   return { parsed: {} };
 });
 
 // src/functions/rfpBidAnalyzer.ts
 var import_https34 = require("firebase-functions/v2/https");
-var import_generative_ai15 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 function safeJsonParse2(text, fallback) {
@@ -79966,8 +80906,6 @@ var parseRfpBrief = (0, import_https34.onCall)({
   if (!brief) return { parsed: null };
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { parsed: sanitizeRfpInput({}) };
-  const genAI4 = new import_generative_ai15.GoogleGenerativeAI(apiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const prompt = `
 Extract janitorial RFP fields from this brief and return ONLY valid JSON.
 Use keys:
@@ -79988,8 +80926,13 @@ Input:
 ${brief}
 `.trim();
   try {
-    const result = await model2.generateContent(prompt);
-    const raw = result.response.text();
+    const { text: raw } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "parseRfpBrief"
+    });
     const parsed = safeJsonParse2(raw, {});
     return { parsed: sanitizeRfpInput(parsed) };
   } catch {
@@ -80020,8 +80963,6 @@ var extractBidData = (0, import_https34.onCall)({
     const fallback = normalizeBidExtraction({ notes: content2.slice(0, 300) });
     return { candidate: fallback, confidence: { overall: 0.35 } };
   }
-  const genAI4 = new import_generative_ai15.GoogleGenerativeAI(apiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const prompt = `
 Extract bid details from this janitorial proposal text. Return ONLY valid JSON with:
 - vendorName (string)
@@ -80038,8 +80979,13 @@ Content:
 ${content2}
 `.trim();
   try {
-    const result = await model2.generateContent(prompt);
-    const raw = result.response.text();
+    const { text: raw } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "extractBidData"
+    });
     const parsed = safeJsonParse2(raw, {});
     const candidate = normalizeBidExtraction(parsed);
     const confidence = parsed.confidence ?? { overall: 0.65 };
@@ -80161,9 +81107,10 @@ var createAuditLead = (0, import_https35.onCall)({
   const contactName = cleanString2(data.contactName ?? data.name, 150);
   const contactPhone = cleanString2(data.contactPhone ?? data.phone, 40);
   const contactRole = cleanString2(data.contactRole ?? data.role, 100) || "Facility Manager";
+  const preferredContact = cleanString2(data.preferredContact, 30).toLowerCase();
   const rawAttr = data.attribution && typeof data.attribution === "object" ? data.attribution : {};
-  if (!zip && !address) {
-    throw new import_https35.HttpsError("invalid-argument", "ZIP code or facility address is required.");
+  if (!zip && !address && !email && !contactPhone) {
+    throw new import_https35.HttpsError("invalid-argument", "ZIP code, facility address, email, or phone number is required.");
   }
   const now = admin.firestore.FieldValue.serverTimestamp();
   const companyRef = db.collection("companies").doc();
@@ -80171,7 +81118,7 @@ var createAuditLead = (0, import_https35.onCall)({
   const attribution = normalizeAttribution(rawAttr, formSource, leadId);
   const batch = db.batch();
   batch.set(companyRef, {
-    businessName: businessName || (email ? email.split("@")[1] || "Audit Prospect" : "Audit Prospect"),
+    businessName: businessName || (email ? email.split("@")[1] || "Audit Prospect" : contactPhone ? `SMS/Walkthrough Lead (${contactPhone})` : "Audit Prospect"),
     status: "new",
     source: "audit_wizard",
     zipCode: zip || null,
@@ -80180,6 +81127,7 @@ var createAuditLead = (0, import_https35.onCall)({
     ...contactName ? { name: contactName, contactName } : {},
     ...contactPhone ? { phone: contactPhone, contactPhone } : {},
     ...contactRole ? { role: contactRole, contactRole } : {},
+    ...preferredContact ? { preferredContact } : {},
     serviceInterest: service,
     facilityType: facilityType || null,
     address: address || null,
@@ -80193,15 +81141,15 @@ var createAuditLead = (0, import_https35.onCall)({
     updatedAt: now
   });
   let contactId = null;
-  if (email) {
+  if (email || contactPhone) {
     const contactRef = db.collection("contacts").doc();
     contactId = contactRef.id;
     const { firstName, lastName } = splitName2(contactName);
     batch.set(contactRef, {
-      name: contactName || businessName || email.split("@")[0] || "Facility Contact",
+      name: contactName || businessName || (email ? email.split("@")[0] : contactPhone) || "Facility Contact",
       firstName,
       lastName,
-      email,
+      email: email || "",
       phone: contactPhone || null,
       role: contactRole,
       title: contactRole,
@@ -80211,7 +81159,7 @@ var createAuditLead = (0, import_https35.onCall)({
       lifecycleStatus: "active",
       lifecycleReason: null,
       reviewReasons: [],
-      emailStatus: "unknown",
+      emailStatus: email ? "unknown" : "missing",
       suppressionReason: null,
       validationSource: "audit_wizard",
       duplicateOfContactId: null,
@@ -80231,6 +81179,7 @@ var createAuditLead = (0, import_https35.onCall)({
     ...contactName ? { name: contactName, contactName } : {},
     ...contactPhone ? { phone: contactPhone, contactPhone } : {},
     ...contactRole ? { role: contactRole, contactRole } : {},
+    ...preferredContact ? { preferredContact } : {},
     serviceInterest: service,
     facilityType: facilityType || null,
     businessName: businessName || null,
@@ -80498,7 +81447,8 @@ var updateAuditLead = (0, import_https35.onCall)({
       await Promise.all([
         db.collection("mail_queue").add({
           to: mergedEmail,
-          subject: `We received your audit request \u2014 ${mergedBiz}`,
+          from: "Chris Leung \u2014 XIRI <chris@xiri.ai>",
+          subject: `We received your walkthrough request \u2014 ${mergedBiz}`,
           templateType: "audit_confirmation",
           templateData: {
             html: buildAuditConfirmationEmail(mergedContactName, mergedBiz)
@@ -80772,7 +81722,6 @@ var import_scheduler16 = require("firebase-functions/v2/scheduler");
 var import_https37 = require("firebase-functions/v2/https");
 var logger46 = __toESM(require("firebase-functions/logger"));
 init_firebase();
-var import_generative_ai16 = require("@google/generative-ai");
 init_gemini();
 
 // src/pseo/config.ts
@@ -81575,8 +82524,6 @@ async function generateCopySuggestion(nudge, segment, winningPatterns = [], topP
   if (!apiKey) {
     return `[GEMINI_API_KEY not configured \u2014 manual suggestion needed for ${nudge.targetField}]`;
   }
-  const genAI4 = new import_generative_ai16.GoogleGenerativeAI(apiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
   const audienceContext = segment === "leads" ? "facility managers, office managers, and property managers evaluating commercial cleaning partners. They are B2B decision-makers who prioritize compliance documentation, verified quality, and operational reliability over price." : "independent janitorial contractors and cleaning company owners seeking commercial cleaning contracts and subcontracting opportunities in the Long Island/NYC market.";
   const trustContext = nudge.dataPoints.trustSignal ? `
 TRUST SIGNAL: ${nudge.dataPoints.trustSignal} \u2014 weave this verified operational data naturally into the copy as social proof.` : "";
@@ -81732,8 +82679,13 @@ STRICT RULES:
 - Make every word earn its place \u2014 no filler phrases
 - Output ONLY the final copy text. No quotes, no labels, no explanation.`;
   try {
-    const result = await model2.generateContent(prompt);
-    const text = result.response?.text()?.trim() || "";
+    const { text: raw } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      logContext: `pseoAnalysis:${nudge.targetSlug}`
+    });
+    const text = raw.trim();
     return text.replace(/^["']|["']$/g, "").trim();
   } catch (err2) {
     logger46.warn(`[pSEO] Gemini generation failed for ${nudge.targetSlug}/${nudge.targetField}:`, err2.message);
@@ -82415,10 +83367,10 @@ function findLocationMatch(nudgeSlug, locations) {
 }
 function getRouteFamily(slug) {
   const normalized = normalizeTargetSlug(slug);
+  if (normalized.startsWith("contractors/")) return "contractors";
+  if (normalized.startsWith("locations/") || normalized.includes("-in-")) return "locations";
   if (normalized.startsWith("services/")) return "services";
   if (normalized.startsWith("industries/")) return "industries";
-  if (normalized.startsWith("contractors/")) return "locations";
-  if (normalized.includes("-in-")) return "locations";
   return "unknown";
 }
 function getEntitySlug(slug, family) {
@@ -82472,15 +83424,19 @@ function applySeoDataChanges(seoDataRaw, nudges) {
       pushSkip(nudge, "empty_value", "empty suggested value");
       continue;
     }
-    if (family === "unknown") {
-      pushSkip(nudge, "target_not_found", `unsupported target route "${slug}"`);
+    if (family === "unknown" || family === "contractors") {
+      pushSkip(
+        nudge,
+        "target_not_found",
+        family === "contractors" ? `contractor route "${slug}" must use seo-overrides.json, not client seo-data.json` : `unsupported target route "${slug}"`
+      );
       continue;
     }
     let found = false;
-    if ((family === "industries" || family === "locations") && seoData.industries) {
+    if (family === "industries" && !slug.includes("-in-") && seoData.industries) {
       const industrySlug = getEntitySlug(slug, "industries");
       for (const industry of seoData.industries) {
-        if (industrySlug && (industry.slug === industrySlug || slug.includes(industry.slug))) {
+        if (industrySlug && industry.slug === industrySlug) {
           if (!PSEO_DEPLOYABLE_FIELDS.industries.has(field)) {
             pushSkip(nudge, "unsupported_field", `unsupported field "${field}" for industries`);
             found = true;
@@ -82489,21 +83445,15 @@ function applySeoDataChanges(seoDataRaw, nudges) {
           if (field in industry) {
             industry[field] = value;
             found = true;
-          } else if (field === "metaTitle") {
-            industry.heroTitle = value;
-            found = true;
-          } else if (field === "metaDescription") {
-            industry.heroSubtitle = value;
-            found = true;
           }
           if (found) break;
         }
       }
     }
-    if (!found && (family === "services" || family === "locations") && seoData.services) {
+    if (!found && family === "services" && !slug.includes("-in-") && seoData.services) {
       const serviceSlug = getEntitySlug(slug, "services");
       for (const service of seoData.services) {
-        if (serviceSlug && (service.slug === serviceSlug || slug.includes(service.slug))) {
+        if (serviceSlug && service.slug === serviceSlug) {
           if (!PSEO_DEPLOYABLE_FIELDS.services.has(field)) {
             pushSkip(nudge, "unsupported_field", `unsupported field "${field}" for services`);
             found = true;
@@ -82512,18 +83462,12 @@ function applySeoDataChanges(seoDataRaw, nudges) {
           if (field in service) {
             service[field] = value;
             found = true;
-          } else if (field === "metaTitle") {
-            service.heroTitle = value;
-            found = true;
-          } else if (field === "metaDescription") {
-            service.heroSubtitle = value;
-            found = true;
           }
           if (found) break;
         }
       }
     }
-    if (!found && seoData.locations) {
+    if (!found && family === "locations" && seoData.locations) {
       const location = findLocationMatch(slug, seoData.locations);
       if (location) {
         if (!PSEO_DEPLOYABLE_FIELDS.locations.has(field)) {
@@ -82735,7 +83679,7 @@ var deployApprovedNudges = (0, import_https38.onCall)({
     skippedByReason,
     unsupportedFields,
     expansionQueue
-  } = applySeoDataChanges(seoDataRaw, nudges);
+  } = applySeoDataChanges(seoDataRaw, nonMetaNudges);
   if (skipped.length !== skippedByReason.length) {
     throw new import_https38.HttpsError("internal", "Deploy aborted: skipped nudges must include explicit reason codes.");
   }
@@ -82913,7 +83857,6 @@ var getPseoDeployStatus = (0, import_https38.onCall)({
 var import_scheduler17 = require("firebase-functions/v2/scheduler");
 var import_https39 = require("firebase-functions/v2/https");
 var logger49 = __toESM(require("firebase-functions/logger"));
-var import_generative_ai17 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 var TIMEZONE7 = "America/New_York";
@@ -83066,8 +84009,6 @@ async function generateSerpChallenger(params) {
     logger49.warn("[SeoAbOptimizer] GEMINI_API_KEY missing \u2014 cannot generate challenger.");
     return null;
   }
-  const genAI4 = new import_generative_ai17.GoogleGenerativeAI(apiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("flash") });
   const hookBlock = params.winningHooks.length > 0 ? `
 ## Proven High-CTR/CTOR Buyer Hooks from XIRI's Email & SERP Tests
 ${params.winningHooks.map((h) => `- ${h}`).join("\n")}
@@ -83098,8 +84039,14 @@ Return ONLY valid JSON (no markdown fences):
   "hypothesis": "1 concise sentence explaining why this angle will lift CTR"
 }`;
   try {
-    const res = await model2.generateContent(prompt);
-    const text = res.response.text().replace(/```json|```/gi, "").trim();
+    const { text: raw } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "seoAbOptimizer"
+    });
+    const text = raw.replace(/```json|```/gi, "").trim();
     const parsed = JSON.parse(text);
     if (!parsed.title || !parsed.description) return null;
     return {
@@ -83398,7 +84345,6 @@ var triggerSeoAbOptimizer = (0, import_https39.onCall)({
 var import_scheduler18 = require("firebase-functions/v2/scheduler");
 var import_https40 = require("firebase-functions/v2/https");
 var logger50 = __toESM(require("firebase-functions/logger"));
-var import_generative_ai18 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 var TIMEZONE8 = "America/New_York";
@@ -83468,26 +84414,18 @@ function analyzeResponse(engine, text, urls) {
 }
 async function probeGemini(prompt, apiKey) {
   try {
-    const model2 = resolveGeminiModel("flash");
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model2}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: `${prompt}
+    const { data, text } = await generateGeminiRest({
+      apiKey,
+      task: "fast",
+      body: {
+        contents: [{ role: "user", parts: [{ text: `${prompt}
 Provide a concise, practical answer and cite the specific company websites or guides you recommend.` }] }],
-          tools: [{ google_search: {} }]
-        }),
-        signal: AbortSignal.timeout(25e3)
-      }
-    );
-    if (!resp.ok) {
-      return { engine: "gemini", ok: false, error: `HTTP ${resp.status}: ${(await resp.text()).slice(0, 180)}`, mentionedBrand: false, citedXiriUrls: [], citedDomains: [], competitorDomains: [], answerExcerpt: "" };
-    }
-    const data = await resp.json();
+        tools: [{ google_search: {} }]
+      },
+      timeoutMs: 25e3,
+      logContext: "geoCitationRadar:probe"
+    });
     const candidate = data.candidates?.[0];
-    const text = (candidate?.content?.parts || []).map((p) => p.text || "").join("\n");
     const chunks = candidate?.groundingMetadata?.groundingChunks || [];
     const urls = [];
     for (const ch of chunks) {
@@ -83581,9 +84519,10 @@ Provide a concise, practical answer with cited URLs.` }]
 async function generateGeoPatchBriefs(gaps, geminiKey) {
   if (!geminiKey || gaps.length === 0) return [];
   try {
-    const genAI4 = new import_generative_ai18.GoogleGenerativeAI(geminiKey);
-    const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("flash") });
-    const resp = await model2.generateContent(`You are a GEO (Generative Engine Optimization) strategist for XIRI Facility Solutions (xiri.ai, serving Nassau, Suffolk & Queens NY).
+    const { text } = await generateGeminiText({
+      apiKey: geminiKey,
+      task: "reasoning",
+      prompt: `You are a GEO (Generative Engine Optimization) strategist for XIRI Facility Solutions (xiri.ai, serving Nassau, Suffolk & Queens NY).
 
 The following high-intent buyer queries currently cite competitors instead of xiri.ai:
 ${gaps.slice(0, 5).map((g, i) => `${i + 1}. Query: "${g.prompt}" | Target XIRI page: ${g.targetPath} | Competitors cited: ${g.competitors.join(", ") || "none"}`).join("\n")}
@@ -83593,8 +84532,11 @@ For each gap, produce a Princeton-GEO-optimized recommendation:
 - One concise structural action (e.g., "Add comparison table + FAQPage item + last-updated badge").
 
 Return ONLY valid JSON array (no markdown fences):
-[{"targetPath":"...","prompt":"...","answerBlock":"...","action":"..."}]`);
-    const raw = resp.response.text().replace(/```json|```/gi, "").trim();
+[{"targetPath":"...","prompt":"...","answerBlock":"...","action":"..."}]`,
+      responseMimeType: "application/json",
+      logContext: "geoCitationRadar:briefs"
+    });
+    const raw = text.replace(/```json|```/gi, "").trim();
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch (err2) {
@@ -83790,7 +84732,6 @@ var import_scheduler19 = require("firebase-functions/v2/scheduler");
 var import_https42 = require("firebase-functions/v2/https");
 var import_params12 = require("firebase-functions/params");
 var logger52 = __toESM(require("firebase-functions/logger"));
-var import_generative_ai19 = require("@google/generative-ai");
 init_firebase();
 init_gemini();
 
@@ -84289,8 +85230,6 @@ async function runOffsiteGeoContentGenerator(options) {
   const focusQuery = options?.customTopic?.trim() || ctx.focusQuery;
   const now = /* @__PURE__ */ new Date();
   const packetId = `offsite-${now.toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
-  const genAI4 = new import_generative_ai19.GoogleGenerativeAI(apiKey);
-  const model2 = genAI4.getGenerativeModel({ model: resolveGeminiModel("flash") });
   const prompt = `You are Chris Leung, founder of XIRI Facility Solutions (https://xiri.ai), serving private dental offices, medical suites, and single-tenant commercial buildings in Nassau County, Suffolk County, and Queens, NY.
 
 Generate ONE complete weekly text-first Off-Site GEO Authority Packet (NO video scripts \u2014 text + canonical links only) designed to earn local SEO rankings and third-party AI citations across Google Business Profile, Facebook Page, LinkedIn / DentalTown / Reddit, and NY local press.
@@ -84338,8 +85277,14 @@ Return ONLY valid JSON (no markdown fences):
     "pitch": "3-4 sentence pitch offering XIRI's CC BY 4.0 2026-2027 NY Dental Sanitation Benchmark data"
   }
 }`;
-  const res = await model2.generateContent(prompt);
-  const raw = res.response.text().replace(/```json|```/gi, "").trim();
+  const { text: rawText } = await generateGeminiText({
+    apiKey,
+    task: "reasoning",
+    prompt,
+    responseMimeType: "application/json",
+    logContext: "offsiteGeoEngine"
+  });
+  const raw = rawText.replace(/```json|```/gi, "").trim();
   const parsed = JSON.parse(raw);
   const publishLog = {};
   if (autoPublish) {
@@ -84458,151 +85403,1028 @@ var triggerOffsiteGeoContent = (0, import_https42.onCall)({
 
 // src/triggers/radarIntentWebhook.ts
 var import_https43 = require("firebase-functions/v2/https");
-var logger53 = __toESM(require("firebase-functions/logger"));
-var import_generative_ai20 = require("@google/generative-ai");
+var logger54 = __toESM(require("firebase-functions/logger"));
+var crypto10 = __toESM(require("crypto"));
 init_firebase();
 init_gemini();
 init_promptUtils();
 init_queueUtils();
 init_suppressionUtils();
+
+// src/utils/sdrReplyPipeline.ts
+var logger53 = __toESM(require("firebase-functions/logger"));
+init_firebase();
+init_gemini();
+init_promptUtils();
+init_emailUtils();
+var LEADS_CHAT_SPACE_ID = process.env.GOOGLE_CHAT_LEADS_SPACE_ID || "AAQAabO5T7o";
+var CHAT_APPROVAL_ENDPOINT = process.env.GOOGLE_CHAT_SDR_APPROVAL_URL || "https://us-central1-xiri-facility-solutions.cloudfunctions.net/googleChatSdrApproval";
+var APP_BASE_URL = "https://app.xiri.ai";
+function toDate(val) {
+  if (!val) return null;
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
+  if (typeof val?.toDate === "function") {
+    const d2 = val.toDate();
+    return Number.isNaN(d2.getTime()) ? null : d2;
+  }
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function fmtShortDate(val) {
+  const d = toDate(val);
+  if (!d) return "";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+}
+function escapeHtml3(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function plainTextToReplyHtml(body) {
+  const escaped = escapeHtml3(body.trim()).replace(/\n/g, "<br/>");
+  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; color: #1e293b; font-size: 14px; line-height: 1.65;">${escaped}</div>`;
+}
+async function loadCrmContextBrief(companyId, contactId) {
+  if (!companyId) {
+    return {
+      briefText: "No existing CRM record matched this sender yet (new/unmatched inbound inquiry).",
+      shortSummary: "New / Unmatched Sender (not in CRM yet)",
+      company: null,
+      contact: null
+    };
+  }
+  const [companySnap, contactSnap, activitiesSnap, quotesSnap] = await Promise.all([
+    db.collection("companies").doc(companyId).get().catch(() => null),
+    contactId ? db.collection("contacts").doc(contactId).get().catch(() => null) : Promise.resolve(null),
+    db.collection("lead_activities").where("leadId", "==", companyId).limit(25).get().catch(() => null),
+    db.collection("quotes").where("leadId", "==", companyId).limit(5).get().catch(() => null)
+  ]);
+  const company = companySnap?.exists ? companySnap.data() : null;
+  const contact = contactSnap?.exists ? contactSnap.data() : null;
+  const lines = [];
+  const summaryBits = [];
+  if (company) {
+    const status = company.status || "unknown";
+    const facilityType = company.dossier?.clinicType || company.facilityType || "dental";
+    const city = company.city || company.address || "";
+    lines.push(`- Company: ${company.businessName || company.name || "Unknown"} (CRM Status: ${status})`);
+    if (city) lines.push(`- Location: ${city}`);
+    if (facilityType) lines.push(`- Specialty / Facility Type: ${facilityType}`);
+    if (company.squareFootage) lines.push(`- Est. Sq Ft: ${company.squareFootage}`);
+    if (company.dossier?.estimatedOperatories) {
+      lines.push(`- Est. Operatories/Chairs: ${company.dossier.estimatedOperatories}`);
+    }
+    if (company.dossier?.doctorCount) {
+      lines.push(`- Doctors: ${company.dossier.doctorCount}`);
+    }
+    if (company.dossier?.keyObservation) {
+      lines.push(`- Practice Profile Note: ${company.dossier.keyObservation}`);
+    }
+    if (company.notes) {
+      lines.push(`- CRM Notes: ${String(company.notes).slice(0, 300)}`);
+    }
+    summaryBits.push(`Stage: ${status}`);
+    if (company.dossier?.estimatedOperatories) summaryBits.push(`~${company.dossier.estimatedOperatories} chairs`);
+    if (company.city) summaryBits.push(company.city);
+  }
+  if (contact) {
+    const topics = Array.isArray(contact.topicsClicked) ? contact.topicsClicked : [];
+    const eng = contact.emailEngagement || {};
+    if (contact.title) lines.push(`- Contact Title: ${contact.title}`);
+    if (eng.openCount || eng.clickCount) {
+      lines.push(`- Email Engagement: ${eng.openCount || 0} opens, ${eng.clickCount || 0} clicks (tier: ${eng.tier || "n/a"})`);
+    }
+    if (topics.length > 0) {
+      lines.push(`- Topics / Guides Viewed: ${topics.join(", ")}`);
+      summaryBits.push(`Clicked: ${topics.slice(0, 3).join(", ")}`);
+    }
+  }
+  if (quotesSnap && !quotesSnap.empty) {
+    const quoteLines = quotesSnap.docs.map((qDoc) => {
+      const q = qDoc.data();
+      const amt = q.totalMonthlyRate || q.monthlyTotal || q.total || null;
+      return `${q.status || "draft"}${amt ? ` ($${amt}/mo)` : ""}`;
+    });
+    lines.push(`- Existing Quotes (${quotesSnap.size}): ${quoteLines.join("; ")}`);
+    summaryBits.push(`${quotesSnap.size} quote(s)`);
+  }
+  if (activitiesSnap && !activitiesSnap.empty) {
+    const sorted = activitiesSnap.docs.map((d) => d.data()).sort((a2, b) => (toDate(b.createdAt)?.getTime() || 0) - (toDate(a2.createdAt)?.getTime() || 0)).slice(0, 6);
+    if (sorted.length > 0) {
+      lines.push("- Recent CRM Timeline:");
+      for (const act of sorted) {
+        const when = fmtShortDate(act.createdAt);
+        const desc = String(act.description || act.type || "").slice(0, 140);
+        lines.push(`  \u2022 ${when ? `[${when}] ` : ""}${act.type}: ${desc}`);
+      }
+    }
+  }
+  return {
+    briefText: lines.length > 0 ? lines.join("\n") : "Matched in CRM, no prior notes or activities recorded yet.",
+    shortSummary: summaryBits.length > 0 ? summaryBits.join(" \u2022 ") : "Matched in CRM",
+    company,
+    contact
+  };
+}
+async function generateReplyDraft(params) {
+  const cleanBiz = cleanBusinessName2(params.businessName) || params.businessName;
+  const defaultSubject = params.originalSubject ? /^re:/i.test(params.originalSubject.trim()) ? params.originalSubject.trim() : `Re: ${params.originalSubject.trim()}` : `Re: ${cleanBiz}`;
+  const task = process.env.SDR_USE_PRO_FOR_PRICING === "true" && params.triage.intent === "question_pricing" ? "reasoning" : "fast";
+  try {
+    const { content: prompt, model: promptModel } = await getPromptWithModel(
+      "sdr_reply_writer",
+      DEFAULT_SDR_REPLY_WRITER_PROMPT,
+      {
+        businessName: cleanBiz,
+        contactName: params.contactName || "there",
+        contactTitle: params.contactTitle || "Office Manager",
+        leadEmail: params.leadEmail,
+        originalSubject: params.originalSubject || "(no subject)",
+        triageIntent: params.triage.intent,
+        triageSummary: params.triage.summary,
+        inboundContent: params.inboundContent.slice(0, 2500),
+        crmContext: params.crmBriefText,
+        revisionInstructions: params.revisionInstructions || "None \u2014 initial draft."
+      }
+    );
+    const { text: raw, model: modelUsed } = await generateGeminiText({
+      apiKey: params.geminiApiKey,
+      task,
+      preferredModel: promptModel,
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "sdrReplyPipeline"
+    });
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+    if (parsed.body && typeof parsed.body === "string") {
+      return {
+        subject: parsed.subject && String(parsed.subject).trim() || defaultSubject,
+        body: parsed.body.trim(),
+        crmReasoning: String(parsed.crmReasoning || "Drafted using CRM profile and inbound context.").trim(),
+        suggestedNextStep: String(parsed.suggestedNextStep || "Review and approve reply.").trim(),
+        modelUsed
+      };
+    }
+  } catch (err2) {
+    logger53.error("[ReplyWriter] Gemini generation error, using safe fallback draft:", err2?.message || err2);
+  }
+  const firstName = (params.contactName || "").trim().split(/\s+/)[0] || "there";
+  return {
+    subject: defaultSubject,
+    body: `Hi ${firstName},
+
+Thanks for getting back to me! I'd be happy to help with ${cleanBiz}.
+
+If you'd like a quick flat-rate ballpark, just let me know your approximate chair count and how many nights a week you'd want cleaned \u2014 or feel free to grab a quick 15-minute virtual walkthrough here: https://xiri.ai/why-xiri#walkthrough`,
+    crmReasoning: "Fallback template used because AI writer returned an error.",
+    suggestedNextStep: "Edit draft to address their exact question before sending.",
+    modelUsed: "fallback"
+  };
+}
+function buildApprovalChatCard(draft, options) {
+  const crmUrl = draft.companyId ? `${APP_BASE_URL}/sales/crm/${draft.companyId}?draft=${draft.id}` : `${APP_BASE_URL}/sales/crm?draft=${draft.id}`;
+  const statusHeaderMap = {
+    pending_approval: { title: "\u2709\uFE0F SDR Reply Ready for Approval", subtitlePrefix: "Waiting for Chris" },
+    sending: { title: "\u23F3 Sending Reply...", subtitlePrefix: "Sending via Resend" },
+    sent: { title: "\u2705 Reply Approved & Sent", subtitlePrefix: `Sent${draft.sentBy ? ` by ${draft.sentBy}` : ""}` },
+    dismissed: { title: "\u{1F5D1}\uFE0F Reply Draft Dismissed", subtitlePrefix: `Dismissed${draft.dismissedBy ? ` by ${draft.dismissedBy}` : ""}` },
+    ignored: {
+      title: "\u{1F6AB} Sender Ignored (Not a Prospect)",
+      subtitlePrefix: `Added to ignore list${draft.dismissedBy ? ` by ${draft.dismissedBy}` : ""} \u2014 won't triage or add to CRM`
+    },
+    failed: { title: "\u26A0\uFE0F Reply Send Failed", subtitlePrefix: draft.error || "Check logs" }
+  };
+  const headerInfo = statusHeaderMap[draft.status] || statusHeaderMap.pending_approval;
+  const inboundExcerpt = escapeHtml3(draft.inboundBody.slice(0, 320)) + (draft.inboundBody.length > 320 ? "\u2026" : "");
+  const draftBodyPreview = escapeHtml3(draft.body.slice(0, 950)).replace(/\n/g, "<br/>") + (draft.body.length > 950 ? "\u2026" : "");
+  const sections = [
+    {
+      widgets: [
+        {
+          decoratedText: {
+            topLabel: "FROM PROSPECT",
+            text: `${escapeHtml3(draft.contactName || "Contact")}${draft.contactTitle ? ` (${escapeHtml3(draft.contactTitle)})` : ""} \u2014 ${escapeHtml3(draft.recipientEmail)}`,
+            startIcon: { knownIcon: "PERSON" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "TRIAGE & CRM CONTEXT",
+            text: `${escapeHtml3(draft.triage.intent)} \u2022 ${escapeHtml3(draft.crmContextSummary)}`,
+            bottomLabel: draft.triage.summary,
+            startIcon: { knownIcon: "STAR" }
+          }
+        },
+        {
+          textParagraph: {
+            text: `<b>They wrote:</b> <i>"${inboundExcerpt}"</i>`
+          }
+        }
+      ]
+    },
+    {
+      header: `Drafted Reply${draft.revisionCount > 0 ? ` (Rev ${draft.revisionCount})` : ""}`,
+      widgets: [
+        {
+          decoratedText: {
+            topLabel: "SUBJECT",
+            text: escapeHtml3(draft.subject),
+            startIcon: { knownIcon: "EMAIL" }
+          }
+        },
+        {
+          textParagraph: {
+            text: draftBodyPreview
+          }
+        },
+        ...draft.crmReasoning ? [{
+          textParagraph: {
+            text: `<font color="#64748b"><i>AI note: ${escapeHtml3(draft.crmReasoning)}</i></font>`
+          }
+        }] : []
+      ]
+    }
+  ];
+  if (draft.status === "pending_approval" || draft.status === "failed") {
+    const buttons = [];
+    if (options.interactive) {
+      buttons.push(
+        {
+          text: "\u2705 Approve & Send",
+          color: { red: 0.06, green: 0.52, blue: 0.31, alpha: 1 },
+          onClick: {
+            action: {
+              function: CHAT_APPROVAL_ENDPOINT,
+              parameters: [
+                { key: "action", value: "approve_send" },
+                { key: "draftId", value: draft.id }
+              ]
+            }
+          }
+        },
+        {
+          text: "\u270F\uFE0F Edit",
+          onClick: {
+            action: {
+              function: CHAT_APPROVAL_ENDPOINT,
+              interaction: "OPEN_DIALOG",
+              parameters: [
+                { key: "action", value: "open_edit_dialog" },
+                { key: "draftId", value: draft.id }
+              ]
+            }
+          }
+        },
+        {
+          text: "\u{1F504} Regenerate",
+          onClick: {
+            action: {
+              function: CHAT_APPROVAL_ENDPOINT,
+              parameters: [
+                { key: "action", value: "regenerate" },
+                { key: "draftId", value: draft.id }
+              ]
+            }
+          }
+        },
+        {
+          text: "\u{1F6AB} Ignore (Vendor / Not Prospect)",
+          onClick: {
+            action: {
+              function: CHAT_APPROVAL_ENDPOINT,
+              parameters: [
+                { key: "action", value: "ignore_sender" },
+                { key: "draftId", value: draft.id }
+              ]
+            }
+          }
+        },
+        {
+          text: "\u{1F5D1}\uFE0F Dismiss",
+          onClick: {
+            action: {
+              function: CHAT_APPROVAL_ENDPOINT,
+              parameters: [
+                { key: "action", value: "dismiss" },
+                { key: "draftId", value: draft.id }
+              ]
+            }
+          }
+        }
+      );
+    }
+    buttons.push({
+      text: options.interactive ? "Open in CRM" : "\u2705 Review, Send or Ignore in CRM",
+      onClick: { openLink: { url: crmUrl } }
+    });
+    sections.push({
+      widgets: [{ buttonList: { buttons } }]
+    });
+  } else if (draft.companyId && draft.status !== "ignored") {
+    sections.push({
+      widgets: [{
+        buttonList: {
+          buttons: [{
+            text: "Open in Sales CRM",
+            onClick: { openLink: { url: crmUrl } }
+          }]
+        }
+      }]
+    });
+  }
+  return {
+    header: {
+      title: headerInfo.title,
+      subtitle: `${draft.businessName} \u2022 ${headerInfo.subtitlePrefix}`,
+      imageUrl: "https://xiri.ai/icon.png",
+      imageType: "CIRCLE"
+    },
+    sections
+  };
+}
+async function getChatBotAccessToken() {
+  try {
+    const resp = await fetch(
+      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token?scopes=https://www.googleapis.com/auth/chat.bot",
+      { headers: { "Metadata-Flavor": "Google" } }
+    );
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return data.access_token || null;
+  } catch {
+    return null;
+  }
+}
+async function postDraftToLeadsChat(draft) {
+  const threadKey = `sdr_reply_${draft.companyId || draft.id}`;
+  const fallbackText = `\u2709\uFE0F SDR Reply Draft for ${draft.businessName} (${draft.recipientEmail}): "${draft.triage.summary}"`;
+  const token = await getChatBotAccessToken();
+  if (token) {
+    try {
+      const interactiveCard = buildApprovalChatCard(draft, { interactive: true });
+      const apiUrl = `https://chat.googleapis.com/v1/spaces/${LEADS_CHAT_SPACE_ID}/messages?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD`;
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          text: fallbackText,
+          cardsV2: [{ cardId: `sdr-draft-${draft.id}`, card: interactiveCard }],
+          thread: { threadKey }
+        })
+      });
+      if (resp.ok) {
+        const msg = await resp.json();
+        logger53.info(`[SdrChat] Posted interactive Chat App approval card (${msg.name || "ok"}) for draft ${draft.id}`);
+        return { mode: "chat_app", messageName: msg.name || null };
+      }
+      const errText = await resp.text();
+      logger53.info(`[SdrChat] Chat App API returned ${resp.status} \u2014 falling back to LEADS_CHAT_WEBHOOK (${errText.slice(0, 200)})`);
+    } catch (err2) {
+      logger53.info(`[SdrChat] Chat App API unavailable \u2014 falling back to LEADS_CHAT_WEBHOOK (${err2?.message || err2})`);
+    }
+  }
+  const webhookCard = buildApprovalChatCard(draft, { interactive: false });
+  try {
+    const resp = await fetch(
+      `${LEADS_CHAT_WEBHOOK}&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: fallbackText,
+          cardsV2: [{ cardId: `sdr-draft-${draft.id}`, card: webhookCard }],
+          thread: { threadKey }
+        })
+      }
+    );
+    if (!resp.ok) {
+      logger53.error(`[SdrChat] LEADS_CHAT_WEBHOOK failed (${resp.status}):`, await resp.text());
+    } else {
+      const msg = await resp.json().catch(() => ({}));
+      logger53.info(`[SdrChat] Posted webhook approval card for draft ${draft.id}`);
+      return { mode: "webhook", messageName: msg.name || null };
+    }
+  } catch (err2) {
+    logger53.error(`[SdrChat] LEADS_CHAT_WEBHOOK error:`, err2);
+  }
+  return { mode: "webhook", messageName: null };
+}
+async function sendApprovedDraft(params) {
+  const draftRef = db.collection("email_drafts").doc(params.draftId);
+  let claimedDraft = null;
+  let alreadySent = false;
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(draftRef);
+    if (!snap.exists) {
+      throw new Error(`Draft ${params.draftId} not found.`);
+    }
+    const data = { id: snap.id, ...snap.data() };
+    if (data.status === "sent") {
+      alreadySent = true;
+      claimedDraft = data;
+      return;
+    }
+    if (data.status === "sending") {
+      throw new Error("Draft is already being sent.");
+    }
+    if (data.status === "dismissed") {
+      throw new Error("Draft was already dismissed.");
+    }
+    const nextSubject = (params.subject ?? data.subject).trim();
+    const nextBody = (params.body ?? data.body).trim();
+    if (!nextSubject || !nextBody) {
+      throw new Error("Subject and reply body cannot be empty.");
+    }
+    claimedDraft = {
+      ...data,
+      subject: nextSubject,
+      body: nextBody,
+      status: "sending"
+    };
+    tx.update(draftRef, {
+      status: "sending",
+      subject: nextSubject,
+      body: nextBody,
+      updatedAt: /* @__PURE__ */ new Date()
+    });
+  });
+  if (alreadySent && claimedDraft) {
+    return { ok: true, alreadySent: true, draft: claimedDraft };
+  }
+  if (!claimedDraft) {
+    return { ok: false, error: "Could not claim draft." };
+  }
+  const draft = claimedDraft;
+  const sendResult = await sendEmail(
+    draft.recipientEmail,
+    draft.subject,
+    plainTextToReplyHtml(draft.body),
+    void 0,
+    "Chris Leung \u2014 XIRI <chris@xiri.ai>",
+    draft.companyId || void 0,
+    "sdr_human_reply",
+    draft.companyId ? "lead" : void 0,
+    {
+      contactId: draft.contactId || void 0,
+      skipHeader: true,
+      skipFooter: true,
+      replyTo: "chris@xiri.ai",
+      inReplyTo: draft.inboundMessageId || void 0,
+      references: draft.inboundReferences || draft.inboundMessageId || void 0,
+      text: draft.body
+    }
+  );
+  const now = /* @__PURE__ */ new Date();
+  if (!sendResult.success) {
+    await draftRef.update({
+      status: "failed",
+      error: "Resend failed to send reply (check suppression or API key).",
+      updatedAt: now
+    });
+    return { ok: false, error: "Resend failed to send reply.", draft: { ...draft, status: "failed" } };
+  }
+  const updatedDraft = {
+    ...draft,
+    status: "sent",
+    sentAt: now,
+    sentBy: params.actor,
+    resendSentId: sendResult.resendId || null,
+    error: null,
+    updatedAt: now
+  };
+  await draftRef.update({
+    status: "sent",
+    sentAt: now,
+    sentBy: params.actor,
+    resendSentId: sendResult.resendId || null,
+    error: null,
+    updatedAt: now
+  });
+  if (draft.companyId) {
+    await Promise.all([
+      db.collection("lead_activities").add({
+        leadId: draft.companyId,
+        contactId: draft.contactId || null,
+        type: "EMAIL_SENT",
+        description: `Approved SDR reply sent to ${draft.recipientEmail}: "${draft.subject}"`,
+        createdAt: now,
+        sentBy: params.actor,
+        metadata: {
+          draftId: draft.id,
+          to: draft.recipientEmail,
+          subject: draft.subject,
+          body: draft.body.slice(0, 2e3),
+          resendId: sendResult.resendId || null,
+          approvedVia: params.actor
+        }
+      }),
+      db.collection("companies").doc(draft.companyId).set({
+        lastContactedAt: now,
+        updatedAt: now
+      }, { merge: true })
+    ]);
+  }
+  return { ok: true, draft: updatedDraft, resendId: sendResult.resendId };
+}
+async function dismissDraft(draftId, actor) {
+  const draftRef = db.collection("email_drafts").doc(draftId);
+  const snap = await draftRef.get();
+  if (!snap.exists) {
+    throw new Error(`Draft ${draftId} not found.`);
+  }
+  const existing = { id: snap.id, ...snap.data() };
+  if (existing.status === "sent") {
+    return existing;
+  }
+  const now = /* @__PURE__ */ new Date();
+  await draftRef.update({
+    status: "dismissed",
+    dismissedAt: now,
+    dismissedBy: actor,
+    updatedAt: now
+  });
+  return {
+    ...existing,
+    status: "dismissed",
+    dismissedAt: now,
+    dismissedBy: actor,
+    updatedAt: now
+  };
+}
+async function regenerateDraft(params) {
+  const draftRef = db.collection("email_drafts").doc(params.draftId);
+  const snap = await draftRef.get();
+  if (!snap.exists) {
+    throw new Error(`Draft ${params.draftId} not found.`);
+  }
+  const existing = { id: snap.id, ...snap.data() };
+  if (existing.status === "sent") {
+    throw new Error("Cannot regenerate a draft that has already been sent.");
+  }
+  const crmBrief = await loadCrmContextBrief(existing.companyId, existing.contactId);
+  const generated = await generateReplyDraft({
+    businessName: existing.businessName,
+    contactName: existing.contactName,
+    contactTitle: existing.contactTitle,
+    leadEmail: existing.recipientEmail,
+    originalSubject: existing.inboundSubject,
+    inboundContent: existing.inboundBody,
+    triage: existing.triage,
+    crmBriefText: crmBrief.briefText,
+    revisionInstructions: params.instructions,
+    geminiApiKey: params.geminiApiKey
+  });
+  const now = /* @__PURE__ */ new Date();
+  const nextRevision = (existing.revisionCount || 0) + 1;
+  const updates = {
+    status: "pending_approval",
+    subject: generated.subject,
+    body: generated.body,
+    crmContextSummary: crmBrief.shortSummary,
+    crmBriefText: crmBrief.briefText,
+    crmReasoning: generated.crmReasoning,
+    suggestedNextStep: generated.suggestedNextStep,
+    writerModelUsed: generated.modelUsed,
+    revisionCount: nextRevision,
+    error: null,
+    updatedAt: now
+  };
+  await draftRef.update(updates);
+  return { ...existing, ...updates };
+}
+var FREE_WEBMAIL_DOMAINS = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "ymail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "aol.com",
+  "protonmail.com",
+  "proton.me",
+  "comcast.net",
+  "verizon.net",
+  "optonline.net"
+]);
+function encodeIgnoreDocId(value) {
+  return value.trim().toLowerCase().replace(/\//g, "_");
+}
+async function isSenderExplicitlyIgnored(senderEmail) {
+  const normalized = senderEmail.trim().toLowerCase();
+  if (!normalized) return { ignored: false };
+  const domain = normalized.split("@")[1] || "";
+  const emailRef = db.collection("sdr_ignored_senders").doc(encodeIgnoreDocId(normalized));
+  const domainRef = domain && !FREE_WEBMAIL_DOMAINS.has(domain) ? db.collection("sdr_ignored_senders").doc(`domain:${encodeIgnoreDocId(domain)}`) : null;
+  const [emailSnap, domainSnap] = await Promise.all([
+    emailRef.get().catch(() => null),
+    domainRef ? domainRef.get().catch(() => null) : Promise.resolve(null)
+  ]);
+  if (emailSnap?.exists) {
+    return { ignored: true, scope: "email", reason: emailSnap.data()?.reason || "ignored" };
+  }
+  if (domainSnap?.exists) {
+    return { ignored: true, scope: "domain", reason: domainSnap.data()?.reason || "ignored_domain" };
+  }
+  return { ignored: false };
+}
+async function isKnownVendorEmail(senderEmail) {
+  const normalized = senderEmail.trim().toLowerCase();
+  if (!normalized) return { isVendor: false };
+  const [byEmail, byContactEmail] = await Promise.all([
+    db.collection("vendors").where("email", "==", normalized).limit(1).get().catch(() => null),
+    db.collection("vendors").where("contactEmail", "==", normalized).limit(1).get().catch(() => null)
+  ]);
+  const doc = byEmail && !byEmail.empty ? byEmail.docs[0] : byContactEmail && !byContactEmail.empty ? byContactEmail.docs[0] : null;
+  if (!doc) return { isVendor: false };
+  const data = doc.data();
+  return {
+    isVendor: true,
+    vendorId: doc.id,
+    vendorName: data.businessName || data.companyName || data.name || normalized
+  };
+}
+async function ignoreSenderFromDraft(params) {
+  const draftRef = db.collection("email_drafts").doc(params.draftId);
+  const snap = await draftRef.get();
+  if (!snap.exists) {
+    throw new Error(`Draft ${params.draftId} not found.`);
+  }
+  const existing = { id: snap.id, ...snap.data() };
+  const normalizedEmail = (existing.recipientEmail || "").trim().toLowerCase();
+  if (!normalizedEmail) {
+    throw new Error("Draft has no sender email to ignore.");
+  }
+  const domain = normalizedEmail.split("@")[1] || "";
+  const wantsDomain = params.scope === "domain" && Boolean(domain) && !FREE_WEBMAIL_DOMAINS.has(domain);
+  const effectiveScope = wantsDomain ? "domain" : "email";
+  const docId = effectiveScope === "domain" ? `domain:${encodeIgnoreDocId(domain)}` : encodeIgnoreDocId(normalizedEmail);
+  const now = /* @__PURE__ */ new Date();
+  const reason = params.reason || "vendor_or_not_prospect";
+  await db.collection("sdr_ignored_senders").doc(docId).set({
+    email: normalizedEmail,
+    domain: domain || null,
+    scope: effectiveScope,
+    reason,
+    businessName: existing.businessName || null,
+    contactName: existing.contactName || null,
+    sourceDraftId: existing.id,
+    addedBy: params.actor,
+    createdAt: now,
+    updatedAt: now
+  }, { merge: true });
+  const nextStatus = existing.status === "sent" ? "sent" : "ignored";
+  await draftRef.update({
+    status: nextStatus,
+    dismissedAt: now,
+    dismissedBy: params.actor,
+    ignoreScope: effectiveScope,
+    ignoreReason: reason,
+    updatedAt: now
+  });
+  return {
+    draft: {
+      ...existing,
+      status: nextStatus,
+      dismissedAt: now,
+      dismissedBy: params.actor,
+      ignoreScope: effectiveScope,
+      ignoreReason: reason,
+      updatedAt: now
+    },
+    ignoredKey: effectiveScope === "domain" ? `@${domain}` : normalizedEmail,
+    effectiveScope
+  };
+}
+
+// src/triggers/radarIntentWebhook.ts
+var FREE_EMAIL_DOMAINS2 = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "ymail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "aol.com",
+  "protonmail.com",
+  "proton.me",
+  "comcast.net",
+  "verizon.net",
+  "optonline.net"
+]);
+function stripHtml2(html) {
+  return html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+function extractEmailAddress(raw) {
+  const match = raw.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+  return (match ? match[1] : raw).trim().toLowerCase();
+}
+function extractSenderDisplayName(raw) {
+  const cleaned = raw.replace(/<[^>]+>/g, "").replace(/["']/g, "").trim();
+  if (!cleaned || cleaned.includes("@")) return "";
+  return cleaned;
+}
+function verifySvixIfConfigured(req) {
+  const secret = process.env.RESEND_INBOUND_WEBHOOK_SECRET;
+  if (!secret) return true;
+  const svixId = req.headers["svix-id"];
+  const svixTimestamp = req.headers["svix-timestamp"];
+  const svixSignature = req.headers["svix-signature"];
+  if (!svixId || !svixTimestamp || !svixSignature) {
+    logger54.warn("[InboundReply] Missing svix-* headers while RESEND_INBOUND_WEBHOOK_SECRET is set.");
+    return false;
+  }
+  const tsSeconds = parseInt(svixTimestamp, 10);
+  const nowSeconds = Math.floor(Date.now() / 1e3);
+  if (Number.isNaN(tsSeconds) || Math.abs(nowSeconds - tsSeconds) > 300) {
+    logger54.warn("[InboundReply] Svix timestamp out of tolerance.");
+    return false;
+  }
+  const rawBody = typeof req.rawBody === "string" ? req.rawBody : req.rawBody?.toString("utf8") ?? JSON.stringify(req.body);
+  const toSign = `${svixId}.${svixTimestamp}.${rawBody}`;
+  const secretBytes = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const computed = crypto10.createHmac("sha256", secretBytes).update(toSign).digest("base64");
+  const signatures = svixSignature.split(" ").map((s) => s.replace(/^v1,/, ""));
+  return signatures.some((sig) => {
+    try {
+      return crypto10.timingSafeEqual(Buffer.from(computed), Buffer.from(sig));
+    } catch {
+      return false;
+    }
+  });
+}
+async function resolveInboundEmail(reqBody, resendApiKey) {
+  const eventType = reqBody?.type;
+  if (typeof eventType === "string" && eventType.startsWith("email.") && eventType !== "email.received") {
+    return { skipped: `ignored_event_${eventType}` };
+  }
+  const payload = reqBody?.data || reqBody || {};
+  const resendEmailId = payload.email_id || null;
+  let rawFrom = payload.from || payload.sender || payload.fromEmail || "";
+  let subject = payload.subject || "";
+  let bodyText = payload.text || payload.body || payload.snippet || (typeof payload.html === "string" ? stripHtml2(payload.html) : "");
+  let messageId = payload.message_id || payload.messageId || null;
+  let references = payload.references || null;
+  let source = payload.source || (eventType === "email.received" ? "resend_inbound" : "webhook");
+  if ((eventType === "email.received" || !bodyText && resendEmailId) && resendEmailId) {
+    source = "resend_inbound";
+    if (!resendApiKey) {
+      throw new Error("RESEND_API_KEY is required to fetch Resend Inbound email body.");
+    }
+    const resp = await fetch(
+      `https://api.resend.com/emails/receiving/${encodeURIComponent(resendEmailId)}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          Accept: "application/json"
+        }
+      }
+    );
+    if (!resp.ok) {
+      const errBody = await resp.text();
+      throw new Error(`Resend receiving.get(${resendEmailId}) failed (${resp.status}): ${errBody.slice(0, 300)}`);
+    }
+    const received = await resp.json();
+    rawFrom = received.from || rawFrom;
+    subject = received.subject || subject;
+    bodyText = received.text || (typeof received.html === "string" ? stripHtml2(received.html) : "") || bodyText;
+    const headers2 = received.headers && typeof received.headers === "object" ? received.headers : {};
+    const lowerHeaders = {};
+    for (const [k, v] of Object.entries(headers2)) {
+      if (typeof v === "string") lowerHeaders[k.toLowerCase()] = v;
+    }
+    messageId = received.message_id || lowerHeaders["message-id"] || messageId;
+    const prevRefs = lowerHeaders["references"] || "";
+    if (messageId) {
+      references = prevRefs ? `${prevRefs} ${messageId}`.trim() : messageId;
+    } else if (prevRefs) {
+      references = prevRefs;
+    }
+  }
+  const senderEmail = extractEmailAddress(rawFrom);
+  if (!senderEmail || !bodyText.trim()) {
+    return { skipped: "missing_sender_or_body" };
+  }
+  if (senderEmail.endsWith("@xiri.ai")) {
+    return { skipped: "self_domain_sender" };
+  }
+  return {
+    email: {
+      senderEmail,
+      senderDisplayName: extractSenderDisplayName(rawFrom),
+      subject: subject.trim(),
+      bodyText: bodyText.trim(),
+      messageId,
+      references,
+      resendEmailId,
+      source
+    }
+  };
+}
+async function matchSenderToCrm(senderEmail) {
+  const contactSnap = await db.collection("contacts").where("email", "==", senderEmail).limit(1).get();
+  if (!contactSnap.empty) {
+    const contactDoc = contactSnap.docs[0];
+    const contact = contactDoc.data();
+    const companyId = contact.companyId || null;
+    let company = {};
+    if (companyId) {
+      const companyDoc = await db.collection("companies").doc(companyId).get();
+      if (companyDoc.exists) company = companyDoc.data();
+    }
+    return {
+      matched: Boolean(companyId),
+      companyId,
+      contactId: contactDoc.id,
+      businessName: company.businessName || contact.companyName || senderEmail,
+      contactName: `${contact.firstName || ""} ${contact.lastName || ""}`.trim() || contact.name || "",
+      contactTitle: contact.title || void 0
+    };
+  }
+  const domain = senderEmail.split("@")[1]?.toLowerCase() || "";
+  if (domain && !FREE_EMAIL_DOMAINS2.has(domain)) {
+    const websiteCandidates = [
+      `https://${domain}`,
+      `https://www.${domain}`,
+      `https://${domain}/`,
+      `https://www.${domain}/`,
+      `http://${domain}`,
+      `http://www.${domain}`
+    ];
+    const companySnap = await db.collection("companies").where("website", "in", websiteCandidates).limit(1).get().catch(() => null);
+    if (companySnap && !companySnap.empty) {
+      const companyDoc = companySnap.docs[0];
+      const company = companyDoc.data();
+      return {
+        matched: true,
+        companyId: companyDoc.id,
+        contactId: null,
+        businessName: company.businessName || company.name || domain,
+        contactName: "",
+        contactTitle: void 0
+      };
+    }
+  }
+  return {
+    matched: false,
+    companyId: null,
+    contactId: null,
+    businessName: domain && !FREE_EMAIL_DOMAINS2.has(domain) ? domain : senderEmail,
+    contactName: ""
+  };
+}
 async function classifyProspectIntent(params) {
   try {
-    const genAI4 = new import_generative_ai20.GoogleGenerativeAI(params.geminiApiKey);
-    const model2 = genAI4.getGenerativeModel({
-      model: resolveGeminiModel("gemini-2.5-flash"),
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-    });
-    const prompt = await getPrompt("sdr_intent_triage", DEFAULT_SDR_INTENT_TRIAGE_PROMPT, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel("sdr_intent_triage", DEFAULT_SDR_INTENT_TRIAGE_PROMPT, {
       businessName: params.businessName,
       contactName: params.contactName || "Contact",
       contactTitle: params.contactTitle || "Office Manager",
       leadEmail: params.leadEmail,
       inboundContent: params.inboundContent
     });
-    const result = await model2.generateContent(prompt);
-    const raw = result.response.text();
+    const { text: raw, model: modelUsed } = await generateGeminiText({
+      apiKey: params.geminiApiKey,
+      task: "fast",
+      preferredModel: promptModel,
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "radarIntentWebhook"
+    });
     const jsonMatch = raw.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
     return {
       intent: parsed.intent || "ambiguous",
-      isHotLead: !!parsed.isHotLead,
+      isHotLead: Boolean(parsed.isHotLead),
       confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.8,
       summary: parsed.summary || "Inbound prospect interaction recorded",
-      action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip")
+      action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip"),
+      modelUsed
     };
   } catch (err2) {
-    logger53.error("[IntentTriage] Gemini classification error:", err2);
-    return {
-      intent: "ambiguous",
-      isHotLead: true,
-      confidence: 0.5,
-      summary: "Prospect replied \u2014 human review recommended.",
-      action: "hand_off_to_human"
-    };
+    logger54.warn("[IntentTriage] All free-tier models failed:", err2?.message || err2);
   }
+  return {
+    intent: "ambiguous",
+    isHotLead: true,
+    confidence: 0.5,
+    summary: "Prospect replied \u2014 human review recommended.",
+    action: "hand_off_to_human",
+    modelUsed: "fallback"
+  };
 }
 async function executeHumanHandoff(params) {
-  logger53.info(`[HumanHandoff] Executing handoff for lead ${params.leadId} (${params.businessName})...`);
+  logger54.info(`[HumanHandoff] Executing HITL handoff for ${params.businessName} (leadId=${params.leadId || "unmatched"})...`);
   const now = /* @__PURE__ */ new Date();
-  const [cancelledQueue, cancelledResend] = await Promise.all([
-    cancelLeadTasks(db, params.leadId),
-    cancelLeadScheduledEmails(db, params.leadId, "companies")
-  ]);
-  logger53.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
-  await db.collection("companies").doc(params.leadId).set({
-    status: "qualified",
-    outreachStatus: "REPLIED",
-    hotLeadHandoff: true,
-    handoffSummary: params.intentSummary,
-    handoffAt: now,
-    updatedAt: now
-  }, { merge: true });
-  if (params.contactId) {
-    await db.collection("contacts").doc(params.contactId).set({
-      emailEngagement: {
-        replied: true,
-        repliedAt: now,
-        lastEvent: "replied",
-        lastEventAt: now
-      },
+  if (params.leadId) {
+    const [cancelledQueue, cancelledResend] = await Promise.all([
+      cancelLeadTasks(db, params.leadId),
+      cancelLeadScheduledEmails(db, params.leadId, "companies")
+    ]);
+    logger54.info(`[HumanHandoff] Halted cold funnel: ${cancelledQueue} queue tasks + ${cancelledResend} Resend emails cancelled.`);
+    await db.collection("companies").doc(params.leadId).set({
+      status: "qualified",
+      outreachStatus: "REPLIED",
+      hotLeadHandoff: true,
+      handoffSummary: params.triage.summary,
+      handoffAt: now,
       updatedAt: now
     }, { merge: true });
-  }
-  await db.collection("lead_activities").add({
-    leadId: params.leadId,
-    contactId: params.contactId || null,
-    type: "HUMAN_HANDOFF",
-    description: `Inbound reply triaged as HOT LEAD: ${params.intentSummary}`,
-    createdAt: now,
-    metadata: {
-      summary: params.intentSummary,
-      rawMessage: params.rawMessage || null,
-      cancelledQueue,
-      cancelledResend
+    if (params.contactId) {
+      await db.collection("contacts").doc(params.contactId).set({
+        emailEngagement: {
+          replied: true,
+          repliedAt: now,
+          lastEvent: "replied",
+          lastEventAt: now
+        },
+        updatedAt: now
+      }, { merge: true });
     }
-  });
-  const crmUrl = `https://app.xiri.ai/sales/crm/${params.leadId}`;
-  const card = {
-    header: {
-      title: "\u{1F6A8} HOT LEAD \u2014 Dental/Ortho Reply",
-      subtitle: `${params.businessName} \u2022 Promoted to Qualified`
-    },
-    sections: [
-      {
-        widgets: [
-          {
-            decoratedText: {
-              topLabel: "DECISION MAKER",
-              text: `${params.contactName || "Office Manager"}${params.contactTitle ? ` (${params.contactTitle})` : ""}`,
-              startIcon: { knownIcon: "PERSON" }
-            }
-          },
-          ...params.contactEmail ? [{
-            decoratedText: {
-              topLabel: "EMAIL",
-              text: params.contactEmail,
-              startIcon: { knownIcon: "EMAIL" }
-            }
-          }] : [],
-          {
-            decoratedText: {
-              topLabel: "INTENT SUMMARY",
-              text: params.intentSummary,
-              startIcon: { knownIcon: "STAR" }
-            }
-          },
-          ...params.rawMessage ? [{
-            textParagraph: {
-              text: `<b>Reply Excerpt:</b> <i>"${params.rawMessage.slice(0, 260)}"</i>`
-            }
-          }] : [],
-          {
-            buttonList: {
-              buttons: [
-                {
-                  text: "\u{1F449} Open Practice in app.xiri.ai",
-                  onClick: { openLink: { url: crmUrl } }
-                }
-              ]
-            }
-          }
-        ]
+    await db.collection("lead_activities").add({
+      leadId: params.leadId,
+      contactId: params.contactId || null,
+      type: "HUMAN_HANDOFF",
+      description: `Inbound reply triaged as HOT LEAD: ${params.triage.summary}`,
+      createdAt: now,
+      metadata: {
+        summary: params.triage.summary,
+        intent: params.triage.intent,
+        rawMessage: params.rawMessage || null,
+        cancelledQueue,
+        cancelledResend
       }
-    ]
+    });
+  }
+  const crmBrief = await loadCrmContextBrief(params.leadId, params.contactId || null);
+  const recipientEmail = params.contactEmail || crmBrief.contact?.email || "";
+  const generated = await generateReplyDraft({
+    businessName: params.businessName,
+    contactName: params.contactName,
+    contactTitle: params.contactTitle || crmBrief.contact?.title,
+    leadEmail: recipientEmail || "unknown",
+    originalSubject: params.inboundSubject || "",
+    inboundContent: params.rawMessage || params.triage.summary,
+    triage: params.triage,
+    crmBriefText: crmBrief.briefText,
+    geminiApiKey: params.geminiApiKey
+  });
+  const draftRef = db.collection("email_drafts").doc();
+  const draft = {
+    id: draftRef.id,
+    status: "pending_approval",
+    companyId: params.leadId,
+    contactId: params.contactId || null,
+    crmMatched: params.crmMatched ?? Boolean(params.leadId),
+    businessName: params.businessName,
+    contactName: params.contactName || "Contact",
+    contactTitle: params.contactTitle || crmBrief.contact?.title || "",
+    recipientEmail,
+    inboundSubject: params.inboundSubject || "(no subject)",
+    inboundBody: (params.rawMessage || "").slice(0, 4e3),
+    inboundMessageId: params.inboundMessageId || null,
+    inboundReferences: params.inboundReferences || null,
+    resendEmailId: params.resendEmailId || null,
+    source: params.source || "webhook",
+    triage: params.triage,
+    crmContextSummary: crmBrief.shortSummary,
+    crmBriefText: crmBrief.briefText,
+    subject: generated.subject,
+    body: generated.body,
+    crmReasoning: generated.crmReasoning,
+    suggestedNextStep: generated.suggestedNextStep,
+    writerModelUsed: generated.modelUsed,
+    revisionCount: 0,
+    createdAt: now,
+    updatedAt: now
   };
-  await sendCard(
-    `lead_handoff_${params.leadId}`,
-    card,
-    `\u{1F6A8} Hot Lead: ${params.businessName} (${params.contactName || "Decision Maker"}) replied: ${params.intentSummary} \u2014 ${crmUrl}`
-  );
+  await draftRef.set(draft);
+  const chatResult = await postDraftToLeadsChat(draft);
+  await draftRef.update({
+    chatDeliveryMode: chatResult.mode,
+    chatMessageName: chatResult.messageName,
+    updatedAt: /* @__PURE__ */ new Date()
+  });
+  return { draftId: draft.id, chatDeliveryMode: chatResult.mode };
 }
 var triageLeadEngagement = (0, import_https43.onCall)({
-  secrets: ["GEMINI_API_KEY", "RESEND_API_KEY", googleChatWebhookSecret],
+  secrets: ["GEMINI_API_KEY", "RESEND_API_KEY"],
   cors: DASHBOARD_CORS,
   timeoutSeconds: 60
 }, async (request) => {
   const data = request.data || {};
-  const { leadId, contactId, businessName, contactName, contactTitle, contactEmail, inboundContent } = data;
+  const { leadId, contactId, businessName, contactName, contactTitle, contactEmail, inboundContent, subject } = data;
   if (!leadId || !businessName || !inboundContent) {
     throw new import_https43.HttpsError("invalid-argument", "Missing required triage fields: leadId, businessName, inboundContent.");
   }
@@ -84614,17 +86436,23 @@ var triageLeadEngagement = (0, import_https43.onCall)({
     inboundContent,
     geminiApiKey: process.env.GEMINI_API_KEY
   });
+  let draftId = null;
   if (triage.isHotLead || triage.action === "hand_off_to_human") {
-    await executeHumanHandoff({
+    const handoff = await executeHumanHandoff({
       leadId,
       contactId: contactId || null,
+      crmMatched: true,
       businessName,
       contactName,
       contactTitle,
       contactEmail,
-      intentSummary: triage.summary,
-      rawMessage: inboundContent
+      inboundSubject: subject || "",
+      rawMessage: inboundContent,
+      source: "manual_triage",
+      triage,
+      geminiApiKey: process.env.GEMINI_API_KEY
     });
+    draftId = handoff.draftId;
   } else if (triage.action === "suppress_contact") {
     await cancelLeadTasks(db, leadId);
     await cancelLeadScheduledEmails(db, leadId, "companies");
@@ -84649,116 +86477,575 @@ var triageLeadEngagement = (0, import_https43.onCall)({
       });
     }
   }
-  return triage;
+  return { ...triage, draftId };
 });
 var inboundReplyWebhook = (0, import_https43.onRequest)({
   cors: false,
   timeoutSeconds: 60,
   memory: "256MiB",
-  secrets: ["GEMINI_API_KEY", "RESEND_API_KEY", googleChatWebhookSecret]
+  secrets: ["GEMINI_API_KEY", "RESEND_API_KEY"]
+}, async (req, res) => {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "Method Not Allowed" });
+    return;
+  }
+  if (!verifySvixIfConfigured(req)) {
+    res.status(401).json({ error: "Invalid webhook signature" });
+    return;
+  }
+  try {
+    const resolved = await resolveInboundEmail(req.body, process.env.RESEND_API_KEY);
+    if (resolved.skipped || !resolved.email) {
+      logger54.info(`[InboundReply] Skipped webhook (${resolved.skipped || "empty"}).`);
+      res.status(200).json({ ok: true, skipped: resolved.skipped || "empty" });
+      return;
+    }
+    const email = resolved.email;
+    const ignoredCheck = await isSenderExplicitlyIgnored(email.senderEmail);
+    if (ignoredCheck.ignored) {
+      logger54.info(`[InboundReply] Ignored sender ${email.senderEmail} (scope=${ignoredCheck.scope}, reason=${ignoredCheck.reason}) \u2014 skipping.`);
+      res.status(200).json({ ok: true, skipped: "ignored_sender", scope: ignoredCheck.scope });
+      return;
+    }
+    if (email.resendEmailId) {
+      const dupSnap = await db.collection("email_drafts").where("resendEmailId", "==", email.resendEmailId).limit(1).get();
+      if (!dupSnap.empty) {
+        logger54.info(`[InboundReply] Duplicate resendEmailId=${email.resendEmailId} \u2014 skipping.`);
+        res.status(200).json({ ok: true, duplicate: true, draftId: dupSnap.docs[0].id });
+        return;
+      }
+    } else if (email.messageId) {
+      const dupSnap = await db.collection("email_drafts").where("inboundMessageId", "==", email.messageId).limit(1).get();
+      if (!dupSnap.empty) {
+        logger54.info(`[InboundReply] Duplicate messageId=${email.messageId} \u2014 skipping.`);
+        res.status(200).json({ ok: true, duplicate: true, draftId: dupSnap.docs[0].id });
+        return;
+      }
+    }
+    const crmMatch = await matchSenderToCrm(email.senderEmail);
+    if (!crmMatch.matched) {
+      const vendorCheck = await isKnownVendorEmail(email.senderEmail);
+      if (vendorCheck.isVendor) {
+        logger54.info(`[InboundReply] Known vendor ${email.senderEmail} (${vendorCheck.vendorName || vendorCheck.vendorId}) \u2014 skipping sales SDR triage.`);
+        res.status(200).json({ ok: true, skipped: "known_vendor", vendorId: vendorCheck.vendorId });
+        return;
+      }
+    }
+    const contactName = crmMatch.contactName || email.senderDisplayName || "Contact";
+    if (crmMatch.companyId) {
+      await db.collection("lead_activities").add({
+        leadId: crmMatch.companyId,
+        contactId: crmMatch.contactId,
+        type: "EMAIL_REPLIED",
+        description: `Inbound email reply from ${email.senderEmail}: "${email.subject || "(no subject)"}"`,
+        createdAt: /* @__PURE__ */ new Date(),
+        metadata: {
+          from: email.senderEmail,
+          subject: email.subject,
+          body: email.bodyText.slice(0, 2e3),
+          source: email.source,
+          resendEmailId: email.resendEmailId,
+          messageId: email.messageId
+        }
+      });
+    }
+    const triage = await classifyProspectIntent({
+      businessName: crmMatch.businessName,
+      contactName,
+      contactTitle: crmMatch.contactTitle,
+      leadEmail: email.senderEmail,
+      inboundContent: `Subject: ${email.subject}
+
+${email.bodyText.slice(0, 2e3)}`,
+      geminiApiKey: process.env.GEMINI_API_KEY
+    });
+    let draftId = null;
+    let chatDeliveryMode;
+    const isNonProspect = triage.action === "ignore_non_prospect" || triage.intent === "non_prospect_vendor";
+    if (!isNonProspect && (triage.isHotLead || triage.action === "hand_off_to_human")) {
+      const handoff = await executeHumanHandoff({
+        leadId: crmMatch.companyId,
+        contactId: crmMatch.contactId,
+        crmMatched: crmMatch.matched,
+        businessName: crmMatch.businessName,
+        contactName,
+        contactTitle: crmMatch.contactTitle,
+        contactEmail: email.senderEmail,
+        inboundSubject: email.subject,
+        rawMessage: email.bodyText,
+        inboundMessageId: email.messageId,
+        inboundReferences: email.references,
+        resendEmailId: email.resendEmailId,
+        source: email.source,
+        triage,
+        geminiApiKey: process.env.GEMINI_API_KEY
+      });
+      draftId = handoff.draftId;
+      chatDeliveryMode = handoff.chatDeliveryMode;
+    } else if (triage.action === "suppress_contact" && crmMatch.companyId) {
+      await cancelLeadTasks(db, crmMatch.companyId);
+      await cancelLeadScheduledEmails(db, crmMatch.companyId, "companies");
+      if (crmMatch.contactId) {
+        await db.collection("contacts").doc(crmMatch.contactId).set({
+          unsubscribed: true,
+          unsubscribedAt: /* @__PURE__ */ new Date(),
+          lifecycleStatus: "suppressed",
+          suppressionReason: "reply_opt_out"
+        }, { merge: true });
+      }
+      await db.collection("companies").doc(crmMatch.companyId).set({
+        status: "lost",
+        lostReason: "reply_opt_out",
+        unsubscribedAt: /* @__PURE__ */ new Date()
+      }, { merge: true });
+      await addToResendSuppression(email.senderEmail, "unsubscribed", {
+        entityId: crmMatch.companyId,
+        entityType: "lead",
+        contactId: crmMatch.contactId || void 0
+      });
+    } else {
+      logger54.info(`[InboundReply] ${email.senderEmail} (matched=${crmMatch.matched}) triaged as ${triage.intent} (action=${triage.action}) \u2014 no human handoff needed.`);
+    }
+    res.status(200).json({
+      ok: true,
+      matched: crmMatch.matched,
+      companyId: crmMatch.companyId,
+      contactId: crmMatch.contactId,
+      draftId,
+      chatDeliveryMode,
+      triage
+    });
+  } catch (err2) {
+    logger54.error("[InboundReply] Webhook error:", err2);
+    res.status(500).json({ error: err2.message || "Internal error" });
+  }
+});
+function readChatParam(event, key) {
+  const commonParams = event?.common?.parameters || event?.commonEventObject?.parameters;
+  if (commonParams && typeof commonParams[key] === "string") return commonParams[key];
+  const actionParams = event?.action?.parameters;
+  if (Array.isArray(actionParams)) {
+    const found = actionParams.find((p) => p.key === key);
+    if (found?.value) return String(found.value);
+  }
+  return "";
+}
+function readChatFormInput(event, fieldName) {
+  const inputs = event?.common?.formInputs || event?.commonEventObject?.formInputs;
+  const entry = inputs?.[fieldName];
+  const values = entry?.stringInputs?.value;
+  if (Array.isArray(values) && values.length > 0) return String(values[0]);
+  return "";
+}
+function buildEditDraftDialogCard(draft) {
+  return {
+    header: {
+      title: "\u270F\uFE0F Edit SDR Reply Draft",
+      subtitle: `${draft.businessName} (${draft.recipientEmail})`
+    },
+    sections: [
+      {
+        widgets: [
+          {
+            textInput: {
+              name: "subject",
+              label: "Subject",
+              type: "SINGLE_LINE",
+              value: draft.subject
+            }
+          },
+          {
+            textInput: {
+              name: "body",
+              label: "Reply Body (signature added automatically)",
+              type: "MULTIPLE_LINE",
+              value: draft.body
+            }
+          },
+          {
+            buttonList: {
+              buttons: [
+                {
+                  text: "\u2705 Save & Send Now",
+                  color: { red: 0.06, green: 0.52, blue: 0.31, alpha: 1 },
+                  onClick: {
+                    action: {
+                      function: CHAT_APPROVAL_ENDPOINT,
+                      parameters: [
+                        { key: "action", value: "dialog_save_send" },
+                        { key: "draftId", value: draft.id }
+                      ]
+                    }
+                  }
+                },
+                {
+                  text: "\u{1F4BE} Save Draft Only",
+                  onClick: {
+                    action: {
+                      function: CHAT_APPROVAL_ENDPOINT,
+                      parameters: [
+                        { key: "action", value: "dialog_save_only" },
+                        { key: "draftId", value: draft.id }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  };
+}
+var googleChatSdrApproval = (0, import_https43.onRequest)({
+  cors: false,
+  timeoutSeconds: 60,
+  memory: "256MiB",
+  secrets: ["GEMINI_API_KEY", "RESEND_API_KEY"]
 }, async (req, res) => {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method Not Allowed" });
     return;
   }
   try {
-    const payload = req.body?.data || req.body || {};
-    const rawFrom = payload.from || payload.sender || payload.fromEmail || "";
-    const emailMatch = rawFrom.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-    const senderEmail = (emailMatch ? emailMatch[1] : rawFrom).trim().toLowerCase();
-    const subject = payload.subject || "";
-    const bodyText = payload.text || payload.body || payload.snippet || (typeof payload.html === "string" ? payload.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "");
-    if (!senderEmail || !bodyText) {
-      res.status(400).json({ error: "Missing sender email or message body." });
+    const event = req.body || {};
+    const isWorkspaceAddon = Boolean(event.chat || event.commonEventObject);
+    const eventType = event.type || (event.chat?.buttonClickedPayload ? "CARD_CLICKED" : event.chat?.messagePayload ? "MESSAGE" : event.chat?.addedToSpacePayload ? "ADDED_TO_SPACE" : "");
+    const user = event.user || event.chat?.user || event.chat?.buttonClickedPayload?.user || event.chat?.messagePayload?.message?.sender || {};
+    const actor = user.email || user.displayName || "google_chat";
+    if (eventType === "ADDED_TO_SPACE") {
+      const msg = {
+        text: "\u{1F44B} XIRI SDR Reply Approval is live here! When a prospect replies, I'll draft a CRM-aware response with **Approve & Send**, **Edit**, **Regenerate**, and **Dismiss** buttons. Mention me with `pending` to view open drafts or `revise <notes>` to tweak the latest draft."
+      };
+      res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg } } } } : msg);
       return;
     }
-    const contactSnap = await db.collection("contacts").where("email", "==", senderEmail).limit(1).get();
-    if (contactSnap.empty) {
-      logger53.info(`[InboundReply] No CRM contact matched ${senderEmail} \u2014 ignoring.`);
-      res.status(200).json({ ok: true, matched: false });
-      return;
-    }
-    const contactDoc = contactSnap.docs[0];
-    const contact = contactDoc.data();
-    const companyId = contact.companyId;
-    if (!companyId) {
-      res.status(200).json({ ok: true, matched: false });
-      return;
-    }
-    const companyDoc = await db.collection("companies").doc(companyId).get();
-    const company = companyDoc.exists ? companyDoc.data() : {};
-    const businessName = company.businessName || contact.companyName || senderEmail;
-    const contactName = `${contact.firstName || ""} ${contact.lastName || ""}`.trim() || contact.name || "";
-    await db.collection("lead_activities").add({
-      leadId: companyId,
-      contactId: contactDoc.id,
-      type: "EMAIL_REPLIED",
-      description: `Inbound email reply from ${senderEmail}: "${subject || "(no subject)"}"`,
-      createdAt: /* @__PURE__ */ new Date(),
-      metadata: {
-        from: senderEmail,
-        subject,
-        body: bodyText.slice(0, 2e3)
+    if (eventType === "CARD_CLICKED") {
+      const action = readChatParam(event, "action");
+      const draftId = readChatParam(event, "draftId");
+      if (!draftId) {
+        res.status(200).json({ text: "\u26A0\uFE0F Missing draftId on card action." });
+        return;
       }
-    });
-    const triage = await classifyProspectIntent({
-      businessName,
-      contactName,
-      contactTitle: contact.title,
-      leadEmail: senderEmail,
-      inboundContent: `Subject: ${subject}
-
-${bodyText.slice(0, 2e3)}`,
-      geminiApiKey: process.env.GEMINI_API_KEY
-    });
-    if (triage.isHotLead || triage.action === "hand_off_to_human") {
-      await executeHumanHandoff({
-        leadId: companyId,
-        contactId: contactDoc.id,
-        businessName,
-        contactName,
-        contactTitle: contact.title,
-        contactEmail: senderEmail,
-        intentSummary: triage.summary,
-        rawMessage: bodyText
-      });
-    } else if (triage.action === "suppress_contact") {
-      await cancelLeadTasks(db, companyId);
-      await cancelLeadScheduledEmails(db, companyId, "companies");
-      await db.collection("contacts").doc(contactDoc.id).set({
-        unsubscribed: true,
-        unsubscribedAt: /* @__PURE__ */ new Date(),
-        lifecycleStatus: "suppressed",
-        suppressionReason: "reply_opt_out"
-      }, { merge: true });
-      await db.collection("companies").doc(companyId).set({
-        status: "lost",
-        lostReason: "reply_opt_out",
-        unsubscribedAt: /* @__PURE__ */ new Date()
-      }, { merge: true });
-      await addToResendSuppression(senderEmail, "unsubscribed", {
-        entityId: companyId,
-        entityType: "lead",
-        contactId: contactDoc.id
-      });
-    } else {
-      logger53.info(`[InboundReply] ${senderEmail} triaged as ${triage.intent} (action=${triage.action}).`);
+      if (action === "open_edit_dialog") {
+        const snap = await db.collection("email_drafts").doc(draftId).get();
+        if (!snap.exists) {
+          res.status(200).json({ text: `\u26A0\uFE0F Draft ${draftId} not found.` });
+          return;
+        }
+        const draft = { id: snap.id, ...snap.data() };
+        const dialogCard = buildEditDraftDialogCard(draft);
+        if (isWorkspaceAddon) {
+          res.status(200).json({
+            action: {
+              navigations: [{ pushCard: dialogCard }]
+            }
+          });
+        } else {
+          res.status(200).json({
+            actionResponse: {
+              type: "DIALOG",
+              dialogAction: {
+                dialog: { body: dialogCard }
+              }
+            }
+          });
+        }
+        return;
+      }
+      if (action === "dialog_save_send" || action === "dialog_save_only") {
+        const editedSubject = readChatFormInput(event, "subject");
+        const editedBody = readChatFormInput(event, "body");
+        let statusText = "Saved draft.";
+        let updatedDraft2 = null;
+        if (action === "dialog_save_send") {
+          const sendRes = await sendApprovedDraft({
+            draftId,
+            subject: editedSubject || void 0,
+            body: editedBody || void 0,
+            actor: `Google Chat (${actor})`
+          });
+          updatedDraft2 = sendRes.draft || null;
+          statusText = sendRes.ok ? sendRes.alreadySent ? "Already sent earlier." : `\u2705 Reply sent to ${updatedDraft2?.recipientEmail}!` : `\u26A0\uFE0F Failed to send: ${sendRes.error}`;
+        } else {
+          const draftRef = db.collection("email_drafts").doc(draftId);
+          await draftRef.update({
+            ...editedSubject ? { subject: editedSubject.trim() } : {},
+            ...editedBody ? { body: editedBody.trim() } : {},
+            updatedAt: /* @__PURE__ */ new Date()
+          });
+          const fresh = await draftRef.get();
+          updatedDraft2 = fresh.exists ? { id: fresh.id, ...fresh.data() } : null;
+          statusText = "\u{1F4BE} Draft updated! Click Approve & Send when ready.";
+        }
+        if (isWorkspaceAddon) {
+          const card = updatedDraft2 ? buildApprovalChatCard(updatedDraft2, { interactive: true }) : null;
+          res.status(200).json({
+            renderActions: {
+              action: {
+                navigations: [{ endNavigation: { action: "CLOSE_DIALOG" } }],
+                notification: { text: statusText }
+              },
+              ...card ? {
+                hostAppDataAction: {
+                  chatDataAction: {
+                    updateMessageAction: {
+                      message: { cardsV2: [{ cardId: `sdr-draft-${draftId}`, card }] }
+                    }
+                  }
+                }
+              } : {}
+            }
+          });
+        } else {
+          res.status(200).json({
+            actionResponse: {
+              type: "DIALOG",
+              dialogAction: {
+                actionStatus: {
+                  statusCode: "OK",
+                  userFacingMessage: statusText
+                }
+              }
+            }
+          });
+        }
+        return;
+      }
+      let updatedDraft = null;
+      let noteText = "";
+      if (action === "approve_send") {
+        const result = await sendApprovedDraft({
+          draftId,
+          actor: `Google Chat (${actor})`
+        });
+        updatedDraft = result.draft || null;
+        noteText = result.ok ? `\u2705 Sent to ${updatedDraft?.recipientEmail}` : `\u26A0\uFE0F ${result.error || "Send failed"}`;
+      } else if (action === "dismiss") {
+        updatedDraft = await dismissDraft(draftId, `Google Chat (${actor})`);
+        noteText = "\u{1F5D1}\uFE0F Draft dismissed";
+      } else if (action === "ignore_sender" || action === "ignore_domain") {
+        const resIgnore = await ignoreSenderFromDraft({
+          draftId,
+          scope: action === "ignore_domain" ? "domain" : "email",
+          reason: "vendor_or_not_prospect",
+          actor: `Google Chat (${actor})`
+        });
+        updatedDraft = resIgnore.draft;
+        noteText = `\u{1F6AB} Ignored ${resIgnore.ignoredKey} \u2014 won't triage or add to CRM`;
+      } else if (action === "regenerate") {
+        updatedDraft = await regenerateDraft({
+          draftId,
+          instructions: "Write a fresh, concise alternative reply with a slightly different opening.",
+          geminiApiKey: process.env.GEMINI_API_KEY
+        });
+        noteText = `\u{1F504} Draft regenerated (Rev ${updatedDraft.revisionCount})`;
+      }
+      if (updatedDraft) {
+        const updatedCard = buildApprovalChatCard(updatedDraft, { interactive: true });
+        const cardsV2 = [{ cardId: `sdr-draft-${updatedDraft.id}`, card: updatedCard }];
+        if (isWorkspaceAddon) {
+          res.status(200).json({
+            hostAppDataAction: {
+              chatDataAction: {
+                updateMessageAction: {
+                  message: { text: noteText, cardsV2 }
+                }
+              }
+            }
+          });
+        } else {
+          res.status(200).json({
+            actionResponse: { type: "UPDATE_MESSAGE" },
+            text: noteText,
+            cardsV2
+          });
+        }
+        return;
+      }
+      res.status(200).json({ text: noteText || "Done." });
+      return;
     }
-    res.status(200).json({ ok: true, matched: true, companyId, contactId: contactDoc.id, triage });
+    if (eventType === "MESSAGE") {
+      const rawText = event.message?.argumentText || event.message?.text || event.chat?.messagePayload?.message?.argumentText || event.chat?.messagePayload?.message?.text || "";
+      const cleaned = rawText.replace(/^@\S+\s*/, "").trim();
+      if (/^ignore\b/i.test(cleaned)) {
+        const wantsDomain = /\bdomain\b/i.test(cleaned);
+        const pendingSnap2 = await db.collection("email_drafts").where("status", "==", "pending_approval").limit(10).get();
+        if (pendingSnap2.empty) {
+          const msg3 = { text: "No pending SDR reply drafts to ignore right now." };
+          res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg3 } } } } : msg3);
+          return;
+        }
+        const latestDoc = pendingSnap2.docs.sort((a2, b) => {
+          const ta = a2.data().createdAt?.toDate?.()?.getTime() || 0;
+          const tb = b.data().createdAt?.toDate?.()?.getTime() || 0;
+          return tb - ta;
+        })[0];
+        const resIgnore = await ignoreSenderFromDraft({
+          draftId: latestDoc.id,
+          scope: wantsDomain ? "domain" : "email",
+          reason: "vendor_or_not_prospect",
+          actor: `Google Chat (${actor})`
+        });
+        const msg2 = {
+          text: `\u{1F6AB} Ignored *${resIgnore.ignoredKey}* (${resIgnore.draft.businessName}). Future emails from them will be skipped automatically and won't be added to CRM.`
+        };
+        res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg2 } } } } : msg2);
+        return;
+      }
+      if (/^revise\b/i.test(cleaned)) {
+        const instructions = cleaned.replace(/^revise\s*:?\s*/i, "").trim();
+        const pendingSnap2 = await db.collection("email_drafts").where("status", "==", "pending_approval").limit(10).get();
+        if (pendingSnap2.empty) {
+          const msg3 = { text: "No pending SDR reply drafts to revise right now." };
+          res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg3 } } } } : msg3);
+          return;
+        }
+        const latestDoc = pendingSnap2.docs.sort((a2, b) => {
+          const ta = a2.data().createdAt?.toDate?.()?.getTime() || 0;
+          const tb = b.data().createdAt?.toDate?.()?.getTime() || 0;
+          return tb - ta;
+        })[0];
+        const updated = await regenerateDraft({
+          draftId: latestDoc.id,
+          instructions: instructions || "Make it shorter and more conversational.",
+          geminiApiKey: process.env.GEMINI_API_KEY
+        });
+        const msg2 = {
+          text: `\u{1F504} Revised draft for ${updated.businessName} (Rev ${updated.revisionCount}):`,
+          cardsV2: [{ cardId: `sdr-draft-${updated.id}`, card: buildApprovalChatCard(updated, { interactive: true }) }]
+        };
+        res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg2 } } } } : msg2);
+        return;
+      }
+      const pendingSnap = await db.collection("email_drafts").where("status", "==", "pending_approval").limit(5).get();
+      if (pendingSnap.empty) {
+        const msg2 = { text: "\u2705 Inbox clear \u2014 no SDR reply drafts waiting for approval." };
+        res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg2 } } } } : msg2);
+        return;
+      }
+      const sorted = pendingSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a2, b) => (b.createdAt?.toDate?.()?.getTime() || 0) - (a2.createdAt?.toDate?.()?.getTime() || 0));
+      const top = sorted[0];
+      const msg = {
+        text: `You have ${sorted.length} pending SDR draft(s). Showing latest:`,
+        cardsV2: [{ cardId: `sdr-draft-${top.id}`, card: buildApprovalChatCard(top, { interactive: true }) }]
+      };
+      res.status(200).json(isWorkspaceAddon ? { hostAppDataAction: { chatDataAction: { createMessageAction: { message: msg } } } } : msg);
+      return;
+    }
+    res.status(200).json({});
   } catch (err2) {
-    logger53.error("[InboundReply] Webhook error:", err2);
-    res.status(500).json({ error: err2.message || "Internal error" });
+    logger54.error("[GoogleChatSdrApproval] Error:", err2);
+    res.status(200).json({ text: `\u26A0\uFE0F Error handling SDR approval action: ${err2?.message || "internal error"}` });
   }
+});
+var approveEmailDraft = (0, import_https43.onCall)({
+  secrets: ["RESEND_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 60
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https43.HttpsError("unauthenticated", "Authentication required to approve email drafts.");
+  }
+  const { draftId, subject, body } = request.data || {};
+  if (!draftId) {
+    throw new import_https43.HttpsError("invalid-argument", "draftId is required.");
+  }
+  const actor = request.auth.token?.email || request.auth.uid;
+  const result = await sendApprovedDraft({
+    draftId,
+    subject,
+    body,
+    actor: `CRM (${actor})`
+  });
+  if (!result.ok) {
+    throw new import_https43.HttpsError("internal", result.error || "Failed to send approved draft.");
+  }
+  return {
+    ok: true,
+    alreadySent: Boolean(result.alreadySent),
+    resendId: result.resendId || null,
+    draftId
+  };
+});
+var dismissEmailDraft = (0, import_https43.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 30
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https43.HttpsError("unauthenticated", "Authentication required to dismiss email drafts.");
+  }
+  const { draftId } = request.data || {};
+  if (!draftId) {
+    throw new import_https43.HttpsError("invalid-argument", "draftId is required.");
+  }
+  const actor = request.auth.token?.email || request.auth.uid;
+  await dismissDraft(draftId, `CRM (${actor})`);
+  return { ok: true, draftId };
+});
+var ignoreEmailSender = (0, import_https43.onCall)({
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 30
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https43.HttpsError("unauthenticated", "Authentication required to ignore senders.");
+  }
+  const { draftId, scope, reason } = request.data || {};
+  if (!draftId) {
+    throw new import_https43.HttpsError("invalid-argument", "draftId is required.");
+  }
+  const actor = request.auth.token?.email || request.auth.uid;
+  const resIgnore = await ignoreSenderFromDraft({
+    draftId,
+    scope: scope === "domain" ? "domain" : "email",
+    reason: typeof reason === "string" && reason.trim() ? reason.trim() : "vendor_or_not_prospect",
+    actor: `CRM (${actor})`
+  });
+  return {
+    ok: true,
+    draftId,
+    ignoredKey: resIgnore.ignoredKey,
+    scope: resIgnore.effectiveScope
+  };
+});
+var regenerateEmailDraft = (0, import_https43.onCall)({
+  secrets: ["GEMINI_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 60
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https43.HttpsError("unauthenticated", "Authentication required to regenerate email drafts.");
+  }
+  const { draftId, instructions } = request.data || {};
+  if (!draftId) {
+    throw new import_https43.HttpsError("invalid-argument", "draftId is required.");
+  }
+  const updated = await regenerateDraft({
+    draftId,
+    instructions,
+    geminiApiKey: process.env.GEMINI_API_KEY
+  });
+  return {
+    ok: true,
+    draftId: updated.id,
+    subject: updated.subject,
+    body: updated.body,
+    crmReasoning: updated.crmReasoning,
+    suggestedNextStep: updated.suggestedNextStep,
+    revisionCount: updated.revisionCount
+  };
 });
 
 // src/triggers/dailyEmailEngagementDigest.ts
 var import_scheduler20 = require("firebase-functions/v2/scheduler");
 var import_https44 = require("firebase-functions/v2/https");
-var logger54 = __toESM(require("firebase-functions/logger"));
+var logger55 = __toESM(require("firebase-functions/logger"));
 init_firebase();
 async function generateEngagementDigest(hoursBack = 24) {
   const sinceDate = new Date(Date.now() - hoursBack * 60 * 60 * 1e3);
-  logger54.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
+  logger55.info(`[EmailDigest] Gathering outreach & pipeline intelligence since ${sinceDate.toISOString()}`);
   let discoveredCount = 0;
   let qualifiedCount = 0;
   let topLocation = "Metro NY";
@@ -84778,7 +87065,7 @@ async function generateEngagementDigest(hoursBack = 24) {
       }
     }
   } catch (err2) {
-    logger54.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
+    logger55.warn("[EmailDigest] Could not load prospecting config stats:", err2?.message || err2);
   }
   try {
     const queueSnap = await db.collection("prospect_queue").where("status", "==", "pending_review").get();
@@ -84988,7 +87275,7 @@ async function generateEngagementDigest(hoursBack = 24) {
 async function sendDigestToGoogleChat(hoursBack = 24) {
   const webhookUrl = getWebhookUrl();
   if (!webhookUrl) {
-    logger54.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
+    logger55.warn("[EmailDigest] GOOGLE_CHAT_WEBHOOK_URL is not configured.");
     return { success: false, error: "Webhook not configured" };
   }
   try {
@@ -85007,13 +87294,13 @@ async function sendDigestToGoogleChat(hoursBack = 24) {
     );
     if (!resp.ok) {
       const errText = await resp.text();
-      logger54.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
+      logger55.error(`[EmailDigest] Google Chat webhook failed (${resp.status}): ${errText}`);
       return { success: false, error: errText };
     }
-    logger54.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
+    logger55.info("[EmailDigest] 30-Second Executive Digest posted successfully to Google Chat.");
     return { success: true };
   } catch (err2) {
-    logger54.error("[EmailDigest] Error posting digest to Google Chat:", err2);
+    logger55.error("[EmailDigest] Error posting digest to Google Chat:", err2);
     return { success: false, error: err2.message };
   }
 }
@@ -85022,15 +87309,679 @@ var dailyEmailEngagementDigest = (0, import_scheduler20.onSchedule)({
   timeZone: "America/New_York",
   secrets: [googleChatWebhookSecret]
 }, async () => {
-  logger54.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
+  logger55.info("[EmailDigest] Starting daily 5:00 PM ET email engagement digest...");
   await sendDigestToGoogleChat(24);
 });
 var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   secrets: [googleChatWebhookSecret]
 }, async (request) => {
   const hoursBack = request.data?.hoursBack || 24;
-  logger54.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
+  logger55.info(`[EmailDigest] Manual trigger requested for last ${hoursBack} hours.`);
   return await sendDigestToGoogleChat(hoursBack);
+});
+
+// src/functions/contractorRfq.ts
+var import_https45 = require("firebase-functions/v2/https");
+var admin35 = __toESM(require("firebase-admin"));
+var logger56 = __toESM(require("firebase-functions/logger"));
+var import_resend5 = require("resend");
+init_firebase();
+init_gemini();
+init_emailUtils();
+init_suppressionUtils();
+var CANONICAL_CAPABILITIES = [
+  "janitorial",
+  "commercial_cleaning",
+  "floor_care",
+  "carpet_upholstery",
+  "window_cleaning",
+  "pressure_washing",
+  "disinfecting",
+  "day_porter",
+  "post_construction",
+  "hvac",
+  "plumbing",
+  "electrical",
+  "handyman",
+  "landscaping",
+  "snow_removal",
+  "pest_control",
+  "waste_management",
+  "interior_plant_maintenance",
+  "painting",
+  "roofing",
+  "locksmith",
+  "elevator",
+  "fire_safety",
+  "medical_cleaning",
+  "auto_detailing"
+];
+var VALID_COUNTY_KEYS = new Set(RFQ_COUNTIES2.map((c) => c.value));
+function safeJsonParse3(text, fallback) {
+  try {
+    const trimmed = text.trim();
+    const codeFence = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    const candidate = codeFence?.[1] ?? trimmed;
+    return JSON.parse(candidate) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+function escapeHtml4(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function cleanStringList(items, max = 25) {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => String(item || "").trim()).filter(Boolean).slice(0, max);
+}
+function sanitizeCounty(raw, neighborhood, matchingZip) {
+  const cleaned = String(raw || "").toLowerCase().trim();
+  if (VALID_COUNTY_KEYS.has(cleaned)) return cleaned;
+  return resolveCountyFromZip(matchingZip) || resolveCountyFromText(neighborhood) || "";
+}
+function sanitizeScope(raw) {
+  const neighborhood = String(raw?.neighborhood || "").trim() || "NY Metro Area";
+  const matchingZip = String(raw?.matchingZip || "").match(/\b(\d{5})\b/)?.[1] || "";
+  const county = sanitizeCounty(raw?.county, neighborhood, matchingZip);
+  return {
+    title: String(raw?.title || "").trim() || "Commercial Facility Service Opportunity",
+    facilityType: String(raw?.facilityType || "").trim() || "Commercial Facility",
+    neighborhood,
+    county,
+    matchingZip: matchingZip || void 0,
+    estimatedSqft: String(raw?.estimatedSqft || "").trim() || void 0,
+    frequency: String(raw?.frequency || "").trim() || "Recurring (TBD)",
+    serviceWindow: String(raw?.serviceWindow || "").trim() || "After-hours",
+    targetStartDate: String(raw?.targetStartDate || "").trim() || void 0,
+    requiredCapabilities: normalizeRfqCapabilities(raw?.requiredCapabilities),
+    duties: cleanStringList(raw?.duties, 25),
+    requirements: cleanStringList(raw?.requirements, 15),
+    additionalNotes: String(raw?.additionalNotes || "").trim() || void 0,
+    privacyStrippedNotes: cleanStringList(raw?.privacyStrippedNotes, 10)
+  };
+}
+function sanitizeEmailCopy(raw, scope) {
+  const area = scope.neighborhood || "your area";
+  return {
+    subject: String(raw?.subject || "").trim() || `Quote Request: ${scope.title} \u2014 ${area}`,
+    intro: String(raw?.intro || "").trim() || `We have a new commercial opportunity in ${area} and are inviting trusted contractors in our network to submit a quote.`,
+    closingNote: String(raw?.closingNote || "").trim() || "Please reply directly to this email with your estimated rate, earliest availability, and any questions. We will share the exact site address once we shortlist contractors for a walkthrough."
+  };
+}
+function sanitizeSpanishBundle(raw, fallbackScope) {
+  if (!raw || !raw.subject) return null;
+  return {
+    subject: String(raw.subject || "").trim(),
+    intro: String(raw.intro || "").trim(),
+    closingNote: String(raw.closingNote || "").trim(),
+    title: String(raw.title || fallbackScope.title).trim(),
+    facilityType: String(raw.facilityType || fallbackScope.facilityType || "").trim() || void 0,
+    neighborhood: String(raw.neighborhood || fallbackScope.neighborhood).trim(),
+    frequency: String(raw.frequency || fallbackScope.frequency).trim(),
+    serviceWindow: String(raw.serviceWindow || fallbackScope.serviceWindow).trim(),
+    targetStartDate: String(raw.targetStartDate || fallbackScope.targetStartDate || "").trim() || void 0,
+    duties: cleanStringList(raw.duties, 25),
+    requirements: cleanStringList(raw.requirements, 15),
+    additionalNotes: String(raw.additionalNotes || "").trim() || void 0
+  };
+}
+var generateContractorRfq = (0, import_https45.onCall)({
+  secrets: ["GEMINI_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 60,
+  memory: "512MiB"
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https45.HttpsError("unauthenticated", "Authentication required.");
+  }
+  const description = String(request.data?.description || "").trim();
+  const translateSpanish = request.data?.translateSpanish !== false;
+  if (!description) {
+    throw new import_https45.HttpsError("invalid-argument", "Please describe the job first.");
+  }
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new import_https45.HttpsError("failed-precondition", "GEMINI_API_KEY is not configured.");
+  }
+  const prompt = `
+You are an experienced commercial facility operations manager at XIRI Facility Solutions drafting a clean Request for Quote (RFQ) to email vetted subcontractors.
+
+Turn the raw job description below into a structured JSON object.
+
+CRITICAL PRIVACY RULES:
+1. NEVER include an exact street address, building number, cross-street, suite/floor number, or the client's business/practice name in ANY field of "scope", "emailEn", or "emailEs".
+2. Convert any specific address into ONLY the neighborhood/town + state (and borough/county if helpful), e.g. "Garden City, NY (Nassau County)" or "Astoria, Queens, NY".
+3. If the raw description contained a ZIP code, put ONLY the 5-digit ZIP into "scope.matchingZip" (used strictly for internal contractor radius matching, never emailed). Do NOT include the ZIP in "neighborhood" unless no town name was provided.
+4. List anything you stripped/redacted (e.g., "Removed street address: 123 Franklin Ave", "Removed client name: ABC Dental") in "scope.privacyStrippedNotes".
+
+ALLOWED CANONICAL CAPABILITIES (choose 1-4 best matches for "scope.requiredCapabilities"):
+${CANONICAL_CAPABILITIES.join(", ")}
+
+ALLOWED CANONICAL COUNTY KEYS (choose best single match for "scope.county", or "" if outside area):
+${RFQ_COUNTIES2.map((c) => `${c.value} (${c.label})`).join(", ")}
+
+Return ONLY valid JSON matching this exact structure:
+{
+  "scope": {
+    "title": "Concise, clear job title (no client name)",
+    "facilityType": "e.g. Dental Office, Medical Clinic, Commercial Office, Auto Dealership, Daycare",
+    "neighborhood": "Sanitized neighborhood/town + state ONLY",
+    "county": "canonical county key or empty string",
+    "matchingZip": "optional 5-digit zip extracted from input for internal matching only, or empty string",
+    "estimatedSqft": "e.g. 3,500 sq ft (or empty string if unknown)",
+    "frequency": "e.g. 5x/week (Mon\u2013Fri) or One-Time",
+    "serviceWindow": "e.g. After 6:00 PM / Weekends",
+    "targetStartDate": "e.g. Immediate / May 1 (or empty string)",
+    "requiredCapabilities": ["janitorial"],
+    "duties": ["Clear, actionable bullet 1", "Clear, actionable bullet 2"],
+    "requirements": ["Active General Liability Insurance (COI)", "...any compliance/cert needs inferred from facility type"],
+    "additionalNotes": "Any helpful contractor context (supplies provided vs contractor-supplied, parking, walk-through note) without identifying the client",
+    "privacyStrippedNotes": ["What was redacted, if anything"]
+  },
+  "emailEn": {
+    "subject": "Short, direct subject line for contractors (under 70 chars)",
+    "intro": "2-3 warm, direct sentences explaining the opportunity in this neighborhood and asking if they are interested in quoting.",
+    "closingNote": "1-2 sentences telling them to simply reply to this email with their monthly or flat quote, availability, and any questions, and that the exact address is shared upon walkthrough/selection."
+  }${translateSpanish ? `,
+  "emailEs": {
+    "subject": "Natural, professional Spanish translation of emailEn.subject",
+    "intro": "Natural Spanish translation of emailEn.intro",
+    "closingNote": "Natural Spanish translation of emailEn.closingNote",
+    "title": "Spanish translation of scope.title",
+    "facilityType": "Spanish translation of scope.facilityType",
+    "neighborhood": "Keep neighborhood/town name recognizable (e.g. Garden City, NY)",
+    "frequency": "Spanish translation of scope.frequency",
+    "serviceWindow": "Spanish translation of scope.serviceWindow",
+    "targetStartDate": "Spanish translation of scope.targetStartDate (or empty string)",
+    "duties": ["Spanish translation of each duty bullet"],
+    "requirements": ["Spanish translation of each requirement bullet"],
+    "additionalNotes": "Spanish translation of scope.additionalNotes (or empty string)"
+  }` : ""}
+}
+
+RAW JOB DESCRIPTION:
+${description}
+`.trim();
+  try {
+    const { text: rawText } = await generateGeminiText({
+      apiKey,
+      task: "reasoning",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "contractorRfq:generate"
+    });
+    const parsed = safeJsonParse3(rawText, {});
+    const scope = sanitizeScope(parsed.scope);
+    const emailEn = sanitizeEmailCopy(parsed.emailEn, scope);
+    const emailEs = translateSpanish ? sanitizeSpanishBundle(parsed.emailEs, scope) : null;
+    return { scope, emailEn, emailEs };
+  } catch (err2) {
+    logger56.error("generateContractorRfq failed:", err2);
+    throw new import_https45.HttpsError("internal", err2?.message || "Failed to generate job scope.");
+  }
+});
+var translateContractorRfq = (0, import_https45.onCall)({
+  secrets: ["GEMINI_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 45,
+  memory: "256MiB"
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https45.HttpsError("unauthenticated", "Authentication required.");
+  }
+  const scope = sanitizeScope(request.data?.scope);
+  const emailEn = sanitizeEmailCopy(request.data?.emailEn, scope);
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new import_https45.HttpsError("failed-precondition", "GEMINI_API_KEY is not configured.");
+  }
+  const prompt = `
+Translate this commercial facility contractor quote request from English into natural, professional US Spanish (suitable for cleaning & trades contractors in NY/NJ).
+Keep neighborhood/city names unchanged. Do NOT add any street addresses or client names.
+
+Return ONLY valid JSON with these exact keys:
+{
+  "subject": "",
+  "intro": "",
+  "closingNote": "",
+  "title": "",
+  "facilityType": "",
+  "neighborhood": "",
+  "frequency": "",
+  "serviceWindow": "",
+  "targetStartDate": "",
+  "duties": [],
+  "requirements": [],
+  "additionalNotes": ""
+}
+
+SOURCE ENGLISH JSON:
+${JSON.stringify({
+    subject: emailEn.subject,
+    intro: emailEn.intro,
+    closingNote: emailEn.closingNote,
+    title: scope.title,
+    facilityType: scope.facilityType,
+    neighborhood: scope.neighborhood,
+    frequency: scope.frequency,
+    serviceWindow: scope.serviceWindow,
+    targetStartDate: scope.targetStartDate || "",
+    duties: scope.duties,
+    requirements: scope.requirements,
+    additionalNotes: scope.additionalNotes || ""
+  }, null, 2)}
+`.trim();
+  try {
+    const { text: rawText } = await generateGeminiText({
+      apiKey,
+      task: "fast",
+      prompt,
+      responseMimeType: "application/json",
+      logContext: "contractorRfq:translate"
+    });
+    const parsed = safeJsonParse3(rawText, {});
+    const emailEs = sanitizeSpanishBundle(parsed, scope);
+    if (!emailEs) {
+      throw new Error("Could not parse Spanish translation.");
+    }
+    return { emailEs };
+  } catch (err2) {
+    logger56.error("translateContractorRfq failed:", err2);
+    throw new import_https45.HttpsError("internal", err2?.message || "Failed to translate quote request.");
+  }
+});
+var listSuppressedVendorEmails = (0, import_https45.onCall)({
+  secrets: ["RESEND_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 30,
+  memory: "256MiB"
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https45.HttpsError("unauthenticated", "Authentication required.");
+  }
+  const suppressed = /* @__PURE__ */ new Set();
+  try {
+    const [vendorUnsubSnap, contactUnsubSnap] = await Promise.all([
+      db.collection("vendors").where("unsubscribed", "==", true).get(),
+      db.collection("contacts").where("unsubscribed", "==", true).get()
+    ]);
+    for (const doc of vendorUnsubSnap.docs) {
+      const email = String(doc.data().email || "").trim().toLowerCase();
+      if (email) suppressed.add(email);
+    }
+    for (const doc of contactUnsubSnap.docs) {
+      const email = String(doc.data().email || "").trim().toLowerCase();
+      if (email) suppressed.add(email);
+    }
+    const configDoc = await db.collection("config").doc("resend").get();
+    const audienceId = configDoc.data()?.audienceId;
+    if (audienceId && process.env.RESEND_API_KEY) {
+      try {
+        const resend = new import_resend5.Resend(process.env.RESEND_API_KEY);
+        const { data } = await resend.contacts.list({ audienceId });
+        const list = data?.data || [];
+        for (const c of list) {
+          if (c?.unsubscribed && c?.email) {
+            suppressed.add(String(c.email).trim().toLowerCase());
+          }
+        }
+      } catch (resendErr) {
+        logger56.warn("listSuppressedVendorEmails: Resend audience lookup failed:", resendErr);
+      }
+    }
+  } catch (err2) {
+    logger56.warn("listSuppressedVendorEmails partial error:", err2);
+  }
+  return { emails: Array.from(suppressed) };
+});
+function buildContractorRfqHtml(params) {
+  const isEs = params.language === "es" && Boolean(params.emailEs);
+  const es = params.emailEs;
+  const scope = params.scope;
+  const en = params.emailEn;
+  const greetingName = params.contactFirstName ? escapeHtml4(params.contactFirstName) : isEs ? "equipo" : "there";
+  const subject = isEs && es?.subject ? es.subject : en.subject;
+  const title = isEs && es?.title ? es.title : scope.title;
+  const intro = isEs && es?.intro ? es.intro : en.intro;
+  const closingNote = isEs && es?.closingNote ? es.closingNote : en.closingNote;
+  const facilityType = isEs && es?.facilityType ? es.facilityType : scope.facilityType;
+  const neighborhood = isEs && es?.neighborhood ? es.neighborhood : scope.neighborhood;
+  const countyLabel = scope.county ? getRfqCountyLabel(scope.county) : "";
+  const locationDisplay = countyLabel && !neighborhood.toLowerCase().includes(countyLabel.toLowerCase()) ? `${neighborhood} (${countyLabel})` : neighborhood;
+  const frequency = isEs && es?.frequency ? es.frequency : scope.frequency;
+  const serviceWindow = isEs && es?.serviceWindow ? es.serviceWindow : scope.serviceWindow;
+  const targetStartDate = isEs && es?.targetStartDate ? es.targetStartDate : scope.targetStartDate;
+  const duties = isEs && es?.duties?.length ? es.duties : scope.duties;
+  const requirements = isEs && es?.requirements?.length ? es.requirements : scope.requirements;
+  const additionalNotes = isEs && es?.additionalNotes ? es.additionalNotes : scope.additionalNotes;
+  const labels = isEs ? {
+    greeting: `Hola ${greetingName},`,
+    badge: "Solicitud de Cotizaci\xF3n",
+    overview: "Resumen del Trabajo",
+    area: "Zona / Vecindario",
+    facility: "Tipo de Instalaci\xF3n",
+    size: "Tama\xF1o Estimado",
+    frequency: "Frecuencia",
+    window: "Horario de Servicio",
+    start: "Inicio Estimado",
+    dutiesHeading: "Alcance del Trabajo y Tareas",
+    requirementsHeading: "Requisitos",
+    notesHeading: "Notas Adicionales",
+    replyHeading: "C\xF3mo Enviar su Cotizaci\xF3n",
+    privacyFootnote: "Por privacidad del cliente, la direcci\xF3n exacta se comparte al coordinar la visita o adjudicaci\xF3n."
+  } : {
+    greeting: `Hi ${greetingName},`,
+    badge: "Quote Request",
+    overview: "Job Overview",
+    area: "Neighborhood / Area",
+    facility: "Facility Type",
+    size: "Estimated Size",
+    frequency: "Schedule / Frequency",
+    window: "Service Window",
+    start: "Target Start",
+    dutiesHeading: "Scope of Work & Duties",
+    requirementsHeading: "Requirements",
+    notesHeading: "Additional Notes",
+    replyHeading: "How to Submit Your Quote",
+    privacyFootnote: "Exact street address is shared once we shortlist contractors for a walkthrough."
+  };
+  const overviewRows = [
+    [labels.area, locationDisplay],
+    [labels.facility, facilityType],
+    ...scope.estimatedSqft ? [[labels.size, scope.estimatedSqft]] : [],
+    [labels.frequency, frequency],
+    [labels.window, serviceWindow],
+    ...targetStartDate ? [[labels.start, targetStartDate]] : []
+  ];
+  const overviewHtml = overviewRows.map(
+    ([k, v]) => `
+            <tr>
+                <td style="padding: 6px 12px 6px 0; color: #64748b; font-size: 13px; white-space: nowrap; vertical-align: top;">${escapeHtml4(k)}</td>
+                <td style="padding: 6px 0; color: #0f172a; font-size: 14px; font-weight: 600; vertical-align: top;">${escapeHtml4(v)}</td>
+            </tr>`
+  ).join("");
+  const dutiesHtml = duties.length ? `
+        <div style="margin: 22px 0;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; color: #0f172a; font-weight: 700;">${escapeHtml4(labels.dutiesHeading)}</h3>
+            <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.65;">
+                ${duties.map((d) => `<li style="margin-bottom: 6px;">${escapeHtml4(d)}</li>`).join("")}
+            </ul>
+        </div>` : "";
+  const requirementsHtml = requirements.length ? `
+        <div style="margin: 20px 0;">
+            <h3 style="margin: 0 0 8px; font-size: 15px; color: #0f172a; font-weight: 700;">${escapeHtml4(labels.requirementsHeading)}</h3>
+            <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.6;">
+                ${requirements.map((r) => `<li style="margin-bottom: 5px;">${escapeHtml4(r)}</li>`).join("")}
+            </ul>
+        </div>` : "";
+  const notesHtml = additionalNotes ? `
+        <div style="margin: 20px 0; padding: 14px 16px; background: #f8fafc; border-left: 3px solid #94a3b8; border-radius: 4px;">
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; margin-bottom: 4px;">${escapeHtml4(labels.notesHeading)}</div>
+            <p style="margin: 0; font-size: 14px; color: #334155; line-height: 1.6; white-space: pre-line;">${escapeHtml4(additionalNotes)}</p>
+        </div>` : "";
+  const html = `
+<div style="max-width: 600px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; line-height: 1.6;">
+    <div style="margin-bottom: 16px;">
+        <span style="display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px;">
+            ${escapeHtml4(labels.badge)}
+        </span>
+        <h2 style="margin: 10px 0 0; font-size: 20px; color: #0f172a; line-height: 1.3;">${escapeHtml4(title)}</h2>
+    </div>
+
+    <p style="margin: 0 0 14px; font-size: 15px; color: #1e293b;">${labels.greeting}</p>
+    <p style="margin: 0 0 20px; font-size: 15px; color: #334155; white-space: pre-line;">${escapeHtml4(intro)}</p>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin: 20px 0;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0369a1; margin-bottom: 10px;">
+            ${escapeHtml4(labels.overview)}
+        </div>
+        <table style="width: 100%; border-collapse: collapse;">
+            ${overviewHtml}
+        </table>
+    </div>
+
+    ${dutiesHtml}
+    ${requirementsHtml}
+    ${notesHtml}
+
+    <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 16px 20px; margin: 24px 0 8px;">
+        <div style="font-size: 14px; font-weight: 700; color: #0369a1; margin-bottom: 6px;">
+            ${escapeHtml4(labels.replyHeading)}
+        </div>
+        <p style="margin: 0 0 8px; font-size: 14px; color: #0f172a; white-space: pre-line;">${escapeHtml4(closingNote)}</p>
+        <p style="margin: 0; font-size: 12px; color: #64748b;">${escapeHtml4(labels.privacyFootnote)}</p>
+    </div>
+</div>`;
+  return { subject, html };
+}
+var sendContractorRfqBlast = (0, import_https45.onCall)({
+  secrets: ["RESEND_API_KEY"],
+  cors: DASHBOARD_CORS,
+  timeoutSeconds: 180,
+  memory: "512MiB"
+}, async (request) => {
+  if (!request.auth) {
+    throw new import_https45.HttpsError("unauthenticated", "Authentication required.");
+  }
+  const rawPrompt = String(request.data?.rawPrompt || "").trim();
+  const scope = sanitizeScope(request.data?.scope);
+  const emailEn = sanitizeEmailCopy(request.data?.emailEn, scope);
+  const translateSpanish = Boolean(request.data?.translateSpanish);
+  const emailEs = translateSpanish ? sanitizeSpanishBundle(request.data?.emailEs, scope) : null;
+  const replyTo = String(request.data?.replyTo || "chris@xiri.ai").trim() || "chris@xiri.ai";
+  const workOrderId = String(request.data?.workOrderId || "").trim() || void 0;
+  const rawRecipients = Array.isArray(request.data?.recipients) ? request.data.recipients : [];
+  if (rawRecipients.length === 0) {
+    throw new import_https45.HttpsError("invalid-argument", "Select at least one contractor before sending.");
+  }
+  if (rawRecipients.length > 150) {
+    throw new import_https45.HttpsError("invalid-argument", "Maximum 150 contractors per quote blast.");
+  }
+  const rfqRef = db.collection("contractor_rfqs").doc();
+  const rfqId = rfqRef.id;
+  await rfqRef.set({
+    rawPrompt,
+    scope,
+    emailEn,
+    emailEs: emailEs || null,
+    translateSpanish,
+    replyTo,
+    workOrderId: workOrderId || null,
+    status: "sending",
+    recipientCount: rawRecipients.length,
+    sentCount: 0,
+    deliveredCount: 0,
+    openedCount: 0,
+    failedCount: 0,
+    suppressedCount: 0,
+    recipients: [],
+    createdBy: request.auth.uid,
+    createdByEmail: request.auth.token?.email || "",
+    createdAt: admin35.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin35.firestore.FieldValue.serverTimestamp()
+  });
+  const recipientResults = [];
+  let sentCount = 0;
+  let suppressedCount = 0;
+  let failedCount = 0;
+  const seenVendorIds = /* @__PURE__ */ new Set();
+  const uniqueRecipients = rawRecipients.filter((r) => {
+    if (!r?.vendorId || seenVendorIds.has(r.vendorId)) return false;
+    seenVendorIds.add(r.vendorId);
+    return true;
+  });
+  for (const item of uniqueRecipients) {
+    try {
+      const vendorSnap = await db.collection("vendors").doc(item.vendorId).get();
+      if (!vendorSnap.exists) {
+        failedCount++;
+        recipientResults.push({
+          vendorId: item.vendorId,
+          businessName: "Unknown Vendor",
+          email: "",
+          language: "en",
+          vendorStatus: "unknown",
+          matchTier: item.matchTier || "other",
+          matchScore: item.matchScore || 0,
+          matchedCapabilities: item.matchedCapabilities || [],
+          locationMatchReason: item.locationMatchReason || "",
+          deliveryStatus: "failed",
+          errorMessage: "Vendor document not found"
+        });
+        continue;
+      }
+      const v = vendorSnap.data() || {};
+      const businessName = v.businessName || v.companyName || "Contractor";
+      const contactName = v.contactName || "";
+      const contactFirstName = contactName.trim().split(/\s+/)[0] || "";
+      const email = String(v.email || "").trim();
+      const vendorStatus = String(v.status || "pending_review");
+      const vendorLang = item.language === "es" || !item.language && v.preferredLanguage === "es" ? "es" : "en";
+      const useLanguage = translateSpanish && vendorLang === "es" && emailEs ? "es" : "en";
+      const isBlockedStatus = SUPPRESSED_VENDOR_STATUSES.has(vendorStatus.toLowerCase().trim());
+      const isSuppressed = !email || isBlockedStatus || Boolean(v.unsubscribed) || await isEmailSuppressed(email);
+      if (isSuppressed) {
+        suppressedCount++;
+        recipientResults.push({
+          vendorId: item.vendorId,
+          businessName,
+          contactName,
+          email,
+          language: useLanguage,
+          vendorStatus,
+          matchTier: item.matchTier || "other",
+          matchScore: item.matchScore || 0,
+          matchedCapabilities: item.matchedCapabilities || [],
+          locationMatchReason: item.locationMatchReason || "",
+          deliveryStatus: "suppressed",
+          errorMessage: !email ? "No email address on file" : isBlockedStatus ? `Excluded status (${vendorStatus})` : "Suppressed / unsubscribed email"
+        });
+        continue;
+      }
+      const { subject, html } = buildContractorRfqHtml({
+        contactFirstName,
+        scope,
+        emailEn,
+        emailEs,
+        language: useLanguage
+      });
+      const sendRes = await sendEmail(
+        email,
+        subject,
+        html,
+        void 0,
+        "XIRI Facility Solutions <onboarding@xiri.ai>",
+        item.vendorId,
+        "contractor_rfq",
+        "vendor",
+        {
+          entityId: item.vendorId,
+          entityType: "vendor",
+          templateId: "contractor_rfq",
+          replyTo,
+          extraTags: [
+            { name: "rfqId", value: rfqId },
+            { name: "lang", value: useLanguage }
+          ]
+        }
+      );
+      if (sendRes.success) {
+        sentCount++;
+        const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+        recipientResults.push({
+          vendorId: item.vendorId,
+          businessName,
+          contactName,
+          email,
+          language: useLanguage,
+          vendorStatus,
+          matchTier: item.matchTier || "other",
+          matchScore: item.matchScore || 0,
+          matchedCapabilities: item.matchedCapabilities || [],
+          locationMatchReason: item.locationMatchReason || "",
+          deliveryStatus: "sent",
+          resendId: sendRes.resendId || "",
+          sentAt: nowIso
+        });
+        await db.collection("vendor_activities").add({
+          vendorId: item.vendorId,
+          type: "EMAIL_SENT",
+          description: `Quote request sent: ${scope.title} (${scope.neighborhood})`,
+          createdAt: admin35.firestore.FieldValue.serverTimestamp(),
+          metadata: {
+            templateId: "contractor_rfq",
+            rfqId,
+            language: useLanguage,
+            subject,
+            to: email,
+            replyTo,
+            resendId: sendRes.resendId || null
+          }
+        });
+      } else {
+        failedCount++;
+        recipientResults.push({
+          vendorId: item.vendorId,
+          businessName,
+          contactName,
+          email,
+          language: useLanguage,
+          vendorStatus,
+          matchTier: item.matchTier || "other",
+          matchScore: item.matchScore || 0,
+          matchedCapabilities: item.matchedCapabilities || [],
+          locationMatchReason: item.locationMatchReason || "",
+          deliveryStatus: "failed",
+          errorMessage: "Resend rejected or blocked send"
+        });
+        await db.collection("vendor_activities").add({
+          vendorId: item.vendorId,
+          type: "EMAIL_FAILED",
+          description: `Failed to send quote request: ${scope.title}`,
+          createdAt: admin35.firestore.FieldValue.serverTimestamp(),
+          metadata: {
+            templateId: "contractor_rfq",
+            rfqId,
+            subject,
+            to: email
+          }
+        });
+      }
+    } catch (err2) {
+      logger56.error(`sendContractorRfqBlast failed for vendor ${item.vendorId}:`, err2);
+      failedCount++;
+      recipientResults.push({
+        vendorId: item.vendorId,
+        businessName: "Contractor",
+        email: "",
+        language: "en",
+        vendorStatus: "unknown",
+        matchTier: item.matchTier || "other",
+        matchScore: item.matchScore || 0,
+        matchedCapabilities: item.matchedCapabilities || [],
+        locationMatchReason: item.locationMatchReason || "",
+        deliveryStatus: "failed",
+        errorMessage: err2?.message || "Unexpected error"
+      });
+    }
+  }
+  await rfqRef.update({
+    status: "sent",
+    recipientCount: recipientResults.length,
+    sentCount,
+    failedCount,
+    suppressedCount,
+    recipients: recipientResults,
+    sentAt: admin35.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin35.firestore.FieldValue.serverTimestamp()
+  });
+  return {
+    rfqId,
+    sentCount,
+    suppressedCount,
+    failedCount,
+    recipients: recipientResults
+  };
 });
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
@@ -85038,6 +87989,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   addVendorProspectsToCrm,
   adminCreateUser,
   adminUpdateAuthUser,
+  approveEmailDraft,
   askAI,
   autoCategorizeProspects,
   backfillEngagement,
@@ -85060,6 +88012,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   deleteFacebookPost,
   deployApprovedNudges,
   disconnectGsc,
+  dismissEmailDraft,
   downgradeSubscription,
   enrichFromWebsite,
   exchangeGbpToken,
@@ -85068,6 +88021,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   expandLocation,
   extractBidData,
   generateAISequence,
+  generateContractorRfq,
   generateLeads,
   generateMonthlyInvoices,
   generateMorningReports,
@@ -85089,8 +88043,11 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   getPseoRunStatus,
   getTidyCalBookings,
   getVendorProspectingConfig,
+  googleChatSdrApproval,
   handleUnsubscribe,
+  ignoreEmailSender,
   inboundReplyWebhook,
+  listSuppressedVendorEmails,
   onAuditFailed,
   onAuditSubmitted,
   onAwaitingOnboarding,
@@ -85128,6 +88085,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   rebuildCrmCompanyRows,
   rebuildCrmContactRows,
   refreshContactReviewQueue,
+  regenerateEmailDraft,
   regeneratePostCaption,
   regeneratePostImage,
   regenerateProspectingConfig,
@@ -85143,6 +88101,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   searchPlaces,
   seedInHouseSequence,
   sendBookingConfirmation,
+  sendContractorRfqBlast,
   sendOnboardingInvite,
   sendPreviewEmail,
   sendQuoteEmail,
@@ -85156,6 +88115,7 @@ var triggerDailyEngagementDigest = (0, import_https44.onCall)({
   submitRfpLead,
   testGscConnection,
   testSendEmail,
+  translateContractorRfq,
   triageLeadEngagement,
   triggerAbAutoOptimizer,
   triggerClarityReport,

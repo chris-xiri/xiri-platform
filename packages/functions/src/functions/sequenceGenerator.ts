@@ -4,10 +4,9 @@
  * The system prompt is stored in Firestore `prompts/sequence_generator`.
  */
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { getPrompt } from "../utils/promptUtils";
-import { resolveGeminiModel } from "../utils/gemini";
+import { getPromptWithModel } from "../utils/promptUtils";
+import { generateGeminiText } from "../utils/gemini";
 
 const FALLBACK_SYSTEM_PROMPT = `You are an expert B2B email copywriter for XIRI Facility Solutions, a commercial cleaning and facility management platform based in New York.
 
@@ -87,7 +86,10 @@ export const generateAISequence = onCall({
     const category = data.category || "lead";
 
     // Get the system prompt from Firestore (with hardcoded fallback)
-    const systemPrompt = await getPrompt("sequence_generator", FALLBACK_SYSTEM_PROMPT);
+    const { content: systemPrompt, model: promptModel } = await getPromptWithModel(
+        "sequence_generator",
+        FALLBACK_SYSTEM_PROMPT
+    );
 
     const userPrompt = `Generate a ${numSteps}-step email sequence for the following segment:
 
@@ -99,21 +101,13 @@ Number of steps: ${numSteps}
 Space the emails out naturally (e.g., Day 0, Day 3, Day 7, Day 14, etc.).`;
 
     try {
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-        const model = genAI.getGenerativeModel({
-            model: resolveGeminiModel("gemini-3.1-pro-preview"),
-            generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.8,
-            },
+        const { text: responseText } = await generateGeminiText({
+            task: "reasoning",
+            preferredModel: promptModel,
+            prompt: [{ text: systemPrompt }, { text: userPrompt }],
+            responseMimeType: "application/json",
+            logContext: "sequenceGenerator",
         });
-
-        const result = await model.generateContent([
-            { text: systemPrompt },
-            { text: userPrompt },
-        ]);
-
-        const responseText = result.response.text();
 
         // Parse the JSON response
         let parsed: GeneratedSequence;

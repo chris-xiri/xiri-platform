@@ -14,9 +14,8 @@
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions/v2';
 import { defineSecret } from 'firebase-functions/params';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { db } from '../utils/firebase';
-import { resolveGeminiModel } from '../utils/gemini';
+import { generateGeminiText } from '../utils/gemini';
 
 const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 
@@ -58,12 +57,14 @@ export const onExperienceUpdated = onDocumentUpdated({
     logger.info(`[ExperienceSummary] ${vendorId} — generating AI summary (${newRaw.length} chars)`);
 
     try {
-        const genAI = new GoogleGenerativeAI(GEMINI_API_KEY.value());
-        const model = genAI.getGenerativeModel({ model: resolveGeminiModel('gemini-2.5-flash') });
-
         const prompt = SUMMARY_PROMPT.replace('{RAW_TEXT}', newRaw);
-        const result = await model.generateContent(prompt);
-        const summary = result.response.text().trim();
+        const { text } = await generateGeminiText({
+            apiKey: GEMINI_API_KEY.value(),
+            task: 'fast',
+            prompt,
+            logContext: `onExperienceUpdated:${vendorId}`,
+        });
+        const summary = text.trim();
 
         if (!summary) {
             logger.warn(`[ExperienceSummary] ${vendorId} — Gemini returned empty summary.`);

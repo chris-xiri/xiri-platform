@@ -1,5 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import { admin, db } from "../utils/firebase";
 import { Vendor, RecruitmentAnalysisResult } from "../utils/types";
 import { parseAddress } from "../utils/emailUtils";
@@ -10,11 +9,6 @@ function normalizeUrl(url: string): string {
     if (!url) return '';
     return url.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '').trim();
 }
-
-// Initialize Gemini
-const API_KEY = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
 
 export const analyzeVendorLeads = async (rawVendors: any[], jobQuery: string, hasActiveContract: boolean = false, previewOnly: boolean = false): Promise<RecruitmentAnalysisResult> => {
     console.log("!!! RECRUITER AGENT UPDATED - V4 (Robust Dedup + Blacklist) !!!");
@@ -186,9 +180,12 @@ export const analyzeVendorLeads = async (rawVendors: any[], jobQuery: string, ha
             .replace(/\{\{threshold\}\}/g, threshold.toString())
             .replace(/\{\{vendorList\}\}/g, vendorList);
 
-        const result = await model.generateContent(prompt);
-        const response = result.response;
-        const text = response.text();
+        const { text } = await generateGeminiText({
+            task: 'fast',
+            preferredModel: template?.model,
+            prompt,
+            logContext: 'recruiter',
+        });
         console.log("Gemini Raw Response:", text); // Debug log
 
         // Naive JSON clean up

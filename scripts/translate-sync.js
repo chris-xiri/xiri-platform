@@ -22,10 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-
-// Initialize Gemini (requires GEMINI_API_KEY in environment)
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const { generateGeminiText, getGeminiModelChain } = require('./lib/gemini');
 
 const TRANSLATIONS_FILE = path.join(__dirname, '../apps/public-site/app/onboarding/[vendorId]/translations.ts');
 const REVIEW_FILE = path.join(__dirname, '../.translations-review.md');
@@ -54,20 +51,12 @@ Translation:`;
 
 async function translateText(text) {
     try {
-        const model = genAI.getGenerativeModel({
-            model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
-            generationConfig: {
-                temperature: 0.3, // Lower temperature for more consistent translations
-                maxOutputTokens: 500,
-            }
-        });
-
         const prompt = TRANSLATION_PROMPT.replace('{text}', text);
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const translation = response.text().trim();
-
-        return translation;
+        const { text: translated } = await generateGeminiText({
+            task: 'fast',
+            prompt,
+        });
+        return translated.trim();
     } catch (error) {
         console.error('Translation error:', error.message);
         return null;
@@ -136,7 +125,7 @@ async function syncTranslations() {
     // Create review file
     let reviewContent = '# Translation Review\n\n';
     reviewContent += `Generated: ${new Date().toISOString()}\n`;
-    reviewContent += `Model: Google Gemini 1.5 Flash\n\n`;
+    reviewContent += `Model: ${getGeminiModelChain({ task: 'fast' }).join(' -> ')}\n\n`;
     reviewContent += '## AI-Generated Translations\n\n';
     reviewContent += 'Please review these translations before deploying:\n\n';
 

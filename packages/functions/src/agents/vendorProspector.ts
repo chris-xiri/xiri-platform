@@ -24,8 +24,7 @@ import { scrapeWebsite, searchWebForEmail } from '../utils/websiteScraper';
 import { runEnrichmentWaterfall } from '../utils/enrichmentProviders';
 import { enrichFromFacebook } from '../utils/facebookEnricher';
 import type { EnrichedProspect, EmailSource, ProspectContact } from '@xiri/shared';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { resolveGeminiModel } from '../utils/gemini';
+import { generateGeminiText } from '../utils/gemini';
 
 // ── Reuse validation logic from lead prospector ──────────────────────
 
@@ -166,13 +165,13 @@ Search evidence:
 `.trim();
 
     try {
-        const genAI = new GoogleGenerativeAI(params.geminiApiKey);
-        const model = genAI.getGenerativeModel({
-            model: resolveGeminiModel('gemini-2.5-flash'),
-            generationConfig: { temperature: 0, maxOutputTokens: 180 },
+        const { text: raw } = await generateGeminiText({
+            apiKey: params.geminiApiKey,
+            task: 'fast',
+            prompt,
+            responseMimeType: 'application/json',
+            logContext: 'vendorProspectorGuard',
         });
-        const result = await model.generateContent(prompt);
-        const raw = result.response.text();
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         if (!jsonMatch) return { accept: false, confidence: 0, reason: 'non_json_response' };
         const parsed = JSON.parse(jsonMatch[0]) as { accept?: boolean; confidence?: number; reason?: string };

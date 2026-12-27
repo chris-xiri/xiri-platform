@@ -1,7 +1,6 @@
 import { onCall } from "firebase-functions/v2/https";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 
 interface ParseCalculatorPromptRequest {
     prompt: string;
@@ -184,8 +183,6 @@ export const parseCalculatorPrompt = onCall({
         return { parsed: {} as ParsedCalculatorPrompt };
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-
     const extractionPrompt = `
 Extract structured fields from this janitorial bid text and return ONLY valid JSON.
 
@@ -215,30 +212,18 @@ Input:
 ${prompt}
 `.trim();
 
-    const modelsToTry = [
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-2.5-flash",
-    ];
-
-    for (const modelName of modelsToTry) {
-        try {
-            const model = genAI.getGenerativeModel({
-                model: resolveGeminiModel(modelName),
-                generationConfig: {
-                    temperature: 0,
-                    maxOutputTokens: 420,
-                    topP: 0.8,
-                },
-            });
-
-            const result = await model.generateContent(extractionPrompt);
-            const text = result.response.text();
-            const parsed = sanitizeParsedOutput(safeJsonParse(text));
-            return { parsed };
-        } catch (error: any) {
-            console.error(`[parseCalculatorPrompt] ${modelName} failed:`, error?.message || error);
-        }
+    try {
+        const { text } = await generateGeminiText({
+            apiKey,
+            task: "fast",
+            prompt: extractionPrompt,
+            responseMimeType: "application/json",
+            logContext: "parseCalculatorPrompt",
+        });
+        const parsed = sanitizeParsedOutput(safeJsonParse(text));
+        return { parsed };
+    } catch (error: any) {
+        console.error("[parseCalculatorPrompt] All free-tier models failed:", error?.message || error);
     }
 
     return { parsed: {} as ParsedCalculatorPrompt };

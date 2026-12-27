@@ -30,6 +30,7 @@ import { db, admin } from "../utils/firebase";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { LEADS_CHAT_WEBHOOK } from "../utils/leadChatWebhook";
 import { isUsBusinessHoliday } from "../utils/scheduleUtils";
+import { generateGeminiText } from "../utils/gemini";
 
 const TIMEZONE = "America/New_York";
 const DEFAULT_TARGET_CTR = 0.04;   // 4.0% unique CTR target
@@ -253,29 +254,21 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
   }
 }`;
 
-    const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.65,
-                    maxOutputTokens: 2048,
-                    responseMimeType: "application/json",
-                },
-            }),
-        }
-    );
-
-    if (!response.ok) {
-        logger.error(`[AbAutoOptimizer] Gemini HTTP ${response.status} for ${params.templateId}`);
+    let rawText: string;
+    try {
+        const res = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            responseMimeType: "application/json",
+            maxOutputTokens: 4096,
+            logContext: `abAutoOptimizer:${params.templateId}`,
+        });
+        rawText = res.text;
+    } catch (err: any) {
+        logger.error(`[AbAutoOptimizer] Gemini failed for ${params.templateId}: ${err?.message || err}`);
         return null;
     }
-
-    const result: any = await response.json();
-    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) return null;
 
     const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();

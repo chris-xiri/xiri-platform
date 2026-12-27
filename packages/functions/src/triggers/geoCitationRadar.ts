@@ -15,10 +15,9 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "../utils/firebase";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiRest, generateGeminiText } from "../utils/gemini";
 import {
     aiSeoChatWebhookSecret,
     googleChatWebhookSecret,
@@ -128,27 +127,18 @@ function analyzeResponse(engine: GeoEngineName, text: string, urls: string[]): E
 
 async function probeGemini(prompt: string, apiKey: string): Promise<EngineProbeResult> {
     try {
-        const model = resolveGeminiModel("flash");
-        const resp = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [{ role: "user", parts: [{ text: `${prompt}\nProvide a concise, practical answer and cite the specific company websites or guides you recommend.` }] }],
-                    tools: [{ google_search: {} }],
-                }),
-                signal: AbortSignal.timeout(25000),
-            }
-        );
+        const { data, text } = await generateGeminiRest({
+            apiKey,
+            task: "fast",
+            body: {
+                contents: [{ role: "user", parts: [{ text: `${prompt}\nProvide a concise, practical answer and cite the specific company websites or guides you recommend.` }] }],
+                tools: [{ google_search: {} }],
+            },
+            timeoutMs: 25000,
+            logContext: "geoCitationRadar:probe",
+        });
 
-        if (!resp.ok) {
-            return { engine: "gemini", ok: false, error: `HTTP ${resp.status}: ${(await resp.text()).slice(0, 180)}`, mentionedBrand: false, citedXiriUrls: [], citedDomains: [], competitorDomains: [], answerExcerpt: "" };
-        }
-
-        const data = await resp.json();
         const candidate = data.candidates?.[0];
-        const text = (candidate?.content?.parts || []).map((p: any) => p.text || "").join("\n");
         const chunks = candidate?.groundingMetadata?.groundingChunks || [];
         const urls: string[] = [];
         for (const ch of chunks) {
@@ -258,9 +248,10 @@ async function generateGeoPatchBriefs(
 ): Promise<Array<{ targetPath: string; prompt: string; answerBlock: string; action: string }>> {
     if (!geminiKey || gaps.length === 0) return [];
     try {
-        const genAI = new GoogleGenerativeAI(geminiKey);
-        const model = genAI.getGenerativeModel({ model: resolveGeminiModel("flash") });
-        const resp = await model.generateContent(`You are a GEO (Generative Engine Optimization) strategist for XIRI Facility Solutions (xiri.ai, serving Nassau, Suffolk & Queens NY).
+        const { text } = await generateGeminiText({
+            apiKey: geminiKey,
+            task: "reasoning",
+            prompt: `You are a GEO (Generative Engine Optimization) strategist for XIRI Facility Solutions (xiri.ai, serving Nassau, Suffolk & Queens NY).
 
 The following high-intent buyer queries currently cite competitors instead of xiri.ai:
 ${gaps.slice(0, 5).map((g, i) => `${i + 1}. Query: "${g.prompt}" | Target XIRI page: ${g.targetPath} | Competitors cited: ${g.competitors.join(", ") || "none"}`).join("\n")}
@@ -270,8 +261,11 @@ For each gap, produce a Princeton-GEO-optimized recommendation:
 - One concise structural action (e.g., "Add comparison table + FAQPage item + last-updated badge").
 
 Return ONLY valid JSON array (no markdown fences):
-[{"targetPath":"...","prompt":"...","answerBlock":"...","action":"..."}]`);
-        const raw = resp.response.text().replace(/```json|```/gi, "").trim();
+[{"targetPath":"...","prompt":"...","answerBlock":"...","action":"..."}]`,
+            responseMimeType: "application/json",
+            logContext: "geoCitationRadar:briefs",
+        });
+        const raw = text.replace(/```json|```/gi, "").trim();
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
     } catch (err: any) {

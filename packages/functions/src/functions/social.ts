@@ -1,8 +1,8 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { db } from "../utils/firebase";
-import { getPrompt } from "../utils/promptUtils";
+import { getPromptWithModel } from "../utils/promptUtils";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import { publishPost, publishReel, searchFacebookPlaces, schedulePost, getRecentPosts, getPageInsights, deletePost } from "../utils/facebookApi";
 import { generateSocialContent } from "../triggers/socialContentGenerator";
 
@@ -405,11 +405,6 @@ export const regeneratePostCaption = onCall({
 
     console.log(`[RegenCaption] Regenerating caption for post ${postId} with feedback: "${feedback || "none"}"`);
 
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const API_KEY = process.env.GEMINI_API_KEY || "";
-    const genAI = new GoogleGenerativeAI(API_KEY);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
     const FALLBACK = `You are the social media manager for XIRI Facility Solutions. You previously generated this Facebook post for {{audience}}:
 
 --- CURRENT POST ---
@@ -431,14 +426,19 @@ CRITICAL FORMATTING RULES:
 
 Respond with ONLY the post text. No introductions.`;
 
-    const prompt = await getPrompt('social_caption_regenerator', FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel('social_caption_regenerator', FALLBACK, {
         audience,
         currentPost: post.message,
         feedback: feedback || 'Generate a different version',
     });
 
-    const result = await model.generateContent(prompt);
-    const newCaption = result.response.text().trim();
+    const { text } = await generateGeminiText({
+        task: "fast",
+        preferredModel: promptModel,
+        prompt,
+        logContext: "regenCaption",
+    });
+    const newCaption = text.trim();
 
     if (!newCaption) {
         throw new HttpsError("internal", "Caption generation returned empty");

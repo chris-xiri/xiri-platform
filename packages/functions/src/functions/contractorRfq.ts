@@ -1,11 +1,10 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Resend } from "resend";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { db } from "../utils/firebase";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import { sendEmail } from "../utils/emailUtils";
 import { isEmailSuppressed } from "../utils/suppressionUtils";
 import {
@@ -173,12 +172,6 @@ export const generateContractorRfq = onCall({
         throw new HttpsError("failed-precondition", "GEMINI_API_KEY is not configured.");
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-        model: resolveGeminiModel("gemini-2.5-flash"),
-        generationConfig: { responseMimeType: "application/json" },
-    });
-
     const prompt = `
 You are an experienced commercial facility operations manager at XIRI Facility Solutions drafting a clean Request for Quote (RFQ) to email vetted subcontractors.
 
@@ -240,8 +233,13 @@ ${description}
 `.trim();
 
     try {
-        const result = await model.generateContent(prompt);
-        const rawText = result.response.text();
+        const { text: rawText } = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "contractorRfq:generate",
+        });
         const parsed = safeJsonParse<{
             scope?: Partial<ContractorRfqJobScope>;
             emailEn?: Partial<ContractorRfqEmailCopy>;
@@ -278,12 +276,6 @@ export const translateContractorRfq = onCall({
     if (!apiKey) {
         throw new HttpsError("failed-precondition", "GEMINI_API_KEY is not configured.");
     }
-
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-        model: resolveGeminiModel("gemini-2.5-flash"),
-        generationConfig: { responseMimeType: "application/json" },
-    });
 
     const prompt = `
 Translate this commercial facility contractor quote request from English into natural, professional US Spanish (suitable for cleaning & trades contractors in NY/NJ).
@@ -323,8 +315,14 @@ ${JSON.stringify({
 `.trim();
 
     try {
-        const result = await model.generateContent(prompt);
-        const parsed = safeJsonParse<Partial<ContractorRfqSpanishBundle>>(result.response.text(), {});
+        const { text: rawText } = await generateGeminiText({
+            apiKey,
+            task: "fast",
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "contractorRfq:translate",
+        });
+        const parsed = safeJsonParse<Partial<ContractorRfqSpanishBundle>>(rawText, {});
         const emailEs = sanitizeSpanishBundle(parsed, scope);
         if (!emailEs) {
             throw new Error("Could not parse Spanish translation.");

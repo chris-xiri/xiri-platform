@@ -10,10 +10,9 @@
  */
 
 import * as logger from "firebase-functions/logger";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "./firebase";
-import { resolveGeminiModel } from "./gemini";
-import { getPrompt, DEFAULT_SDR_REPLY_WRITER_PROMPT, cleanBusinessName } from "./promptUtils";
+import { generateGeminiText } from "./gemini";
+import { getPromptWithModel, DEFAULT_SDR_REPLY_WRITER_PROMPT, cleanBusinessName } from "./promptUtils";
 import { sendEmail } from "./emailUtils";
 import { LEADS_CHAT_WEBHOOK } from "./leadChatWebhook";
 
@@ -239,35 +238,37 @@ export async function generateReplyDraft(params: {
         ? (/^re:/i.test(params.originalSubject.trim()) ? params.originalSubject.trim() : `Re: ${params.originalSubject.trim()}`)
         : `Re: ${cleanBiz}`;
 
-    // Stay on gemini-2.5-flash by default for free-tier friendliness; optional Pro override via env var
-    const requestedModel =
+    const task =
         process.env.SDR_USE_PRO_FOR_PRICING === "true" && params.triage.intent === "question_pricing"
-            ? "gemini-2.5-pro"
-            : "gemini-2.5-flash";
-    const modelUsed = resolveGeminiModel(requestedModel);
+            ? "reasoning"
+            : "fast";
 
     try {
-        const genAI = new GoogleGenerativeAI(params.geminiApiKey);
-        const model = genAI.getGenerativeModel({
-            model: modelUsed,
-            generationConfig: { responseMimeType: "application/json", temperature: 0.35 },
-        });
+        const { content: prompt, model: promptModel } = await getPromptWithModel(
+            "sdr_reply_writer",
+            DEFAULT_SDR_REPLY_WRITER_PROMPT,
+            {
+                businessName: cleanBiz,
+                contactName: params.contactName || "there",
+                contactTitle: params.contactTitle || "Office Manager",
+                leadEmail: params.leadEmail,
+                originalSubject: params.originalSubject || "(no subject)",
+                triageIntent: params.triage.intent,
+                triageSummary: params.triage.summary,
+                inboundContent: params.inboundContent.slice(0, 2500),
+                crmContext: params.crmBriefText,
+                revisionInstructions: params.revisionInstructions || "None — initial draft.",
+            }
+        );
 
-        const prompt = await getPrompt("sdr_reply_writer", DEFAULT_SDR_REPLY_WRITER_PROMPT, {
-            businessName: cleanBiz,
-            contactName: params.contactName || "there",
-            contactTitle: params.contactTitle || "Office Manager",
-            leadEmail: params.leadEmail,
-            originalSubject: params.originalSubject || "(no subject)",
-            triageIntent: params.triage.intent,
-            triageSummary: params.triage.summary,
-            inboundContent: params.inboundContent.slice(0, 2500),
-            crmContext: params.crmBriefText,
-            revisionInstructions: params.revisionInstructions || "None — initial draft.",
+        const { text: raw, model: modelUsed } = await generateGeminiText({
+            apiKey: params.geminiApiKey,
+            task,
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "sdrReplyPipeline",
         });
-
-        const result = await model.generateContent(prompt);
-        const raw = result.response.text();
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
 

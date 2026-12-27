@@ -19,9 +19,8 @@
  */
 
 import * as cheerio from 'cheerio';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { getPrompt } from './promptUtils';
-import { resolveGeminiModel } from './gemini';
+import { getPromptWithModel } from './promptUtils';
+import { generateGeminiText } from './gemini';
 
 // ── Types ───────────────────────────────────────────────────────────
 
@@ -330,9 +329,6 @@ async function extractWithAI(
     geminiApiKey: string,
 ): Promise<Partial<FacebookPageData>> {
     try {
-        const genAI = new GoogleGenerativeAI(geminiApiKey);
-        const model = genAI.getGenerativeModel({ model: resolveGeminiModel('gemini-2.5-flash') });
-
         // Limit input to save tokens
         const truncated = pageText.substring(0, 12_000);
 
@@ -359,12 +355,18 @@ Return ONLY a valid JSON object with these fields (use null if not found):
 Facebook page content:
 {{pageText}}`;
 
-        const prompt = await getPrompt('facebook_page_extractor', FALLBACK, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('facebook_page_extractor', FALLBACK, {
             pageText: truncated,
         });
 
-        const result = await model.generateContent(prompt);
-        const response = result.response.text();
+        const { text: response } = await generateGeminiText({
+            apiKey: geminiApiKey,
+            task: 'fast',
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: 'application/json',
+            logContext: 'facebookEnricher',
+        });
 
         // Parse JSON from response
         const jsonMatch = response.match(/\{[\s\S]*\}/);

@@ -7,27 +7,43 @@ import { db } from './firebase';
 import * as logger from 'firebase-functions/logger';
 import { cleanBusinessName as sharedCleanBusinessName } from '@xiri/shared';
 
+export interface PromptWithModel {
+    content: string;
+    model?: string;
+}
+
+export async function getPromptWithModel(
+    promptId: string,
+    fallback: string,
+    variables?: Record<string, string>
+): Promise<PromptWithModel> {
+    try {
+        const doc = await db.collection('prompts').doc(promptId).get();
+        if (!doc.exists) {
+            logger.warn(`[getPrompt] Prompt "${promptId}" not found in Firestore, using fallback.`);
+            return { content: applyVariables(fallback, variables) };
+        }
+        const data = doc.data();
+        const model = typeof data?.model === 'string' && data.model.trim() ? data.model.trim() : undefined;
+        const content = data?.content;
+        if (!content) {
+            logger.warn(`[getPrompt] Prompt "${promptId}" has no content field, using fallback.`);
+            return { content: applyVariables(fallback, variables), model };
+        }
+        return { content: applyVariables(content, variables), model };
+    } catch (err) {
+        logger.error(`[getPrompt] Error fetching prompt "${promptId}":`, err);
+        return { content: applyVariables(fallback, variables) };
+    }
+}
+
 export async function getPrompt(
     promptId: string,
     fallback: string,
     variables?: Record<string, string>
 ): Promise<string> {
-    try {
-        const doc = await db.collection('prompts').doc(promptId).get();
-        if (!doc.exists) {
-            logger.warn(`[getPrompt] Prompt "${promptId}" not found in Firestore, using fallback.`);
-            return applyVariables(fallback, variables);
-        }
-        const content = doc.data()?.content;
-        if (!content) {
-            logger.warn(`[getPrompt] Prompt "${promptId}" has no content field, using fallback.`);
-            return applyVariables(fallback, variables);
-        }
-        return applyVariables(content, variables);
-    } catch (err) {
-        logger.error(`[getPrompt] Error fetching prompt "${promptId}":`, err);
-        return applyVariables(fallback, variables);
-    }
+    const { content } = await getPromptWithModel(promptId, fallback, variables);
+    return content;
 }
 
 function applyVariables(content: string, variables?: Record<string, string>): string {
@@ -236,25 +252,28 @@ export async function generateOutreachDraft(params: {
 
     if (apiKey) {
         try {
-            const { GoogleGenerativeAI } = await import('@google/generative-ai');
-            const { resolveGeminiModel } = await import('./gemini');
-            const genAI = new GoogleGenerativeAI(apiKey);
-            const model = genAI.getGenerativeModel({
-                model: resolveGeminiModel('gemini-2.5-flash'),
-                generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
-            });
+            const { generateGeminiText } = await import('./gemini');
+            const { content: prompt, model: promptModel } = await getPromptWithModel(
+                'sdr_copywriter',
+                DEFAULT_SDR_COPYWRITER_PROMPT,
+                {
+                    cleanBizName: cleanBiz,
+                    contactName: greetingName,
+                    contactTitle: params.contactTitle || 'Office Manager',
+                    city,
+                    clinicType: clinicTypeLabel,
+                    keyObservation: params.keyObservation || `private ${clinicTypeLabel} in ${city}`,
+                }
+            );
 
-            const prompt = await getPrompt('sdr_copywriter', DEFAULT_SDR_COPYWRITER_PROMPT, {
-                cleanBizName: cleanBiz,
-                contactName: greetingName,
-                contactTitle: params.contactTitle || 'Office Manager',
-                city,
-                clinicType: clinicTypeLabel,
-                keyObservation: params.keyObservation || `private ${clinicTypeLabel} in ${city}`,
+            const { text: rawText } = await generateGeminiText({
+                apiKey,
+                task: 'fast',
+                preferredModel: promptModel,
+                prompt,
+                responseMimeType: 'application/json',
+                logContext: 'generateOutreachDraft',
             });
-
-            const result = await model.generateContent(prompt);
-            const rawText = result.response.text();
             const jsonMatch = rawText.match(/\{[\s\S]*\}/);
             if (jsonMatch) {
                 const parsed = JSON.parse(jsonMatch[0]);

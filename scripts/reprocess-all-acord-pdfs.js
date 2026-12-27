@@ -1,5 +1,4 @@
 const admin = require('firebase-admin');
-const { GoogleGenerativeAI } = require("@google/generative-ai");
 const https = require('https');
 
 const fs = require('fs');
@@ -22,10 +21,9 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-// Initialize Gemini (Defaults to gemini-3.5-flash / gemini-2.5-flash for lowest cost)
-const API_KEY = process.env.GEMINI_API_KEY || "AIzaSyAemuNQsnnDPtBNc19ONDVr8OEKIO_SVSo";
-const genAI = new GoogleGenerativeAI(API_KEY);
-const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+// Initialize Gemini via dynamic free-tier reasoning chain (overrides via GEMINI_MODEL / GEMINI_MODEL_REASONING)
+const { generateGeminiText, getGeminiModelChain } = require('./lib/gemini');
+const API_KEY = process.env.GEMINI_API_KEY;
 
 function downloadFileAsBuffer(url) {
     return new Promise((resolve, reject) => {
@@ -73,7 +71,8 @@ Return JSON strictly adhering to this schema:
 `;
 
 async function reprocessAllAcordPdfs() {
-    console.log(`🚀 Reprocessing ALL vendor ACORD 25 PDFs using model: [${MODEL_NAME}]...`);
+    const chain = getGeminiModelChain({ task: 'reasoning' });
+    console.log(`🚀 Reprocessing ALL vendor ACORD 25 PDFs using free-tier chain: [${chain.join(' -> ')}]...`);
 
     const snapshot = await db.collection('vendors').get();
     if (snapshot.empty) {
@@ -84,8 +83,6 @@ async function reprocessAllAcordPdfs() {
     let processedCount = 0;
     let successCount = 0;
     let errorCount = 0;
-
-    const model = genAI.getGenerativeModel({ model: MODEL_NAME });
 
     for (const doc of snapshot.docs) {
         const vendorData = doc.data();
@@ -116,13 +113,16 @@ async function reprocessAllAcordPdfs() {
                 }
             };
 
-            const result = await model.generateContent([
-                SYSTEM_PROMPT,
-                imagePart,
-                `Verify this ACORD 25 for vendor: "${vendorName}".`
-            ]);
-
-            const rawText = result.response.text();
+            const { text: rawText } = await generateGeminiText({
+                apiKey: API_KEY,
+                task: 'reasoning',
+                prompt: [
+                    SYSTEM_PROMPT,
+                    imagePart,
+                    `Verify this ACORD 25 for vendor: "${vendorName}".`
+                ],
+                responseMimeType: 'application/json',
+            });
             const jsonText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
             const extracted = JSON.parse(jsonText);
 

@@ -7,9 +7,8 @@
  * Phase 1: Recommendations posted to Google Chat (no auto-commit).
  */
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { logger } from "firebase-functions/v2";
-import { resolveGeminiModel } from "./gemini";
+import { generateGeminiText } from "./gemini";
 import type { ClarityMetrics, ClarityPageMetric } from "./clarityUtils";
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -201,9 +200,6 @@ export async function analyzeWithAI(
     currentMetrics: ClarityMetrics,
     geminiApiKey: string
 ): Promise<AIAnalysisResult> {
-    const genAI = new GoogleGenerativeAI(geminiApiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
     // Build context about pages with friction
     const pageContext = currentMetrics.topPages
         .slice(0, 8)
@@ -237,12 +233,13 @@ ${pageContext}
 Classify each spike and provide actionable recommendations.`;
 
     try {
-        const result = await model.generateContent([
-            { text: ANALYSIS_PROMPT },
-            { text: userPrompt },
-        ]);
-
-        const responseText = result.response.text();
+        const { text: responseText } = await generateGeminiText({
+            apiKey: geminiApiKey,
+            task: "fast",
+            prompt: [{ text: ANALYSIS_PROMPT }, { text: userPrompt }],
+            responseMimeType: "application/json",
+            logContext: "clarityAIAgent",
+        });
 
         // Extract JSON from response (handle markdown code blocks)
         const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/) ||

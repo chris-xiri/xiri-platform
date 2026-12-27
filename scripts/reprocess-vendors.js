@@ -1,5 +1,5 @@
 const admin = require('firebase-admin');
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { generateGeminiText } = require('./lib/gemini');
 
 // Initialize Firebase
 if (!admin.apps.length) {
@@ -9,11 +9,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-// Initialize Gemini
-const API_KEY = process.env.GEMINI_API_KEY || "AIzaSyCSmKaZsBUm4SIrxouk3tAmhHZUY0jClUw";
-const genAI = new GoogleGenerativeAI(API_KEY);
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-const model = genAI.getGenerativeModel({ model: MODEL });
+const API_KEY = process.env.GEMINI_API_KEY;
 
 async function reprocessVendors() {
     console.log("🔄 Starting Vendor Location Reprocessing...");
@@ -69,9 +65,13 @@ async function reprocessVendors() {
         `;
 
         try {
-            const result = await model.generateContent(prompt);
-            const response = result.response;
-            const text = response.text().replace(/```json/g, '').replace(/```/g, '').trim();
+            const { text: raw } = await generateGeminiText({
+                apiKey: API_KEY,
+                task: 'fast',
+                prompt,
+                responseMimeType: 'application/json',
+            });
+            const text = raw.replace(/```json/g, '').replace(/```/g, '').trim();
             const parsedData = JSON.parse(text);
 
             const firestoreBatch = db.batch();

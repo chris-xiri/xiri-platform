@@ -1,9 +1,8 @@
 import * as cheerio from 'cheerio';
 import * as http from 'http';
 import * as https from 'https';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { getPrompt, DEFAULT_SDR_PROFILER_PROMPT, DEFAULT_SDR_COPYWRITER_PROMPT } from './promptUtils';
-import { resolveGeminiModel } from './gemini';
+import { getPromptWithModel, DEFAULT_SDR_PROFILER_PROMPT, DEFAULT_SDR_COPYWRITER_PROMPT } from './promptUtils';
+import { generateGeminiText } from './gemini';
 import type { ClinicDossier } from '@xiri/shared';
 
 export interface DecisionMakerCandidate {
@@ -877,23 +876,26 @@ async function extractWithAI(
 ): Promise<Partial<ScrapedData>> {
     if (!geminiApiKey?.trim()) return {};
     try {
-        const genAI = new GoogleGenerativeAI(geminiApiKey);
-        const model = genAI.getGenerativeModel({ model: resolveGeminiModel('gemini-2.5-flash') });
-
         // Strip scripts/styles/svgs BEFORE converting HTML to plain text so WordPress CSS/JS
         // never crowds out /meet-the-team/ staff bios and Office Manager names.
         const visibleHtml = stripNonVisibleContent(html).replace(/<svg[\s\S]*?<\/svg>/gi, ' ');
         const text = visibleHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 18000);
 
-        const prompt = await getPrompt('sdr_profiler', DEFAULT_SDR_PROFILER_PROMPT, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('sdr_profiler', DEFAULT_SDR_PROFILER_PROMPT, {
             businessName: metadata?.businessName || '',
             address: metadata?.address || '',
             website: metadata?.website || '',
             websiteText: text,
         });
 
-        const result = await model.generateContent(prompt);
-        const response = result.response.text();
+        const { text: response } = await generateGeminiText({
+            apiKey: geminiApiKey,
+            task: 'fast',
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: 'application/json',
+            logContext: 'websiteScraper:extract',
+        });
 
         const jsonMatch = response.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
@@ -969,13 +971,7 @@ export async function generateOutreachDraft(params: {
     geminiApiKey: string;
 }): Promise<{ subject: string; body: string } | undefined> {
     try {
-        const genAI = new GoogleGenerativeAI(params.geminiApiKey);
-        const model = genAI.getGenerativeModel({
-            model: resolveGeminiModel('gemini-2.5-flash'),
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
-        });
-
-        const prompt = await getPrompt('sdr_copywriter', DEFAULT_SDR_COPYWRITER_PROMPT, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('sdr_copywriter', DEFAULT_SDR_COPYWRITER_PROMPT, {
             cleanBizName: params.cleanBizName,
             contactName: params.contactName || 'there',
             contactTitle: params.contactTitle || 'Office Manager',
@@ -984,8 +980,14 @@ export async function generateOutreachDraft(params: {
             keyObservation: params.keyObservation || 'private practice focused on patient care and clinical hygiene',
         });
 
-        const result = await model.generateContent(prompt);
-        const rawText = result.response.text();
+        const { text: rawText } = await generateGeminiText({
+            apiKey: params.geminiApiKey,
+            task: 'fast',
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: 'application/json',
+            logContext: 'websiteScraper:draft',
+        });
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
             const parsed = JSON.parse(jsonMatch[0]);

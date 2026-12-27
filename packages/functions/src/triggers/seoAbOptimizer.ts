@@ -20,11 +20,10 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "../utils/firebase";
 import { DASHBOARD_CORS } from "../utils/cors";
 import { getValidAccessToken } from "../functions/pseoAuth";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import { isLegacyRedirectedPath, targetSlugToPath, validateSeoMetadataChange } from "../pseo/config";
 import {
     aiSeoChatWebhookSecret,
@@ -257,9 +256,6 @@ async function generateSerpChallenger(params: {
         return null;
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("flash") });
-
     const hookBlock = params.winningHooks.length > 0
         ? `\n## Proven High-CTR/CTOR Buyer Hooks from XIRI's Email & SERP Tests\n${params.winningHooks.map((h) => `- ${h}`).join("\n")}\n`
         : "";
@@ -291,8 +287,14 @@ Return ONLY valid JSON (no markdown fences):
 }`;
 
     try {
-        const res = await model.generateContent(prompt);
-        const text = res.response.text().replace(/```json|```/gi, "").trim();
+        const { text: raw } = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "seoAbOptimizer",
+        });
+        const text = raw.replace(/```json|```/gi, "").trim();
         const parsed = JSON.parse(text);
         if (!parsed.title || !parsed.description) return null;
         return {

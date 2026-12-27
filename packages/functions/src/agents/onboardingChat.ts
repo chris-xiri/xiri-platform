@@ -1,18 +1,13 @@
 
 import * as admin from 'firebase-admin';
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Vendor } from '../utils/types';
-import { getPrompt } from '../utils/promptUtils';
-import { resolveGeminiModel } from '../utils/gemini';
+import { getPromptWithModel } from '../utils/promptUtils';
+import { generateGeminiText } from '../utils/gemini';
 
 if (!admin.apps.length) {
     admin.initializeApp();
 }
 const db = admin.firestore();
-
-const API_KEY = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
 
 /**
  * Main entry point for the Web Chat Agent.
@@ -122,14 +117,19 @@ async function classifyResponse(text: string, instructions: string): Promise<str
     
     Return ONLY the classification label (e.g., YES, NO, YES_CORRECT_ENTITY).`;
 
-    const prompt = await getPrompt('onboarding_classifier', FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel('onboarding_classifier', FALLBACK, {
         userMessage: text,
         classificationInstruction: instructions,
     });
 
     try {
-        const result = await model.generateContent(prompt);
-        return result.response.text().trim().toUpperCase();
+        const { text: reply } = await generateGeminiText({
+            task: 'fast',
+            preferredModel: promptModel,
+            prompt,
+            logContext: 'onboardingChat',
+        });
+        return reply.trim().toUpperCase();
     } catch (e) {
         console.error("AI Classification failed", e);
         return "NO"; // Conservative default

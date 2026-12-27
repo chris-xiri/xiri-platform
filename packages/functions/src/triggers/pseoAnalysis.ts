@@ -18,8 +18,7 @@ import * as logger from "firebase-functions/logger";
 import { db } from "../utils/firebase";
 import { getValidAccessToken } from "../functions/pseoAuth";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import type {
     NudgeSegment, NudgeScope, NudgePriority, HeuristicRuleId,
     NudgeDataPoints, PseoNudge, PseoBatch, PseoEngineConfig,
@@ -919,9 +918,6 @@ async function generateCopySuggestion(
         return `[GEMINI_API_KEY not configured — manual suggestion needed for ${nudge.targetField}]`;
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
     const audienceContext = segment === "leads"
         ? "facility managers, office managers, and property managers evaluating commercial cleaning partners. They are B2B decision-makers who prioritize compliance documentation, verified quality, and operational reliability over price."
         : "independent janitorial contractors and cleaning company owners seeking commercial cleaning contracts and subcontracting opportunities in the Long Island/NYC market.";
@@ -1094,8 +1090,13 @@ STRICT RULES:
 - Output ONLY the final copy text. No quotes, no labels, no explanation.`;
 
     try {
-        const result = await model.generateContent(prompt);
-        const text = result.response?.text()?.trim() || "";
+        const { text: raw } = await generateGeminiText({
+            apiKey,
+            task: "reasoning",
+            prompt,
+            logContext: `pseoAnalysis:${nudge.targetSlug}`,
+        });
+        const text = raw.trim();
         // Strip any quotes the model might add
         return text.replace(/^["']|["']$/g, "").trim();
     } catch (err: any) {

@@ -20,11 +20,10 @@
 import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as crypto from "crypto";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "../utils/firebase";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
-import { getPrompt, DEFAULT_SDR_INTENT_TRIAGE_PROMPT } from "../utils/promptUtils";
+import { generateGeminiText } from "../utils/gemini";
+import { getPromptWithModel, DEFAULT_SDR_INTENT_TRIAGE_PROMPT } from "../utils/promptUtils";
 import { cancelLeadTasks, cancelLeadScheduledEmails } from "../utils/queueUtils";
 import { addToResendSuppression } from "../utils/suppressionUtils";
 import {
@@ -325,43 +324,36 @@ export async function classifyProspectIntent(params: {
     inboundContent: string;
     geminiApiKey: string;
 }): Promise<IntentTriageResult> {
-    const prompt = await getPrompt("sdr_intent_triage", DEFAULT_SDR_INTENT_TRIAGE_PROMPT, {
-        businessName: params.businessName,
-        contactName: params.contactName || "Contact",
-        contactTitle: params.contactTitle || "Office Manager",
-        leadEmail: params.leadEmail,
-        inboundContent: params.inboundContent,
-    });
+    try {
+        const { content: prompt, model: promptModel } = await getPromptWithModel("sdr_intent_triage", DEFAULT_SDR_INTENT_TRIAGE_PROMPT, {
+            businessName: params.businessName,
+            contactName: params.contactName || "Contact",
+            contactTitle: params.contactTitle || "Office Manager",
+            leadEmail: params.leadEmail,
+            inboundContent: params.inboundContent,
+        });
 
-    const genAI = new GoogleGenerativeAI(params.geminiApiKey);
-    const modelsToTry = [
-        resolveGeminiModel("gemini-2.5-flash-lite"),
-        resolveGeminiModel("gemini-2.5-flash"),
-    ];
+        const { text: raw, model: modelUsed } = await generateGeminiText({
+            apiKey: params.geminiApiKey,
+            task: "fast",
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: "application/json",
+            logContext: "radarIntentWebhook",
+        });
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
 
-    for (const modelName of modelsToTry) {
-        try {
-            const model = genAI.getGenerativeModel({
-                model: modelName,
-                generationConfig: { responseMimeType: "application/json", temperature: 0.15 },
-            });
-
-            const result = await model.generateContent(prompt);
-            const raw = result.response.text();
-            const jsonMatch = raw.match(/\{[\s\S]*\}/);
-            const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
-
-            return {
-                intent: parsed.intent || "ambiguous",
-                isHotLead: Boolean(parsed.isHotLead),
-                confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.8,
-                summary: parsed.summary || "Inbound prospect interaction recorded",
-                action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip"),
-                modelUsed: modelName,
-            };
-        } catch (err: any) {
-            logger.warn(`[IntentTriage] Model ${modelName} failed:`, err?.message || err);
-        }
+        return {
+            intent: parsed.intent || "ambiguous",
+            isHotLead: Boolean(parsed.isHotLead),
+            confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.8,
+            summary: parsed.summary || "Inbound prospect interaction recorded",
+            action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip"),
+            modelUsed,
+        };
+    } catch (err: any) {
+        logger.warn("[IntentTriage] All free-tier models failed:", err?.message || err);
     }
 
     return {

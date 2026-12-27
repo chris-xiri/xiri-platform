@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 /**
- * Location Enrichment Pipeline (v2)
- * 
+ * Location Enrichment Pipeline (v3)
+ *
  * Phase 1: Scrapes Wikipedia for verifiable facts about each town
- * Phase 2: Feeds scraped facts to Gemini Flash via Vertex AI (grounded, restricted to sources)
- * 
+ * Phase 2: Feeds scraped facts to Google's free-tier Gemini API (grounded, restricted to sources)
+ *
  * Prerequisites:
- *   gcloud auth login
- *   gcloud config set project xiri-facility-solutions
- * 
+ *   GEMINI_API_KEY in root .env.local or shell environment
+ *
  * Usage:
  *   node scripts/enrich-locations.js
- *   
+ *
  *   Optional flags:
  *     --dry-run         Print output without writing to seo-data.json
  *     --only=slug       Only enrich a single location (e.g. --only=garden-city-ny)
@@ -20,26 +19,27 @@
 
 const fs = require('fs');
 const path = require('path');
+const { generateGeminiText } = require('./lib/gemini');
 
-const { execSync } = require('child_process');
+// Load root .env.local if GEMINI_API_KEY is not already set in the shell
+if (!process.env.GEMINI_API_KEY) {
+    const envPath = path.join(__dirname, '..', '.env.local');
+    if (fs.existsSync(envPath)) {
+        for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+            const match = line.match(/^\s*GEMINI_API_KEY\s*=\s*(.+?)\s*$/);
+            if (match) {
+                process.env.GEMINI_API_KEY = match[1].replace(/^["']|["']$/g, '');
+                break;
+            }
+        }
+    }
+}
 
 // ─── Config ───
-const GCP_PROJECT = process.env.GCP_PROJECT || 'xiri-facility-solutions';
-const GCP_REGION = process.env.GCP_REGION || 'us-central1';
 const SEO_PATH = path.join(__dirname, '..', 'apps', 'public-site', 'data', 'seo-data.json');
 const DRY_RUN = process.argv.includes('--dry-run');
 const ONLY = process.argv.find(a => a.startsWith('--only='))?.split('=')[1];
 const SKIP_ENRICHED = process.argv.includes('--skip-enriched');
-
-// Get access token from gcloud
-function getAccessToken() {
-    try {
-        return execSync('gcloud auth print-access-token', { encoding: 'utf8' }).trim();
-    } catch (e) {
-        console.error('❌ Could not get gcloud access token. Run: gcloud auth login');
-        process.exit(1);
-    }
-}
 
 // ─── Step 1: Scrape Wikipedia for Real Facts ───
 
@@ -119,35 +119,13 @@ Return ONLY a JSON object (no markdown, no code fences, no explanation) with the
   ]
 }`;
 
-    const accessToken = getAccessToken();
-    const url = `https://${GCP_REGION}-aiplatform.googleapis.com/v1/projects/${GCP_PROJECT}/locations/${GCP_REGION}/publishers/google/models/gemini-2.5-flash:generateContent`;
-
     try {
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.2,
-                    topP: 0.8,
-                    maxOutputTokens: 2000,
-                },
-            }),
+        const { text: rawText } = await generateGeminiText({
+            task: 'reasoning',
+            prompt,
+            responseMimeType: 'application/json',
+            maxOutputTokens: 4096,
         });
-
-        const data = await res.json();
-
-        if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
-            const errMsg = data.error?.message || 'Unknown error';
-            console.error(`  ⚠️  Gemini error for ${townName}: ${errMsg}`);
-            return null;
-        }
-
-        const rawText = data.candidates[0].content.parts[0].text;
 
         // Extract JSON from response (handle markdown code blocks)
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);

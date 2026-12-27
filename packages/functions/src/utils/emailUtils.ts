@@ -1,14 +1,12 @@
 import * as admin from "firebase-admin";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Resend } from 'resend';
-import { getPrompt } from './promptUtils';
-import { resolveGeminiModel } from './gemini';
+import { getPromptWithModel } from './promptUtils';
+import { generateGeminiText } from './gemini';
 import { getFacilityPhrases, cleanBusinessName } from '@xiri/shared';
 export { cleanBusinessName };
 import { isEmailSuppressed } from './suppressionUtils';
 
 const db = admin.firestore();
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 function getResendClient(): Resend {
     return new Resend(process.env.RESEND_API_KEY || "re_dummy_key");
@@ -79,8 +77,6 @@ export async function generatePersonalizedEmail(
         const template = await getTemplate(templateId);
         if (!template) return null;
 
-        const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
         const FALLBACK = `You are a professional email writer for XIRI Facility Solutions.
 
 Take this email template and personalize it while maintaining the core message:
@@ -101,17 +97,18 @@ SUBJECT: [subject line]
 BODY:
 [email body]`;
 
-        const prompt = await getPrompt('email_personalizer', FALLBACK, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('email_personalizer', FALLBACK, {
             templateSubject: template.subject,
             templateBody: template.content,
             variablesList: Object.entries(variables).map(([key, val]) => `- ${key}: ${val}`).join('\n'),
         });
 
-        const result = await model.generateContent({
-            contents: [{ role: "user", parts: [{ text: prompt }] }]
+        const { text: response } = await generateGeminiText({
+            task: 'fast',
+            preferredModel: promptModel,
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            logContext: `emailUtils:${templateId}`,
         });
-
-        const response = result.response.text();
         const subjectMatch = response.match(/SUBJECT:\s*(.+)/);
         const bodyMatch = response.match(/BODY:\s*([\s\S]+)/);
 

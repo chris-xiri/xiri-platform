@@ -6,13 +6,23 @@ import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     Loader2, Bot, Save, X, ChevronDown, ChevronUp, Check,
     AlertTriangle, Cpu, FileText, Globe, Mail, Sparkles, MessageSquare, Settings2
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import {
+    GEMINI_MODEL_UI_OPTIONS,
+    isActiveFreeGeminiModel,
+} from "@xiri-facility-solutions/shared";
 
 interface Prompt {
     id: string;
@@ -112,7 +122,11 @@ export default function AIAgentsPage() {
         } else {
             setExpandedId(prompt.id);
             setEditContent(prompt.content);
-            setEditModel(prompt.model || "gemini-3.5-flash");
+            setEditModel(
+                prompt.model && isActiveFreeGeminiModel(prompt.model)
+                    ? prompt.model
+                    : "auto"
+            );
         }
     };
 
@@ -209,9 +223,14 @@ export default function AIAgentsPage() {
                                                         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                                                             <Bot className="w-4 h-4 text-muted-foreground shrink-0" />
                                                             {prompt.name}
-                                                            {prompt.model && (
-                                                                <Badge variant="secondary" className="text-[10px] font-mono">
-                                                                    {prompt.model}
+                                                            <Badge variant="secondary" className="text-[10px] font-mono">
+                                                                {prompt.model && isActiveFreeGeminiModel(prompt.model)
+                                                                    ? prompt.model
+                                                                    : "auto (free tier)"}
+                                                            </Badge>
+                                                            {prompt.model && prompt.model !== "auto" && !isActiveFreeGeminiModel(prompt.model) && (
+                                                                <Badge variant="outline" className="text-[10px] font-mono text-amber-600 dark:text-amber-400 border-amber-500/30">
+                                                                    legacy: {prompt.model}
                                                                 </Badge>
                                                             )}
                                                             {isSaved && (
@@ -248,13 +267,22 @@ export default function AIAgentsPage() {
                                                 <CardContent className="space-y-4 border-t pt-4">
                                                     {/* Model Selector */}
                                                     <div>
-                                                        <label className="text-sm font-medium mb-2 block">Model</label>
-                                                        <Input
-                                                            value={editModel}
-                                                            onChange={(e) => setEditModel(e.target.value)}
-                                                            placeholder="gemini-3.5-flash"
-                                                            className="font-mono text-sm max-w-xs"
-                                                        />
+                                                        <label className="text-sm font-medium mb-2 block">Model (Free Tier)</label>
+                                                        <Select value={editModel || "auto"} onValueChange={setEditModel}>
+                                                            <SelectTrigger className="font-mono text-sm max-w-md">
+                                                                <SelectValue placeholder="Select free-tier model" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {GEMINI_MODEL_UI_OPTIONS.map((opt) => (
+                                                                    <SelectItem key={opt.value} value={opt.value}>
+                                                                        {opt.label}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <p className="text-xs text-muted-foreground mt-1.5">
+                                                            {GEMINI_MODEL_UI_OPTIONS.find((o) => o.value === (editModel || "auto"))?.description}
+                                                        </p>
                                                     </div>
 
                                                     {/* Prompt Editor */}

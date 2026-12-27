@@ -1,6 +1,5 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { inferFacilityType, type FacilityType } from '@xiri/shared';
-import { resolveGeminiModel } from './gemini';
+import { generateGeminiText } from './gemini';
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -83,9 +82,6 @@ function shouldEscalateToLlm(scores: Array<{ facilityType: FacilityType; score: 
 }
 
 async function classifyWithGemini(text: string, businessName: string, searchQuery: string, geminiApiKey: string): Promise<FacilityType | undefined> {
-    const genAI = new GoogleGenerativeAI(geminiApiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel('gemini-2.5-flash') });
-
     const prompt = `Classify this business into one canonical facility type for commercial cleaning outreach.
 
 Allowed facility types only:
@@ -102,8 +98,13 @@ Search query: ${searchQuery}
 Website text:
 ${text.slice(0, 12000)}`;
 
-    const result = await model.generateContent(prompt);
-    const raw = result.response.text();
+    const { text: raw } = await generateGeminiText({
+        apiKey: geminiApiKey,
+        task: 'fast',
+        prompt,
+        responseMimeType: 'application/json',
+        logContext: 'facilityClassifier',
+    });
     const jsonMatch = raw.match(/\{[\s\S]*\}/);
     if (!jsonMatch) return undefined;
     const parsed = JSON.parse(jsonMatch[0]) as { facilityType?: string };

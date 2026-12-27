@@ -9,6 +9,7 @@ export * from "./taxRates";
 export * from "./pseo-types";
 export * from "./rfp-bid-analyzer";
 export * from "./contractor-rfq";
+export * from "./gemini-models";
 
 // --- SHARED DOMAIN TYPES ---
 

@@ -5,15 +5,12 @@
  */
 
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "../utils/firebase";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import { getRecentPosts } from "../utils/facebookApi";
 import { generatePostImage } from "../utils/imagenApi";
 import { generateReelVideo } from "../utils/veoApi";
-import { getPrompt } from "../utils/promptUtils";
-
-const API_KEY = process.env.GEMINI_API_KEY || "";
+import { getPromptWithModel, type PromptWithModel } from "../utils/promptUtils";
 
 interface SocialConfig {
     platform: string;
@@ -44,7 +41,7 @@ async function buildPrompt(
     recentPostSummaries: string[],
     audience: "client" | "contractor",
     campaignContext?: string
-): Promise<string> {
+): Promise<PromptWithModel> {
     const audienceContext = audience === "client"
         ? `## TARGET AUDIENCE: FACILITY CLIENTS (Medical Offices, Auto Dealerships, Commercial Buildings)
 This post should speak to building owners, office managers, or property managers who are frustrated with:
@@ -126,7 +123,7 @@ Generate 1 Facebook post for {{audienceLabel}}.
 120-200 words (shorter is better). No Markdown formatting.
 Respond with ONLY the post text, nothing else.`;
 
-    return getPrompt('social_post_generator', FALLBACK, {
+    return getPromptWithModel('social_post_generator', FALLBACK, {
         audienceContext,
         campaignContext: campaignContext ? `\n## ACTIVE RECRUITMENT CAMPAIGN\n${campaignContext}\n` : '',
         engagementSummary,
@@ -146,7 +143,7 @@ async function buildReelCaptionPrompt(
     audience: "client" | "contractor",
     location?: string,
     campaignContext?: string
-): Promise<string> {
+): Promise<PromptWithModel> {
     const audienceHook = audience === "client"
         ? `Hook angle: Speak to facility managers / building owners who are tired of managing 5+ vendors.
 Key points: one call, one invoice, nightly audits verify quality, medical-grade standards.
@@ -182,7 +179,7 @@ Line 4: 3-4 hashtags
 
 Respond with ONLY the caption text. No Markdown. Under 100 words.`;
 
-    return getPrompt('social_reel_caption', REEL_FALLBACK, {
+    return getPromptWithModel('social_reel_caption', REEL_FALLBACK, {
         audienceLabel: audience === 'client' ? 'FACILITY CLIENTS' : 'CONTRACTORS/VENDORS',
         audienceHook,
         locationNote,
@@ -385,8 +382,6 @@ export async function generateSocialContent(channel: string = "facebook_posts"):
     const activeCampaigns: any[] = activeCampaignsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
     // 6. Generate content for each missing slot
-    const genAI = new GoogleGenerativeAI(API_KEY);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
     const isReels = channel === "facebook_reels";
 
     let slotIndex = 0;
@@ -430,9 +425,14 @@ ${campaign.hookOverride ? `Specific messaging angle/hook to use: "${campaign.hoo
                 console.log(`[SocialGenerator] Generating ${audience} reel for ${scheduledFor.toISOString()}...`);
 
                 // 1. Generate reel caption via Gemini
-                const captionPrompt = await buildReelCaptionPrompt(config, audience, locationName, campaignContext);
-                const captionResult = await model.generateContent(captionPrompt);
-                const caption = captionResult.response.text().trim();
+                const { content: captionPrompt, model: captionPromptModel } = await buildReelCaptionPrompt(config, audience, locationName, campaignContext);
+                const { text: captionText } = await generateGeminiText({
+                    task: "fast",
+                    preferredModel: captionPromptModel,
+                    prompt: captionPrompt,
+                    logContext: "socialGenerator:reel",
+                });
+                const caption = captionText.trim();
 
                 if (!caption) {
                     console.error("[SocialGenerator] Gemini returned empty reel caption. Skipping.");
@@ -479,9 +479,14 @@ ${campaign.hookOverride ? `Specific messaging angle/hook to use: "${campaign.hoo
             } else {
                 // ── POSTS FLOW: Gemini post + Imagen image ──
                 console.log(`[SocialGenerator] Generating ${audience} draft for ${scheduledFor.toISOString()}...`);
-                const prompt = await buildPrompt(config, summary, themes, audience, campaignContext);
-                const result = await model.generateContent(prompt);
-                const generatedMessage = result.response.text().trim();
+                const { content: prompt, model: postPromptModel } = await buildPrompt(config, summary, themes, audience, campaignContext);
+                const { text: postText } = await generateGeminiText({
+                    task: "fast",
+                    preferredModel: postPromptModel,
+                    prompt,
+                    logContext: "socialGenerator:post",
+                });
+                const generatedMessage = postText.trim();
 
                 if (!generatedMessage) {
                     console.error("[SocialGenerator] Gemini returned empty response. Skipping slot.");

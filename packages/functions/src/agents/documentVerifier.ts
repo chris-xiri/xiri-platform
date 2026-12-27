@@ -1,10 +1,7 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as logger from "firebase-functions/logger";
 import * as https from "https";
-import { getPrompt } from "../utils/promptUtils";
-import { resolveGeminiModel } from "../utils/gemini";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+import { getPromptWithModel } from "../utils/promptUtils";
+import { generateGeminiText } from "../utils/gemini";
 
 // ─── Download file from URL as Buffer (native Node.js, no deps) ───
 function downloadFileAsBuffer(url: string): Promise<Buffer> {
@@ -61,8 +58,6 @@ export interface Acord25VerificationResult {
 
 // ─── Legacy: Simulated Document Verification ───
 export async function verifyDocument(docType: 'COI' | 'W9', vendorName: string, specialty: string): Promise<VerificationResult> {
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
     let simulatedOcrText = "";
 
     if (docType === 'COI') {
@@ -120,7 +115,7 @@ Verify compliance and extract key data. Return JSON:
             ? 'Must have General Liability > $1,000,000 and valid dates.'
             : 'Must be signed and have a TIN.';
 
-        const prompt = await getPrompt('document_verifier_legacy', FALLBACK, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('document_verifier_legacy', FALLBACK, {
             documentType: docType,
             vendorName,
             specialty,
@@ -128,10 +123,12 @@ Verify compliance and extract key data. Return JSON:
             ocrText: simulatedOcrText,
         });
 
-        const result = await model.generateContent({
-            contents: [{ role: "user", parts: [{ text: prompt }] }]
+        const { text: responseText } = await generateGeminiText({
+            task: 'reasoning',
+            preferredModel: promptModel,
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            logContext: 'verifyDocument',
         });
-        const responseText = result.response.text();
         const jsonMatch = responseText.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error("No JSON found in response");
 
@@ -257,8 +254,6 @@ export async function verifyAcord25(
         hasEntity: boolean;
     }
 ): Promise<Acord25VerificationResult> {
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("gemini-2.5-flash") });
-
     try {
         // 1. Download the PDF/image from Firebase Storage
         logger.info(`Downloading ACORD 25 from: ${fileUrl}`);
@@ -279,7 +274,7 @@ Today: {{todayDate}}
 
 Return ONLY the extracted JSON — do NOT make pass/fail judgments.`;
 
-        const prompt = await getPrompt('acord25_verifier', ACORD_FALLBACK, {
+        const { content: prompt, model: promptModel } = await getPromptWithModel('acord25_verifier', ACORD_FALLBACK, {
             vendorName,
             hasGL: attestations.hasGL ? 'YES' : 'NO',
             hasWC: attestations.hasWC ? 'YES' : 'NO',
@@ -289,7 +284,9 @@ Return ONLY the extracted JSON — do NOT make pass/fail judgments.`;
         });
 
         // 3. Send to Gemini with the file as inline data
-        const result = await model.generateContent({
+        const { text: responseText } = await generateGeminiText({
+            task: 'reasoning',
+            preferredModel: promptModel,
             contents: [{
                 role: "user",
                 parts: [
@@ -301,10 +298,9 @@ Return ONLY the extracted JSON — do NOT make pass/fail judgments.`;
                     },
                     { text: prompt }
                 ]
-            }]
+            }],
+            logContext: 'verifyAcord25',
         });
-
-        const responseText = result.response.text();
         logger.info(`Gemini ACORD 25 response length: ${responseText.length}`);
 
         // 4. Parse the AI extraction

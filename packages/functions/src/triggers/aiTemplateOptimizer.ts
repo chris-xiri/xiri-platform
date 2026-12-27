@@ -2,7 +2,8 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import { getPrompt } from "../utils/promptUtils";
+import { getPromptWithModel } from "../utils/promptUtils";
+import { generateGeminiText } from "../utils/gemini";
 
 if (!admin.apps.length) {
     admin.initializeApp();
@@ -181,7 +182,7 @@ ${config.mergeVars}
 ## Instructions
 Return improvements as JSON with analysis, suggestions[], and shortUrlTest. Return ONLY valid JSON, no markdown fences.`;
 
-    const prompt = await getPrompt('template_optimizer', FALLBACK, {
+    const { content: prompt, model: promptModel } = await getPromptWithModel('template_optimizer', FALLBACK, {
         templateName: template.name,
         templateId,
         templateCategory: category,
@@ -197,23 +198,15 @@ Return improvements as JSON with analysis, suggestions[], and shortUrlTest. Retu
     });
 
     try {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        temperature: 0.7,
-                        maxOutputTokens: 2000,
-                    },
-                }),
-            }
-        );
-
-        const result = await response.json();
-        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const { text } = await generateGeminiText({
+            apiKey,
+            task: 'reasoning',
+            preferredModel: promptModel,
+            prompt,
+            responseMimeType: 'application/json',
+            maxOutputTokens: 4096,
+            logContext: `templateOptimizer:${templateId}`,
+        });
 
         if (!text) {
             logger.error('No response from Gemini for template optimization');

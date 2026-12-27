@@ -24,10 +24,9 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "../utils/firebase";
 import { DASHBOARD_CORS } from "../utils/cors";
-import { resolveGeminiModel } from "../utils/gemini";
+import { generateGeminiText } from "../utils/gemini";
 import {
     aiSeoChatWebhookSecret,
     googleChatWebhookSecret,
@@ -144,9 +143,6 @@ export async function runOffsiteGeoContentGenerator(options?: {
     const now = new Date();
     const packetId = `offsite-${now.toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: resolveGeminiModel("flash") });
-
     const prompt = `You are Chris Leung, founder of XIRI Facility Solutions (https://xiri.ai), serving private dental offices, medical suites, and single-tenant commercial buildings in Nassau County, Suffolk County, and Queens, NY.
 
 Generate ONE complete weekly text-first Off-Site GEO Authority Packet (NO video scripts — text + canonical links only) designed to earn local SEO rankings and third-party AI citations across Google Business Profile, Facebook Page, LinkedIn / DentalTown / Reddit, and NY local press.
@@ -195,8 +191,14 @@ Return ONLY valid JSON (no markdown fences):
   }
 }`;
 
-    const res = await model.generateContent(prompt);
-    const raw = res.response.text().replace(/```json|```/gi, "").trim();
+    const { text: rawText } = await generateGeminiText({
+        apiKey,
+        task: "reasoning",
+        prompt,
+        responseMimeType: "application/json",
+        logContext: "offsiteGeoEngine",
+    });
+    const raw = rawText.replace(/```json|```/gi, "").trim();
     const parsed = JSON.parse(raw);
 
     const publishLog: Record<string, any> = {};
