@@ -27,6 +27,7 @@ import { getPromptWithModel, DEFAULT_SDR_INTENT_TRIAGE_PROMPT } from "../utils/p
 import { cancelLeadTasks, cancelLeadScheduledEmails } from "../utils/queueUtils";
 import { addToResendSuppression } from "../utils/suppressionUtils";
 import {
+    parseJsonObjectLoose,
     loadCrmContextBrief,
     generateReplyDraft,
     postDraftToLeadsChat,
@@ -308,13 +309,13 @@ async function matchSenderToCrm(senderEmail: string): Promise<{
         matched: false,
         companyId: null,
         contactId: null,
-        businessName: domain && !FREE_EMAIL_DOMAINS.has(domain) ? domain : senderEmail,
+        businessName: domain && !FREE_EMAIL_DOMAINS.has(domain) ? domain : "",
         contactName: "",
     };
 }
 
 /**
- * Agent 3 — Intent Triage Gatekeeper (`gemini-2.5-flash-lite` with `gemini-2.5-flash` fallback)
+ * Agent 3 — Intent Triage Gatekeeper (`gemini-2.5-flash-lite` → `gemini-2.5-flash` → `gemini-2.0-flash`)
  */
 export async function classifyProspectIntent(params: {
     businessName: string;
@@ -324,11 +325,12 @@ export async function classifyProspectIntent(params: {
     inboundContent: string;
     geminiApiKey: string;
 }): Promise<IntentTriageResult> {
+    let errReason = "AI triage unavailable";
     try {
         const { content: prompt, model: promptModel } = await getPromptWithModel("sdr_intent_triage", DEFAULT_SDR_INTENT_TRIAGE_PROMPT, {
-            businessName: params.businessName,
+            businessName: params.businessName || "Unknown / Unmatched Sender",
             contactName: params.contactName || "Contact",
-            contactTitle: params.contactTitle || "Office Manager",
+            contactTitle: params.contactTitle || "Contact",
             leadEmail: params.leadEmail,
             inboundContent: params.inboundContent,
         });
@@ -339,28 +341,31 @@ export async function classifyProspectIntent(params: {
             preferredModel: promptModel,
             prompt,
             responseMimeType: "application/json",
+            maxOutputTokens: 1024,
             logContext: "radarIntentWebhook",
         });
-        const jsonMatch = raw.match(/\{[\s\S]*\}/);
-        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
-
-        return {
-            intent: parsed.intent || "ambiguous",
-            isHotLead: Boolean(parsed.isHotLead),
-            confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.8,
-            summary: parsed.summary || "Inbound prospect interaction recorded",
-            action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip"),
-            modelUsed,
-        };
+        const parsed = parseJsonObjectLoose(raw);
+        if (parsed) {
+            return {
+                intent: parsed.intent || "ambiguous",
+                isHotLead: Boolean(parsed.isHotLead),
+                confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.8,
+                summary: parsed.summary || "Inbound email received.",
+                action: parsed.action || (parsed.isHotLead ? "hand_off_to_human" : "continue_drip"),
+                modelUsed,
+            };
+        }
+        errReason = `Unparseable JSON from ${modelUsed}`;
     } catch (err: any) {
-        logger.warn("[IntentTriage] All free-tier models failed:", err?.message || err);
+        errReason = String(err?.message || err || "AI triage error").slice(0, 180);
     }
 
+    logger.error(`[IntentTriage] All free-tier Gemini models failed — ${errReason}`);
     return {
         intent: "ambiguous",
         isHotLead: true,
         confidence: 0.5,
-        summary: "Prospect replied — human review recommended.",
+        summary: `Inbound email — AI triage error (${errReason.slice(0, 90)}).`,
         action: "hand_off_to_human",
         modelUsed: "fallback",
     };
@@ -443,7 +448,7 @@ export async function executeHumanHandoff(params: {
     }
 
     // 5. Load CRM context brief ($0 LLM cost) + run Agent 4 (Reply Writer)
-    const crmBrief = await loadCrmContextBrief(params.leadId, params.contactId || null);
+    const crmBrief = await loadCrmContextBrief(params.leadId, params.contactId || null, params.contactEmail || null);
     const recipientEmail = params.contactEmail || crmBrief.contact?.email || "";
 
     const generated = await generateReplyDraft({
@@ -648,6 +653,7 @@ export const inboundReplyWebhook = onRequest({
         }
 
         const contactName = crmMatch.contactName || email.senderDisplayName || "Contact";
+        const displayBusinessName = crmMatch.businessName || email.senderDisplayName || "Inbound Inquiry";
 
         // Log raw inbound reply in CRM timeline if matched
         if (crmMatch.companyId) {
@@ -668,9 +674,9 @@ export const inboundReplyWebhook = onRequest({
             });
         }
 
-        // Agent 3 (Triage Gatekeeper — gemini-2.5-flash-lite)
+        // Agent 3 (Triage Gatekeeper — gemini-2.5-flash-lite → 2.5-flash → 2.0-flash)
         const triage = await classifyProspectIntent({
-            businessName: crmMatch.businessName,
+            businessName: displayBusinessName,
             contactName,
             contactTitle: crmMatch.contactTitle,
             leadEmail: email.senderEmail,
@@ -690,7 +696,7 @@ export const inboundReplyWebhook = onRequest({
                 leadId: crmMatch.companyId,
                 contactId: crmMatch.contactId,
                 crmMatched: crmMatch.matched,
-                businessName: crmMatch.businessName,
+                businessName: displayBusinessName,
                 contactName,
                 contactTitle: crmMatch.contactTitle,
                 contactEmail: email.senderEmail,

@@ -107,39 +107,73 @@ function plainTextToReplyHtml(body: string): string {
     return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; color: #1e293b; font-size: 14px; line-height: 1.65;">${escaped}</div>`;
 }
 
+export function parseJsonObjectLoose(raw: string): Record<string, any> | null {
+    const trimmed = raw
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+    try {
+        return JSON.parse(trimmed);
+    } catch {
+        const match = trimmed.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        try {
+            return JSON.parse(match[0]);
+        } catch {
+            return null;
+        }
+    }
+}
+
 /**
  * 1. Deterministic CRM Context Loader ($0 LLM cost)
- * Pulls company dossier/status, contact engagement/clicks, recent activities, and quotes.
+ * Pulls company dossier/status, contact engagement/clicks, recent activities, quotes,
+ * AND referral_leads history when senderEmail matches a referral partner.
  */
 export async function loadCrmContextBrief(
     companyId: string | null,
     contactId: string | null,
+    senderEmail?: string | null,
 ): Promise<CrmContextBrief> {
-    if (!companyId) {
+    const normalizedEmail = (senderEmail || "").trim().toLowerCase();
+
+    const [companySnap, contactSnap, activitiesSnap, quotesSnap, referralsSnap] = await Promise.all([
+        companyId ? db.collection("companies").doc(companyId).get().catch(() => null) : Promise.resolve(null),
+        contactId ? db.collection("contacts").doc(contactId).get().catch(() => null) : Promise.resolve(null),
+        companyId ? db.collection("lead_activities").where("leadId", "==", companyId).limit(25).get().catch(() => null) : Promise.resolve(null),
+        companyId ? db.collection("quotes").where("leadId", "==", companyId).limit(5).get().catch(() => null) : Promise.resolve(null),
+        normalizedEmail ? db.collection("referral_leads").where("referrerEmail", "==", normalizedEmail).limit(5).get().catch(() => null) : Promise.resolve(null),
+    ]);
+
+    const company = companySnap?.exists ? companySnap.data()! : null;
+    const contact = contactSnap?.exists ? contactSnap.data()! : null;
+    const hasReferrals = Boolean(referralsSnap && !referralsSnap.empty);
+
+    if (!company && !contact && !hasReferrals) {
         return {
-            briefText: "No existing CRM record matched this sender yet (new/unmatched inbound inquiry).",
+            briefText: "No existing CRM record matched this sender yet (new/unmatched inbound email — determine context strictly from what they wrote).",
             shortSummary: "New / Unmatched Sender (not in CRM yet)",
             company: null,
             contact: null,
         };
     }
 
-    const [companySnap, contactSnap, activitiesSnap, quotesSnap] = await Promise.all([
-        db.collection("companies").doc(companyId).get().catch(() => null),
-        contactId ? db.collection("contacts").doc(contactId).get().catch(() => null) : Promise.resolve(null),
-        db.collection("lead_activities").where("leadId", "==", companyId).limit(25).get().catch(() => null),
-        db.collection("quotes").where("leadId", "==", companyId).limit(5).get().catch(() => null),
-    ]);
-
-    const company = companySnap?.exists ? companySnap.data()! : null;
-    const contact = contactSnap?.exists ? contactSnap.data()! : null;
-
     const lines: string[] = [];
     const summaryBits: string[] = [];
 
+    if (hasReferrals && referralsSnap) {
+        const refSummaries = referralsSnap.docs.map((d) => {
+            const r = d.data();
+            return `${r.buildingName || "building"} (${r.payoutStatus || r.status || "submitted"})`;
+        });
+        lines.push(`- Relationship: Existing XIRI Referral Partner (${referralsSnap.size} referral(s): ${refSummaries.join(", ")})`);
+        summaryBits.push(`Referral Partner (${referralsSnap.size})`);
+    }
+
     if (company) {
         const status = company.status || "unknown";
-        const facilityType = company.dossier?.clinicType || company.facilityType || "dental";
+        const facilityType = company.dossier?.clinicType || company.facilityType || "";
         const city = company.city || company.address || "";
         lines.push(`- Company: ${company.businessName || company.name || "Unknown"} (CRM Status: ${status})`);
         if (city) lines.push(`- Location: ${city}`);
@@ -213,7 +247,7 @@ export async function loadCrmContextBrief(
 }
 
 /**
- * 2. Agent 4 — CRM-Aware Reply Writer (gemini-2.5-flash)
+ * 2. Agent 4 — CRM-Aware Reply Writer (gemini-2.5-flash with multi-model fallback)
  */
 export async function generateReplyDraft(params: {
     businessName: string;
@@ -233,15 +267,16 @@ export async function generateReplyDraft(params: {
     suggestedNextStep: string;
     modelUsed: string;
 }> {
-    const cleanBiz = cleanBusinessName(params.businessName) || params.businessName;
+    const rawBiz = params.businessName && !params.businessName.includes("@") ? params.businessName : "";
+    const cleanBiz = rawBiz ? (cleanBusinessName(rawBiz) || rawBiz) : "Inbound Inquiry";
     const defaultSubject = params.originalSubject
         ? (/^re:/i.test(params.originalSubject.trim()) ? params.originalSubject.trim() : `Re: ${params.originalSubject.trim()}`)
         : `Re: ${cleanBiz}`;
 
-    const task =
-        process.env.SDR_USE_PRO_FOR_PRICING === "true" && params.triage.intent === "question_pricing"
-            ? "reasoning"
-            : "fast";
+    // Use free-tier `reasoning` chain (gemini-helium -> gemini-3.8-flash -> gemini-3.5-flash-lite)
+    // so replies accurately handle referrals, general commercial inquiries, and dental prospects
+    const task = "reasoning" as const;
+    let errReason = "AI writer unavailable";
 
     try {
         const { content: prompt, model: promptModel } = await getPromptWithModel(
@@ -250,7 +285,7 @@ export async function generateReplyDraft(params: {
             {
                 businessName: cleanBiz,
                 contactName: params.contactName || "there",
-                contactTitle: params.contactTitle || "Office Manager",
+                contactTitle: params.contactTitle || "Contact",
                 leadEmail: params.leadEmail,
                 originalSubject: params.originalSubject || "(no subject)",
                 triageIntent: params.triage.intent,
@@ -267,30 +302,37 @@ export async function generateReplyDraft(params: {
             preferredModel: promptModel,
             prompt,
             responseMimeType: "application/json",
+            maxOutputTokens: 2048,
             logContext: "sdrReplyPipeline",
         });
-        const jsonMatch = raw.match(/\{[\s\S]*\}/);
-        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        const parsed = parseJsonObjectLoose(raw);
 
-        if (parsed.body && typeof parsed.body === "string") {
+        if (parsed?.body && typeof parsed.body === "string") {
             return {
                 subject: (parsed.subject && String(parsed.subject).trim()) || defaultSubject,
                 body: parsed.body.trim(),
-                crmReasoning: String(parsed.crmReasoning || "Drafted using CRM profile and inbound context.").trim(),
+                crmReasoning: String(parsed.crmReasoning || "Drafted using email content and CRM context.").trim(),
                 suggestedNextStep: String(parsed.suggestedNextStep || "Review and approve reply.").trim(),
                 modelUsed,
             };
         }
+        errReason = `Unparseable JSON from ${modelUsed}`;
     } catch (err: any) {
-        logger.error("[ReplyWriter] Gemini generation error, using safe fallback draft:", err?.message || err);
+        errReason = String(err?.message || err || "AI writer error").slice(0, 180);
     }
 
-    const firstName = (params.contactName || "").trim().split(/\s+/)[0] || "there";
+    logger.error(`[ReplyWriter] All free-tier Gemini models failed — ${errReason}`);
+
+    // Clean, neutral fallback (never assumes dental chairs or pastes raw email addresses)
+    const firstName =
+        params.contactName && !params.contactName.includes("@") && params.contactName.toLowerCase() !== "contact"
+            ? params.contactName.trim().split(/\s+/)[0]
+            : "there";
     return {
         subject: defaultSubject,
-        body: `Hi ${firstName},\n\nThanks for getting back to me! I'd be happy to help with ${cleanBiz}.\n\nIf you'd like a quick flat-rate ballpark, just let me know your approximate chair count and how many nights a week you'd want cleaned — or feel free to grab a quick 15-minute virtual walkthrough here: https://xiri.ai/why-xiri#walkthrough`,
-        crmReasoning: "Fallback template used because AI writer returned an error.",
-        suggestedNextStep: "Edit draft to address their exact question before sending.",
+        body: `Hi ${firstName},\n\nThanks for getting back to me — happy to connect and talk through this in more detail.\n\nWhat's the best time for a quick 10–15 minute call this week?`,
+        crmReasoning: `Fallback draft used (AI error: ${errReason}).`,
+        suggestedNextStep: "Edit draft manually or click Regenerate once Gemini is available.",
         modelUsed: "fallback",
     };
 }
@@ -754,7 +796,7 @@ export async function regenerateDraft(params: {
         throw new Error("Cannot regenerate a draft that has already been sent.");
     }
 
-    const crmBrief = await loadCrmContextBrief(existing.companyId, existing.contactId);
+    const crmBrief = await loadCrmContextBrief(existing.companyId, existing.contactId, existing.recipientEmail);
     const generated = await generateReplyDraft({
         businessName: existing.businessName,
         contactName: existing.contactName,
@@ -864,6 +906,10 @@ export async function isKnownVendorEmail(
 
     if (!doc) return { isVendor: false };
     const data = doc.data();
+    // Referral partners are also synced into `vendors` with source='referral_partner' — do NOT auto-skip them!
+    if (data.source === "referral_partner" || Boolean(data.referralLeadId)) {
+        return { isVendor: false };
+    }
     return {
         isVendor: true,
         vendorId: doc.id,
