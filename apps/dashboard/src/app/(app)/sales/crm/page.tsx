@@ -182,40 +182,46 @@ export default function SalesCRMPage() {
         <ProtectedRoute resource="sales/crm">
             <div className="flex flex-col min-h-full lg:h-[calc(100dvh-64px)] lg:overflow-hidden">
                 {/* ─── Header ────────────────────────────────────────────── */}
-                <div className="flex-shrink-0 px-4 sm:px-6 py-4 border-b bg-card">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                        <div className="min-w-0">
-                            <h1 className="text-2xl font-bold">Sales CRM</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {funnel.total} contacts • Email engagement funnel + pipeline
-                            </p>
+                <div className="flex-shrink-0 px-3 sm:px-6 py-3 sm:py-4 border-b bg-card">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="min-w-0">
+                                <h1 className="text-xl sm:text-2xl font-bold leading-tight">Sales CRM</h1>
+                                <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                                    {funnel.total} contacts · Pipeline &amp; engagement
+                                </p>
+                            </div>
+                            <Button onClick={() => setShowAddLead(true)} className="gap-1.5 min-h-[40px] lg:hidden shrink-0" size="sm">
+                                <Plus className="w-4 h-4" />
+                                Add
+                            </Button>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Tabs value={crmView} onValueChange={(value) => setCrmView(value as 'pipeline' | 'review')}>
-                                <TabsList className="h-8">
-                                    <TabsTrigger value="pipeline" className="text-xs">Pipeline</TabsTrigger>
-                                    <TabsTrigger value="review" className="text-xs">Review Queue</TabsTrigger>
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:flex-wrap">
+                            <Tabs value={crmView} onValueChange={(value) => setCrmView(value as 'pipeline' | 'review')} className="shrink-0">
+                                <TabsList className="h-9 sm:h-8">
+                                    <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
+                                    <TabsTrigger value="review" className="text-xs px-3">Review Queue</TabsTrigger>
                                 </TabsList>
                             </Tabs>
                             <Button
                                 variant={showProspector ? 'default' : 'outline'}
                                 size="sm"
-                                className="h-8 text-xs gap-1"
+                                className="h-9 sm:h-8 text-xs gap-1 shrink-0"
                                 onClick={() => setShowProspector(!showProspector)}
                             >
-                                <Radar className="w-3 h-3" />
+                                <Radar className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                                 Prospector
                             </Button>
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 text-xs gap-1"
+                                className="h-9 sm:h-8 text-xs gap-1 shrink-0"
                                 onClick={() => setFunnelCollapsed(prev => !prev)}
                             >
-                                {funnelCollapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-                                {funnelCollapsed ? 'Show Funnel' : 'Hide Funnel'}
+                                {funnelCollapsed ? <ChevronDown className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> : <ChevronUp className="w-3.5 h-3.5 sm:w-3 sm:h-3" />}
+                                {funnelCollapsed ? 'Funnel' : 'Hide Funnel'}
                             </Button>
-                            <Button onClick={() => setShowAddLead(true)} className="gap-2" size="sm">
+                            <Button onClick={() => setShowAddLead(true)} className="hidden lg:inline-flex gap-2 shrink-0" size="sm">
                                 <Plus className="w-4 h-4" />
                                 Add Contact
                             </Button>
@@ -385,21 +391,21 @@ export default function SalesCRMPage() {
 
                 {/* ─── Always-Visible Behavioral Marketing Funnel Strip ──── */}
                 {crmView === 'pipeline' && (
-                    <div className="flex-shrink-0 px-4 sm:px-6 py-2.5 border-b bg-muted/10 flex items-center gap-1.5 flex-wrap text-xs">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mr-1.5">
+                    <div className="flex-shrink-0 px-3 sm:px-6 py-2 border-b bg-muted/10 flex items-center gap-1.5 flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar text-xs">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mr-1 shrink-0 hidden sm:inline">
                             Marketing Funnel:
                         </span>
                         {MARKETING_FUNNEL_STAGES.map((st, idx) => {
                             const isActive = marketingStageFilter === st.key;
                             const isUnengaged = st.key === 'unengaged';
                             return (
-                                <div key={st.key} className="flex items-center gap-1">
+                                <div key={st.key} className="flex items-center gap-1 shrink-0">
                                     {isUnengaged && <span className="mx-1 text-border">|</span>}
                                     <button
                                         type="button"
                                         title={st.description}
                                         onClick={() => setMarketingStageFilter((prev) => (prev === st.key ? null : st.key))}
-                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${
+                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-full border transition-all whitespace-nowrap ${
                                             isActive
                                                 ? `${st.badgeClass} ring-2 ring-primary/30 font-semibold shadow-sm`
                                                 : 'bg-background border-border hover:bg-muted/60 text-foreground'
@@ -410,7 +416,7 @@ export default function SalesCRMPage() {
                                         <span className="font-bold tabular-nums">{stageCounts[st.key] || 0}</span>
                                     </button>
                                     {!isUnengaged && idx < MARKETING_FUNNEL_STAGES.length - 2 && (
-                                        <ArrowRight className="w-3 h-3 text-muted-foreground/35" />
+                                        <ArrowRight className="w-3 h-3 text-muted-foreground/35 hidden sm:block" />
                                     )}
                                 </div>
                             );
@@ -419,9 +425,9 @@ export default function SalesCRMPage() {
                             <button
                                 type="button"
                                 onClick={() => setMarketingStageFilter(null)}
-                                className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                                className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground shrink-0 whitespace-nowrap pl-2"
                             >
-                                <X className="w-3 h-3" /> Clear stage
+                                <X className="w-3 h-3" /> Clear
                             </button>
                         )}
                     </div>

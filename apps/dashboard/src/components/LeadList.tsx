@@ -34,7 +34,13 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Users, Loader2, X, Search, Trash2, Edit, ChevronLeft, ChevronRight, ChevronDown, Building2, Settings2, Tag, Play, Mail, Send } from "lucide-react";
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+} from "@/components/ui/sheet";
+import { Users, Loader2, X, Search, Trash2, Edit, ChevronLeft, ChevronRight, ChevronDown, Building2, Settings2, Tag, Play, Mail, Send, SlidersHorizontal, CheckSquare } from "lucide-react";
 import { httpsCallable } from "firebase/functions";
 import { collection, getCountFromServer, query, orderBy, doc, writeBatch, getDocs, limit, startAfter, where } from "firebase/firestore";
 import { db, functions } from "@/lib/firebase";
@@ -164,6 +170,8 @@ export default function LeadList({
     const [hasNextPage, setHasNextPage] = useState(false);
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
     const [groupByCompany, setGroupByCompany] = useState(false);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+    const [mobileSelectMode, setMobileSelectMode] = useState(false);
     const pageCursorRef = useRef<Record<number, any>>({});
     const [visibleColumns, setVisibleColumns] = useState<Set<ColumnKey>>(() => {
         if (typeof window !== 'undefined') {
@@ -623,9 +631,11 @@ export default function LeadList({
         );
     }
 
+    const activeMobileFilterCount = (lifecycleFilter !== 'active' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
+
     return (
         <Card className="h-full flex flex-col border-none shadow-none bg-transparent">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-2 bg-card rounded-lg border shadow-sm mb-4">
+            <div className="hidden md:flex flex-row justify-between items-center gap-4 p-2 bg-card rounded-lg border shadow-sm mb-4">
                 <div className="flex items-center gap-2">
                     <CardTitle className="text-xl font-bold flex items-center gap-2 text-primary text-base">
                         <Users className="w-4 h-4 text-primary" />
@@ -654,26 +664,26 @@ export default function LeadList({
                     {/* ─── Inline quick-actions ─── */}
                     {!bulkAction && (
                         <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={() => setBulkAction('status')}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={() => setBulkAction('status')}>
                                 <Edit className="w-3 h-3" /> Status
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={() => setBulkAction('type')}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={() => setBulkAction('type')}>
                                 <Tag className="w-3 h-3" /> Type
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('held', 4)} disabled={updatingLifecycle}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('held', 4)} disabled={updatingLifecycle}>
                                 {updatingLifecycle ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />} Hold 4m
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('held', 6)} disabled={updatingLifecycle}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('held', 6)} disabled={updatingLifecycle}>
                                 {updatingLifecycle ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />} Hold 6m
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('active')} disabled={updatingLifecycle}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={() => handleBulkLifecycleUpdate('active')} disabled={updatingLifecycle}>
                                 {updatingLifecycle ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />} Activate
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5" onClick={openBulkSequenceDialog}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5" onClick={openBulkSequenceDialog}>
                                 <Play className="w-3 h-3" /> Sequence
                             </Button>
                             <div className="w-px h-5 bg-border mx-1" />
-                            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5 px-2.5 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => setShowDeleteDialog(true)}>
+                            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs gap-1.5 px-2.5 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => setShowDeleteDialog(true)}>
                                 <Trash2 className="w-3 h-3" /> Delete
                             </Button>
                         </div>
@@ -683,7 +693,7 @@ export default function LeadList({
                     {bulkAction === 'status' && (
                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0 animate-in fade-in slide-in-from-left-2 duration-150">
                             <Select value={bulkStatus} onValueChange={(v: string) => setBulkStatus(v as LeadStatus)}>
-                                <SelectTrigger className="w-full sm:w-[160px] h-7 text-xs">
+                                <SelectTrigger className="w-full sm:w-[160px] h-9 sm:h-7 text-xs">
                                     <SelectValue placeholder="Choose status…" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -696,10 +706,10 @@ export default function LeadList({
                                     <SelectItem value="lost">Lost</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <Button size="sm" className="h-7 text-xs" onClick={handleBulkStatusUpdate} disabled={!bulkStatus || updatingStatus}>
+                            <Button size="sm" className="h-9 sm:h-7 text-xs" onClick={handleBulkStatusUpdate} disabled={!bulkStatus || updatingStatus}>
                                 {updatingStatus ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Apply'}
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs px-2" onClick={() => { setBulkAction(null); setBulkStatus(''); }}>
+                            <Button variant="ghost" size="sm" className="h-9 sm:h-7 text-xs px-2" onClick={() => { setBulkAction(null); setBulkStatus(''); }}>
                                 <X className="w-3 h-3" />
                             </Button>
                         </div>
@@ -709,7 +719,7 @@ export default function LeadList({
                     {bulkAction === 'type' && (
                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0 animate-in fade-in slide-in-from-left-2 duration-150">
                             <Select value={bulkLeadType} onValueChange={(v: string) => setBulkLeadType(v as LeadType)}>
-                                <SelectTrigger className="w-full sm:w-[180px] h-7 text-xs">
+                                <SelectTrigger className="w-full sm:w-[180px] h-9 sm:h-7 text-xs">
                                     <SelectValue placeholder="Choose type…" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -719,10 +729,10 @@ export default function LeadList({
                                     <SelectItem value="enterprise">Enterprise</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <Button size="sm" className="h-7 text-xs" onClick={handleBulkLeadTypeUpdate} disabled={!bulkLeadType || updatingType}>
+                            <Button size="sm" className="h-9 sm:h-7 text-xs" onClick={handleBulkLeadTypeUpdate} disabled={!bulkLeadType || updatingType}>
                                 {updatingType ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Apply'}
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 text-xs px-2" onClick={() => { setBulkAction(null); setBulkLeadType(''); }}>
+                            <Button variant="ghost" size="sm" className="h-9 sm:h-7 text-xs px-2" onClick={() => { setBulkAction(null); setBulkLeadType(''); }}>
                                 <X className="w-3 h-3" />
                             </Button>
                         </div>
@@ -732,15 +742,16 @@ export default function LeadList({
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => { setSelectedLeads(new Set()); setBulkAction(null); }}
-                        className="h-7 text-xs px-2 ml-auto text-muted-foreground"
+                        onClick={() => { setSelectedLeads(new Set()); setBulkAction(null); setMobileSelectMode(false); }}
+                        className="h-8 sm:h-7 text-xs px-2 ml-auto text-muted-foreground"
                     >
                         <X className="w-3 h-3" />
                     </Button>
                 </div>
             )}
 
-            <div className="px-3 pt-2">
+            {/* Desktop inline filter walls (hidden on mobile in favor of Filter Bottom Sheet) */}
+            <div className="hidden md:block px-3 pt-2">
                 <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Contact Lifecycle
                 </p>
@@ -777,7 +788,7 @@ export default function LeadList({
                 </div>
             </div>
 
-            <div className="px-3 py-2">
+            <div className="hidden md:block px-3 py-2">
                 <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                         Company Stage
@@ -815,29 +826,64 @@ export default function LeadList({
                 </div>
             </div>
 
-            <div className="px-3 py-2 border-b border-border bg-muted/20 flex flex-col md:flex-row gap-2">
-                <div className="relative flex-1">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            {/* Unified Search + Mobile Filter Trigger / Desktop Columns */}
+            <div className="px-2.5 sm:px-3 py-2 border-b border-border bg-muted/20 flex flex-row gap-2 items-center">
+                <div className="relative flex-1 min-w-0">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Search by contact, company, email, or location..."
+                        placeholder="Search contacts, companies..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 pr-8 h-9 text-sm"
+                        className="pl-9 pr-8 h-10 md:h-9 text-base md:text-sm"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery("")}
-                            className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label="Clear search"
                         >
                             <X className="h-4 w-4" />
                         </button>
                     )}
                 </div>
-                <div className="flex gap-2 items-center">
+                <div className="flex gap-1.5 items-center shrink-0">
+                    {/* Mobile Filters Bottom Sheet Trigger */}
+                    <Button
+                        variant={activeMobileFilterCount > 0 ? "default" : "outline"}
+                        size="sm"
+                        className="md:hidden h-10 px-3 gap-1.5 text-xs"
+                        onClick={() => setMobileFiltersOpen(true)}
+                    >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                        <span>Filters</span>
+                        {activeMobileFilterCount > 0 && (
+                            <span className="ml-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-0.2 text-[10px] font-bold tabular-nums">
+                                {activeMobileFilterCount}
+                            </span>
+                        )}
+                    </Button>
+                    {/* Mobile Select Mode Toggle */}
+                    <Button
+                        variant={mobileSelectMode ? "secondary" : "outline"}
+                        size="icon"
+                        className="md:hidden h-10 w-10"
+                        onClick={() => {
+                            if (mobileSelectMode) {
+                                setSelectedLeads(new Set());
+                                setBulkAction(null);
+                            }
+                            setMobileSelectMode(prev => !prev);
+                        }}
+                        aria-label={mobileSelectMode ? "Exit selection mode" : "Select multiple contacts"}
+                        title="Select contacts"
+                    >
+                        <CheckSquare className="w-4 h-4" />
+                    </Button>
+
+                    {/* Desktop Columns Picker */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                            <Button variant="outline" size="sm" className="hidden md:inline-flex h-9 gap-1.5 text-xs">
                                 <Settings2 className="w-3.5 h-3.5" />
                                 Columns
                             </Button>
@@ -866,7 +912,7 @@ export default function LeadList({
                                 setLifecycleFilter('active');
                                 setCurrentPage(1);
                             }}
-                            className="h-9 px-2 hover:bg-muted text-muted-foreground hover:text-foreground"
+                            className="hidden md:inline-flex h-9 px-2 hover:bg-muted text-muted-foreground hover:text-foreground"
                             title="Reset all filters"
                         >
                             <X className="mr-1 h-3 w-3" />
@@ -875,6 +921,126 @@ export default function LeadList({
                     )}
                 </div>
             </div>
+
+            {/* Mobile active filter summary chips */}
+            {activeMobileFilterCount > 0 && (
+                <div className="md:hidden px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b bg-primary/5 text-xs">
+                    {lifecycleFilter !== 'active' && (
+                        <button
+                            type="button"
+                            onClick={() => setLifecycleFilter('active')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-background border text-xs font-medium shrink-0"
+                        >
+                            Lifecycle: <span className="capitalize font-semibold">{lifecycleFilter}</span>
+                            <X className="w-3 h-3 text-muted-foreground" />
+                        </button>
+                    )}
+                    {statusFilter !== 'all' && (
+                        <button
+                            type="button"
+                            onClick={() => setStatusFilter('all')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-background border text-xs font-medium shrink-0"
+                        >
+                            Stage: <span className="capitalize font-semibold">{statusFilter}</span>
+                            <X className="w-3 h-3 text-muted-foreground" />
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {/* Mobile Filter Bottom Sheet (HubSpot / Salesforce pattern) */}
+            <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+                <SheetContent side="bottom" className="rounded-t-2xl max-h-[85dvh] overflow-y-auto p-0">
+                    <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-muted" />
+                    <SheetHeader className="px-4 pt-3 pb-2 border-b text-left">
+                        <SheetTitle className="text-base">Filter Contacts</SheetTitle>
+                    </SheetHeader>
+                    <div className="p-4 space-y-5">
+                        <div>
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                Contact Lifecycle
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                {([
+                                    { value: 'active' as ContactLifecycleFilter, label: 'Active', color: 'bg-emerald-100 text-emerald-800' },
+                                    { value: 'held' as ContactLifecycleFilter, label: 'Held', color: 'bg-amber-100 text-amber-900' },
+                                    { value: 'suppressed' as ContactLifecycleFilter, label: 'Suppressed', color: 'bg-red-100 text-red-800' },
+                                    { value: 'all' as ContactLifecycleFilter, label: 'All', color: 'bg-secondary text-secondary-foreground' },
+                                ]).map(item => {
+                                    const count = lifecycleCounts[item.value] || 0;
+                                    if (item.value !== 'all' && count === 0) return null;
+                                    const isActive = lifecycleFilter === item.value;
+                                    return (
+                                        <button
+                                            key={item.value}
+                                            type="button"
+                                            onClick={() => { setLifecycleFilter(item.value); setCurrentPage(1); }}
+                                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium transition-all min-h-[40px] ${
+                                                isActive
+                                                    ? `${item.color} ring-2 ring-offset-1 ring-primary/40 shadow-sm`
+                                                    : 'bg-muted/60 text-muted-foreground'
+                                            }`}
+                                        >
+                                            {item.label}
+                                            <span className="tabular-nums text-xs opacity-75">{count}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div>
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                Company Stage
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                {companyStageOptions.map(s => {
+                                    const count = s.value === 'all' ? contacts.length : (companyStageCounts[s.value] || 0);
+                                    if (requiresFullDataset && s.value !== 'all' && count === 0) return null;
+                                    const isActive = statusFilter === s.value;
+                                    return (
+                                        <button
+                                            key={s.value}
+                                            type="button"
+                                            onClick={() => setStatusFilter(s.value as LeadStatus | 'all')}
+                                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium transition-all min-h-[40px] ${
+                                                isActive
+                                                    ? `${s.color} ring-2 ring-offset-1 ring-primary/40 shadow-sm`
+                                                    : 'bg-muted/60 text-muted-foreground'
+                                            }`}
+                                        >
+                                            {s.label}
+                                            {requiresFullDataset && (
+                                                <span className="tabular-nums text-xs opacity-75">{count}</span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="flex gap-2 pt-2 border-t">
+                            <Button
+                                variant="outline"
+                                className="flex-1 min-h-[44px]"
+                                onClick={() => {
+                                    resetFilters();
+                                    setLifecycleFilter('active');
+                                    setCurrentPage(1);
+                                }}
+                            >
+                                Reset All
+                            </Button>
+                            <Button
+                                className="flex-1 min-h-[44px]"
+                                onClick={() => setMobileFiltersOpen(false)}
+                            >
+                                Show Results
+                            </Button>
+                        </div>
+                    </div>
+                </SheetContent>
+            </Sheet>
 
 
 
@@ -989,7 +1155,7 @@ export default function LeadList({
                         </div>
 
                         {/* Mobile Card View */}
-                        <div className="md:hidden flex-1 overflow-y-auto p-3 space-y-3 bg-muted/50">
+                        <div className="md:hidden flex-1 p-2.5 space-y-2.5 bg-muted/30">
                             {paginatedContacts.map((contact, index) => (
                                 <LeadCard
                                     onRowClick={onRowClick}
@@ -997,8 +1163,9 @@ export default function LeadList({
                                     lead={contact}
                                     index={startIdx + index - 1}
                                     isSelected={selectedLeads.has(contact.id!)}
-                                    onSelect={(checked) => handleSelectLead(contact.id!, checked)}
-
+                                    onSelect={(mobileSelectMode || selectedLeads.size > 0)
+                                        ? (checked) => handleSelectLead(contact.id!, checked)
+                                        : undefined}
                                     facilityTypeLabels={facilityTypeLabels}
                                 />
                             ))}

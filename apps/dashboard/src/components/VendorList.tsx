@@ -413,7 +413,7 @@ export default function VendorList({
 
     return (
         <Card className="h-full flex flex-col border-none shadow-none bg-transparent">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-2 bg-card rounded-lg border shadow-sm mb-4">
+            <div className="hidden md:flex flex-row justify-between items-center gap-4 p-2 bg-card rounded-lg border shadow-sm mb-4">
                 <div className="flex items-center gap-2">
                     <CardTitle className="text-xl font-bold flex items-center gap-2 text-primary text-base">
                         <Users className="w-4 h-4 text-primary" />
@@ -425,28 +425,29 @@ export default function VendorList({
                 </div>
             </div>
 
-            <div className="px-3 py-2 border-b border-border bg-muted/20 flex flex-col md:flex-row gap-2">
+            <div className="px-2 sm:px-3 py-2 border-b border-border bg-muted/20 flex flex-row gap-2 items-center">
                 <div className="relative flex-1">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder='Search by name, service, or location...'
+                        placeholder='Search contractors...'
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 pr-8 h-9 text-sm"
+                        className="pl-9 pr-8 h-10 md:h-9 text-base md:text-sm"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery("")}
-                            className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+                            aria-label="Clear search"
                         >
                             <X className="h-4 w-4" />
                         </button>
                     )}
                 </div>
-                <div className="flex gap-2 items-center">
+                <div className="flex gap-2 items-center shrink-0">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                            <Button variant="outline" size="sm" className="hidden md:inline-flex h-9 gap-1.5 text-xs">
                                 <Settings2 className="w-3.5 h-3.5" />
                                 Columns
                             </Button>
@@ -473,7 +474,7 @@ export default function VendorList({
                             variant="ghost"
                             size="sm"
                             onClick={resetFilters}
-                            className="h-9 px-2 hover:bg-muted text-muted-foreground hover:text-foreground"
+                            className="h-10 md:h-9 px-2 hover:bg-muted text-muted-foreground hover:text-foreground"
                             title="Reset all filters"
                         >
                             <X className="mr-1 h-3 w-3" />
@@ -630,7 +631,7 @@ export default function VendorList({
                         </div>
 
                         {/* Mobile Card View */}
-                        <div className="md:hidden flex-1 overflow-y-auto p-3 space-y-3 bg-muted/50">
+                        <div className="md:hidden flex-1 p-2.5 space-y-2.5 bg-muted/30">
                             {sortedDisplayVendors.map((vendor, index) => (
                                 <VendorCard
                                     key={vendor.id}

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-    Building2, User, Mail, Phone, MapPin, Calendar, Clock,
+    Building2, User, Mail, Phone, MessageSquare, MapPin, Calendar, Clock,
     Briefcase, TrendingUp, Pencil, Check, X, Save, Loader2,
     FileText, ExternalLink, Plus, ChevronRight, Rocket, Send, Activity, LayoutDashboard, Calculator, Wrench, AlertTriangle, RefreshCcw
 } from 'lucide-react';
@@ -748,13 +748,13 @@ export default function LeadDetailDrawer({ leadId: contactId, open, onClose }: L
                                         <span className="hidden sm:inline">Full Page</span>
                                     </Button>
                                 </div>
-                                {/* Company selectors — compact row */}
+                                {/* Company selectors — touch-friendly row */}
                                 <div className="flex flex-wrap items-center gap-2 pl-0 sm:pl-[52px]">
                                     <select
                                         value={company?.status || 'new'}
                                         onChange={(e) => handleStatusChange(e.target.value)}
                                         disabled={statusUpdating}
-                                        className="text-xs font-medium px-2 py-0.5 rounded border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="min-h-[36px] sm:min-h-0 text-sm sm:text-xs font-medium px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-md border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         aria-label="Lead status"
                                     >
                                         {STATUS_ORDER.map((s) => (
@@ -764,7 +764,7 @@ export default function LeadDetailDrawer({ leadId: contactId, open, onClose }: L
                                     <select
                                         value={company?.leadType || 'direct'}
                                         onChange={(e) => handleLeadTypeChange(e.target.value)}
-                                        className="text-xs px-2 py-0.5 rounded border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground"
+                                        className="min-h-[36px] sm:min-h-0 text-sm sm:text-xs px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-md border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground"
                                         aria-label="Lead type"
                                     >
                                         {Object.entries(LEAD_TYPE_LABELS).map(([key, label]) => (
@@ -772,16 +772,70 @@ export default function LeadDetailDrawer({ leadId: contactId, open, onClose }: L
                                         ))}
                                     </select>
                                 </div>
+
+                                {/* HubSpot / Salesforce Quick Action Strip */}
+                                <div className="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-border/70">
+                                    {contact.phone ? (
+                                        <a
+                                            href={`tel:${contact.phone}`}
+                                            className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                                        >
+                                            <Phone className="w-4 h-4" />
+                                            <span className="text-[11px] font-semibold">Call</span>
+                                        </a>
+                                    ) : (
+                                        <span className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                            <Phone className="w-4 h-4" />
+                                            <span className="text-[11px] font-medium">Call</span>
+                                        </span>
+                                    )}
+                                    {contact.phone ? (
+                                        <a
+                                            href={`sms:${contact.phone}`}
+                                            className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-colors"
+                                        >
+                                            <MessageSquare className="w-4 h-4" />
+                                            <span className="text-[11px] font-semibold">Text</span>
+                                        </a>
+                                    ) : (
+                                        <span className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                            <MessageSquare className="w-4 h-4" />
+                                            <span className="text-[11px] font-medium">Text</span>
+                                        </span>
+                                    )}
+                                    {contact.email ? (
+                                        <a
+                                            href={`mailto:${contact.email}`}
+                                            className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors"
+                                        >
+                                            <Mail className="w-4 h-4" />
+                                            <span className="text-[11px] font-semibold">Email</span>
+                                        </a>
+                                    ) : (
+                                        <span className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                            <Mail className="w-4 h-4" />
+                                            <span className="text-[11px] font-medium">Email</span>
+                                        </span>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => router.push(`/sales/quotes?new=true&leadId=${company?.id || contact.companyId || contactId}`)}
+                                        className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                                    >
+                                        <FileText className="w-4 h-4" />
+                                        <span className="text-[11px] font-semibold">Quote</span>
+                                    </button>
+                                </div>
                             </div>
 
                             {/* ─── Content ─────────────────────────── */}
-                            <div className="p-5 space-y-4">
+                            <div className="p-3.5 sm:p-5 space-y-4">
                                 <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-3">
-                                    <TabsList className="w-full flex-wrap h-auto gap-1 p-1">
-                                        <TabsTrigger value="overview" className="gap-1 text-xs"><LayoutDashboard className="w-3.5 h-3.5" /> Overview</TabsTrigger>
-                                        <TabsTrigger value="audit" className="gap-1 text-xs"><Calendar className="w-3.5 h-3.5" /> Audit</TabsTrigger>
-                                        <TabsTrigger value="attribution" className="gap-1 text-xs"><TrendingUp className="w-3.5 h-3.5" /> Attribution</TabsTrigger>
-                                        <TabsTrigger value="activity" className="gap-1 text-xs"><Activity className="w-3.5 h-3.5" /> Activity</TabsTrigger>
+                                    <TabsList className="w-full justify-start flex-nowrap overflow-x-auto no-scrollbar h-auto gap-1 p-1">
+                                        <TabsTrigger value="overview" className="gap-1.5 text-xs min-h-[36px] shrink-0"><LayoutDashboard className="w-3.5 h-3.5" /> Overview</TabsTrigger>
+                                        <TabsTrigger value="audit" className="gap-1.5 text-xs min-h-[36px] shrink-0"><Calendar className="w-3.5 h-3.5" /> Audit</TabsTrigger>
+                                        <TabsTrigger value="attribution" className="gap-1.5 text-xs min-h-[36px] shrink-0"><TrendingUp className="w-3.5 h-3.5" /> Attribution</TabsTrigger>
+                                        <TabsTrigger value="activity" className="gap-1.5 text-xs min-h-[36px] shrink-0"><Activity className="w-3.5 h-3.5" /> Activity</TabsTrigger>
                                     </TabsList>
 
                                     <TabsContent value="overview" className="space-y-4">

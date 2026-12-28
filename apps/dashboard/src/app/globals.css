@@ -258,6 +258,31 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Hide scrollbars on mobile horizontal pill strips & tab rails (HubSpot / Salesforce pattern) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls < 16px on mobile screens */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Faster tap response on touch screens (eliminates 300ms double-tap delay) */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 /* ── TipTap Rich Text Editor ── */
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
