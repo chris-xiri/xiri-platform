@@ -14,6 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/NotificationBell";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { MobileGlobalSearch } from "@/components/MobileGlobalSearch";
+import { MobileQuickCreateSheet } from "@/components/MobileQuickCreateSheet";
+import { AddLeadDialog } from "@/components/AddLeadDialog";
+import { AddContractorDialog } from "@/components/AddContractorDialog";
 import { useTheme } from "next-themes";
 import {
     DropdownMenu,
@@ -143,10 +147,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         readStorage<boolean>(STORAGE_KEYS.SIDEBAR_COLLAPSED, false)
     );
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+    const [quickAddContactOpen, setQuickAddContactOpen] = useState(false);
+    const [quickAddContractorOpen, setQuickAddContractorOpen] = useState(false);
     const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() =>
         readStorage<Record<string, boolean>>(STORAGE_KEYS.SIDEBAR_SECTIONS, {})
     );
     const [initialExpanded, setInitialExpanded] = useState(false);
+
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setSearchOpen(prev => !prev);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
 
     const toggleSection = (key: string) => {
         setExpandedSections(prev => {
@@ -295,6 +314,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
             {/* Nav Sections */}
             <div className="flex-1 overflow-y-auto py-4 px-2 space-y-4">
+                <div className="space-y-1">
+                    <SidebarLink
+                        item={{ label: 'Today', href: '/today', icon: <Sun className="w-4 h-4" /> }}
+                        collapsed={collapsed}
+                        pathname={pathname}
+                    />
+                </div>
                 {sections.map(section => (
                     <SidebarSection
                         key={section.label}
@@ -367,9 +393,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </>
     );
 
-    const activeNavItem = sections
-        .flatMap(s => s.items)
-        .find(item => pathname === item.href || pathname.startsWith(item.href + '/'));
+    const activeNavItem = pathname === '/today'
+        ? { label: 'Today', href: '/today' }
+        : sections
+            .flatMap(s => s.items)
+            .find(item => pathname === item.href || pathname.startsWith(item.href + '/'));
 
     return (
         <div className="flex h-dvh bg-background overflow-hidden">
@@ -382,64 +410,172 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 {sidebarContent}
             </aside>
 
-            {/* Mobile Overlay */}
+            {/* Mobile Full-Screen App Menu Grid (Salesforce / HubSpot pattern) */}
             {mobileOpen && (
-                <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden" onClick={() => setMobileOpen(false)} />
-            )}
+                <div className="fixed inset-0 z-50 flex flex-col bg-background lg:hidden safe-area-top safe-area-bottom animate-in fade-in duration-150">
+                    {/* Menu Header */}
+                    <div className="flex items-center justify-between px-4 py-3 border-b bg-card shrink-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-sky-900 flex items-center justify-center shrink-0">
+                                <User className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold truncate">{profile.displayName}</p>
+                                <p className="text-xs text-muted-foreground truncate">{profile.email}</p>
+                            </div>
+                        </div>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-10 w-10 shrink-0"
+                            onClick={() => setMobileOpen(false)}
+                            aria-label="Close app menu"
+                        >
+                            <X className="w-5 h-5" />
+                        </Button>
+                    </div>
 
-            {/* Mobile Sidebar */}
-            <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-[280px] max-w-[85vw] border-r bg-background transition-transform duration-200 lg:hidden safe-area-top safe-area-bottom
-                    ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-                `}
-            >
-                <div className="absolute right-3" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}>
-                    <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu">
-                        <X className="w-5 h-5" />
-                    </Button>
+                    {/* Search shortcut inside Menu */}
+                    <div className="px-4 pt-3 pb-1 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setMobileOpen(false);
+                                setSearchOpen(true);
+                            }}
+                            className="w-full flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl border bg-muted/40 text-sm text-muted-foreground hover:bg-muted/70 transition-colors"
+                        >
+                            <Search className="w-4 h-4 shrink-0" />
+                            <span>Search contacts, companies, contractors...</span>
+                        </button>
+                    </div>
+
+                    {/* Grouped 2-Column Module Grid */}
+                    <div className="flex-1 overflow-y-auto px-4 py-3 space-y-5">
+                        {sections.filter(s => s.show && s.items.length > 0).map(section => (
+                            <div key={section.label}>
+                                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2 px-0.5">
+                                    {section.icon}
+                                    <span>{section.label}</span>
+                                </p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {section.items.map(item => {
+                                        const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                                        return (
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                onClick={() => setMobileOpen(false)}
+                                                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-sm font-medium min-h-[48px] transition-all active:scale-[0.98] ${
+                                                    isActive
+                                                        ? 'bg-sky-500/10 border-sky-500/40 text-sky-700 dark:text-sky-300'
+                                                        : 'bg-card border-border text-foreground hover:bg-muted/50'
+                                                }`}
+                                            >
+                                                <span className={`shrink-0 ${isActive ? 'text-sky-600 dark:text-sky-400' : 'text-muted-foreground'}`}>
+                                                    {item.icon}
+                                                </span>
+                                                <span className="truncate">{item.label}</span>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Menu Footer: Theme Switcher + Profile + Logout */}
+                    <div className="border-t bg-card px-4 py-3 space-y-2.5 shrink-0">
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-muted-foreground">Appearance</span>
+                            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+                                {([
+                                    { key: 'light', icon: <Sun className="w-3.5 h-3.5" />, label: 'Light' },
+                                    { key: 'dark', icon: <Moon className="w-3.5 h-3.5" />, label: 'Dark' },
+                                    { key: 'system', icon: <Monitor className="w-3.5 h-3.5" />, label: 'Auto' },
+                                ] as const).map(opt => (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() => setTheme(opt.key)}
+                                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                                            theme === opt.key ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'
+                                        }`}
+                                    >
+                                        {opt.icon}
+                                        <span>{opt.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Link
+                                href="/admin/profile"
+                                onClick={() => setMobileOpen(false)}
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl border bg-background text-xs font-semibold hover:bg-muted/60"
+                            >
+                                <User className="w-3.5 h-3.5" /> My Profile
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => signOut()}
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs font-semibold"
+                            >
+                                <LogOut className="w-3.5 h-3.5" /> Logout
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                {sidebarContent}
-            </aside>
+            )}
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                {/* Mobile Top Bar */}
+                {/* Mobile Top Bar (Clean: Brand / Page + Global Search + Notifications) */}
                 <header className="lg:hidden shrink-0 border-b bg-background/95 backdrop-blur-md safe-area-top z-30">
-                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 min-h-[48px]">
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 min-h-[52px]">
                         <div className="flex items-center gap-2 min-w-0">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-9 w-9 shrink-0 -ml-1"
-                                onClick={() => setMobileOpen(true)}
-                                aria-label="Open navigation menu"
-                            >
-                                <Menu className="w-5 h-5" />
-                            </Button>
-                            <Link href="/" className="text-lg font-bold text-brand-logo tracking-tight shrink-0">
+                            <Link href="/today" className="text-lg font-bold text-brand-logo tracking-tight shrink-0">
                                 XIRI
                             </Link>
                             {activeNavItem && (
                                 <>
                                     <span className="text-muted-foreground/40 shrink-0">/</span>
-                                    <span className="text-sm font-medium text-foreground truncate">
+                                    <span className="text-sm font-semibold text-foreground truncate">
                                         {activeNavItem.label}
                                     </span>
                                 </>
                             )}
                         </div>
-                        <div className="shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-10 w-10 rounded-full"
+                                onClick={() => setSearchOpen(true)}
+                                aria-label="Search XIRI"
+                            >
+                                <Search className="w-[18px] h-[18px]" />
+                            </Button>
                             <NotificationBell />
                         </div>
                     </div>
                 </header>
 
                 {/* Desktop Top Bar */}
-                <div className="hidden lg:flex items-center justify-end px-6 py-2 border-b bg-card/50 shrink-0">
+                <div className="hidden lg:flex items-center justify-between px-6 py-2 border-b bg-card/50 shrink-0">
+                    <button
+                        type="button"
+                        onClick={() => setSearchOpen(true)}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-background/80 hover:bg-muted/60 text-xs text-muted-foreground transition-colors w-64"
+                    >
+                        <Search className="w-3.5 h-3.5" />
+                        <span className="flex-1 text-left">Search XIRI...</span>
+                        <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-muted font-mono">⌘K</kbd>
+                    </button>
                     <NotificationBell />
                 </div>
 
-                <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-3 py-3 sm:px-4 sm:py-4 lg:px-6 lg:py-6 pb-24 lg:pb-6">
+                <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-3 py-3 sm:px-4 sm:py-4 lg:px-6 lg:py-6 pb-28 lg:pb-6">
                     <QueryProvider>
                         {children}
                     </QueryProvider>
@@ -447,7 +583,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* Mobile Bottom Nav */}
-            <MobileBottomNav onMorePress={() => setMobileOpen(true)} />
+            <MobileBottomNav
+                onMorePress={() => setMobileOpen(true)}
+                onQuickCreatePress={() => setQuickCreateOpen(true)}
+            />
+
+            {/* Global Search Modal */}
+            <MobileGlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+
+            {/* Quick-Create Bottom Sheet + Global Dialogs */}
+            <MobileQuickCreateSheet
+                open={quickCreateOpen}
+                onOpenChange={setQuickCreateOpen}
+                onAddContact={() => setQuickAddContactOpen(true)}
+                onAddContractor={() => setQuickAddContractorOpen(true)}
+            />
+            <AddLeadDialog open={quickAddContactOpen} onOpenChange={setQuickAddContactOpen} />
+            <AddContractorDialog open={quickAddContractorOpen} onOpenChange={setQuickAddContractorOpen} />
         </div>
     );
 }
