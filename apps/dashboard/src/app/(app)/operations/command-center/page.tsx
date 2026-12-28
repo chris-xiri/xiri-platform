@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import {
     Monitor, Wifi, Calendar, Clock, Building2,
     CheckCircle2, XCircle, AlertCircle,
-    ChevronDown, ChevronRight, User, AlertOctagon, LogIn,
+    ChevronDown, ChevronRight, User, AlertOctagon, LogIn, Phone,
 } from 'lucide-react';
 import { collection, query, where, getDocs, orderBy, onSnapshot, Timestamp, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -625,6 +625,115 @@ export default function CommandCenterPage() {
                         );
                     };
 
+                    // Mobile Live Ops Card renderer (ServiceTitan / Toast urgency card pattern)
+                    const renderMobileCard = (row: typeof tonightGrid[0], showScoreCol: boolean) => {
+                        const style = STATUS_STYLES[row.status];
+                        const Icon = style.icon;
+                        const isTonightExpanded = expandedTonight === row.wo.id;
+                        const site = nfcSites[row.siteId];
+                        const lastTap = row.session?.zoneScanResults?.length
+                            ? row.session.zoneScanResults[row.session.zoneScanResults.length - 1] : null;
+                        const cleanedAt = row.session?.clockOutAt || (lastTap?.scannedAt);
+                        const verifiedAt = row.mgrSession?.clockOutAt;
+                        const derivedScore = showScoreCol ? deriveAuditScore(row.siteId) : null;
+
+                        return (
+                            <div
+                                key={`m-${row.wo.id}`}
+                                className={`p-3.5 transition-colors ${
+                                    row.status === 'no_show' ? 'bg-red-50/50 dark:bg-red-900/10' :
+                                    row.status === 'late' ? 'bg-amber-50/50 dark:bg-amber-900/10' :
+                                    row.status === 'incomplete' ? 'bg-orange-50/50 dark:bg-orange-900/10' : ''
+                                }`}
+                            >
+                                <div
+                                    className="space-y-2.5 cursor-pointer"
+                                    onClick={() => setExpandedTonight(isTonightExpanded ? null : row.wo.id)}
+                                >
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-1.5">
+                                                {isTonightExpanded
+                                                    ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                                                    : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                                                }
+                                                <p className="font-semibold text-[15px] leading-snug truncate">{row.wo.locationName}</p>
+                                            </div>
+                                            <p className="text-xs text-muted-foreground pl-5 truncate mt-0.5">
+                                                {row.vendorName} · {row.wo.serviceType}
+                                            </p>
+                                        </div>
+                                        <Badge className={`${style.bg} ${style.text} border-0 gap-1 font-medium shrink-0`}>
+                                            <Icon className="w-3 h-3" /> {style.label}
+                                        </Badge>
+                                    </div>
+
+                                    <ZoneProgress completed={row.zonesScanned} total={row.totalZones} />
+
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                                        <span>Sched <strong className="font-mono text-foreground">{formatScheduleTime(row.wo.schedule?.startTime)}</strong></span>
+                                        {cleanedAt && <span>Cleaned <strong className="font-mono text-foreground">{formatTime(cleanedAt)}</strong></span>}
+                                        {verifiedAt && <span>Verified <strong className="font-mono text-foreground">{formatTime(verifiedAt)}</strong></span>}
+                                        {showScoreCol && derivedScore != null && (
+                                            <span className={`font-semibold ml-auto ${derivedScore >= 4 ? 'text-green-600' : derivedScore >= 3 ? 'text-amber-600' : 'text-red-600'}`}>
+                                                Score {derivedScore.toFixed(1)}/5
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* 1-tap Call Crew button when crew phone is available */}
+                                {row.session?.personPhone && (
+                                    <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                                        <span className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+                                            <User className="w-3.5 h-3.5 shrink-0" />
+                                            <span className="truncate">{row.session.personName}</span>
+                                        </span>
+                                        <a
+                                            href={`tel:${row.session.personPhone}`}
+                                            onClick={e => e.stopPropagation()}
+                                            className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 text-xs font-semibold shrink-0"
+                                        >
+                                            <Phone className="w-3.5 h-3.5" /> Call Crew
+                                        </a>
+                                    </div>
+                                )}
+
+                                {/* Expandable Zone Details on Mobile */}
+                                {isTonightExpanded && (
+                                    <div className="mt-3 pt-3 border-t border-border/70 space-y-2">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                            Zone Progress
+                                        </p>
+                                        <div className="space-y-1">
+                                            {(site?.zones || []).map((zone: any, zi: number) => {
+                                                const scanned = row.session?.zoneScanResults?.find((z: any) => z.zoneName === zone.name || z.zoneId === zone.id);
+                                                const audit = getZoneAuditSummary(row.siteId, zone.id);
+                                                return (
+                                                    <div key={zi} className="flex items-center justify-between gap-2 text-xs py-1">
+                                                        <div className="flex items-center gap-2 min-w-0">
+                                                            {scanned
+                                                                ? <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                                                                : <XCircle className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
+                                                            }
+                                                            <span className={`truncate ${scanned ? 'font-medium' : 'text-muted-foreground'}`}>{zone.name}</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <span className="font-mono text-muted-foreground">{scanned ? formatTime(scanned.scannedAt) : '—'}</span>
+                                                            {row.mgrSession && audit.status && (
+                                                                <span>{audit.status === 'good' ? '🟢' : audit.status === 'acceptable' ? '🟡' : '🔴'}</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    };
+
                     // Section dividers for cleaner table
                     const SECTION_MAP_CLEANER: Record<string, string> = {
                         no_show: 'Needs Attention', late: 'Needs Attention', incomplete: 'Needs Attention',
@@ -659,45 +768,71 @@ export default function CommandCenterPage() {
                                     {cleanerRows.length === 0 ? (
                                         <div className="py-8 text-center text-muted-foreground text-sm">All sites have been cleaned and reviewed tonight.</div>
                                     ) : (
-                                        <div className="w-full overflow-x-auto">
-                                            <table className="w-full text-sm">
-                                                <thead>
-                                                    <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase tracking-wider">
-                                                        <th className="px-4 py-2.5 font-medium">Status</th>
-                                                        <th className="px-4 py-2.5 font-medium">Building</th>
-                                                        <th className="px-4 py-2.5 font-medium">Vendor</th>
-                                                        <th className="px-4 py-2.5 font-medium min-w-[140px]">Zones</th>
-                                                        <th className="px-4 py-2.5 font-medium">Scheduled</th>
-                                                        <th className="px-4 py-2.5 font-medium">Cleaned</th>
-                                                        <th className="px-4 py-2.5 font-medium">Verified</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {(() => {
-                                                        let lastSection = '';
+                                        <>
+                                            {/* Mobile Live Ops Cards */}
+                                            <div className="md:hidden divide-y">
+                                                {(() => {
+                                                    let lastSection = '';
+                                                    return cleanerRows.map(row => {
+                                                        const section = SECTION_MAP_CLEANER[row.status] || '';
+                                                        const showSectionHeader = section !== lastSection;
+                                                        if (showSectionHeader) lastSection = section;
+                                                        const sectionCount = cleanerRows.filter(r => (SECTION_MAP_CLEANER[r.status] || '') === section).length;
+                                                        return (
+                                                            <React.Fragment key={`ms-clean-${row.wo.id}`}>
+                                                                {showSectionHeader && (
+                                                                    <div className={`px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
+                                                                        {section} <span className="font-normal opacity-70">({sectionCount})</span>
+                                                                    </div>
+                                                                )}
+                                                                {renderMobileCard(row, false)}
+                                                            </React.Fragment>
+                                                        );
+                                                    });
+                                                })()}
+                                            </div>
 
-                                                        return cleanerRows.map(row => {
-                                                            const section = SECTION_MAP_CLEANER[row.status] || '';
-                                                            const showSectionHeader = section !== lastSection;
-                                                            if (showSectionHeader) lastSection = section;
-                                                            const sectionCount = cleanerRows.filter(r => (SECTION_MAP_CLEANER[r.status] || '') === section).length;
-                                                            return (
-                                                                <React.Fragment key={`s-${row.wo.id}`}>
-                                                                    {showSectionHeader && (
-                                                                        <tr>
-                                                                            <td colSpan={7} className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
-                                                                                {section} <span className="font-normal opacity-70">({sectionCount})</span>
-                                                                            </td>
-                                                                        </tr>
-                                                                    )}
-                                                                    {renderRow(row, false)}
-                                                                </React.Fragment>
-                                                            );
-                                                        });
-                                                    })()}
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                            {/* Desktop Table */}
+                                            <div className="hidden md:block w-full overflow-x-auto">
+                                                <table className="w-full text-sm">
+                                                    <thead>
+                                                        <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase tracking-wider">
+                                                            <th className="px-4 py-2.5 font-medium">Status</th>
+                                                            <th className="px-4 py-2.5 font-medium">Building</th>
+                                                            <th className="px-4 py-2.5 font-medium">Vendor</th>
+                                                            <th className="px-4 py-2.5 font-medium min-w-[140px]">Zones</th>
+                                                            <th className="px-4 py-2.5 font-medium">Scheduled</th>
+                                                            <th className="px-4 py-2.5 font-medium">Cleaned</th>
+                                                            <th className="px-4 py-2.5 font-medium">Verified</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {(() => {
+                                                            let lastSection = '';
+
+                                                            return cleanerRows.map(row => {
+                                                                const section = SECTION_MAP_CLEANER[row.status] || '';
+                                                                const showSectionHeader = section !== lastSection;
+                                                                if (showSectionHeader) lastSection = section;
+                                                                const sectionCount = cleanerRows.filter(r => (SECTION_MAP_CLEANER[r.status] || '') === section).length;
+                                                                return (
+                                                                    <React.Fragment key={`s-${row.wo.id}`}>
+                                                                        {showSectionHeader && (
+                                                                            <tr>
+                                                                                <td colSpan={7} className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
+                                                                                    {section} <span className="font-normal opacity-70">({sectionCount})</span>
+                                                                                </td>
+                                                                            </tr>
+                                                                        )}
+                                                                        {renderRow(row, false)}
+                                                                    </React.Fragment>
+                                                                );
+                                                            });
+                                                        })()}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </>
                                     )}
                                 </CardContent>
                             </Card>
@@ -714,45 +849,71 @@ export default function CommandCenterPage() {
                                     {managerRows.length === 0 ? (
                                         <div className="py-8 text-center text-muted-foreground text-sm">No sites have been reviewed by the night manager yet.</div>
                                     ) : (
-                                        <div className="w-full overflow-x-auto">
-                                            <table className="w-full text-sm">
-                                                <thead>
-                                                    <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase tracking-wider">
-                                                        <th className="px-4 py-2.5 font-medium">Status</th>
-                                                        <th className="px-4 py-2.5 font-medium">Building</th>
-                                                        <th className="px-4 py-2.5 font-medium">Vendor</th>
-                                                        <th className="px-4 py-2.5 font-medium min-w-[140px]">Zones</th>
-                                                        <th className="px-4 py-2.5 font-medium">Scheduled</th>
-                                                        <th className="px-4 py-2.5 font-medium">Cleaned</th>
-                                                        <th className="px-4 py-2.5 font-medium">Verified</th>
-                                                        <th className="px-4 py-2.5 font-medium">Score</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {(() => {
-                                                        let lastSection = '';
-                                                        return managerRows.map(row => {
-                                                            const section = SECTION_MAP_MANAGER[row.status] || '';
-                                                            const showSectionHeader = section !== lastSection;
-                                                            if (showSectionHeader) lastSection = section;
-                                                            const sectionCount = managerRows.filter(r => (SECTION_MAP_MANAGER[r.status] || '') === section).length;
-                                                            return (
-                                                                <React.Fragment key={`ms-${row.wo.id}`}>
-                                                                    {showSectionHeader && (
-                                                                        <tr>
-                                                                            <td colSpan={8} className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
-                                                                                {section} <span className="font-normal opacity-70">({sectionCount})</span>
-                                                                            </td>
-                                                                        </tr>
-                                                                    )}
-                                                                    {renderRow(row, true)}
-                                                                </React.Fragment>
-                                                            );
-                                                        });
-                                                    })()}
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                        <>
+                                            {/* Mobile Live Ops Cards */}
+                                            <div className="md:hidden divide-y">
+                                                {(() => {
+                                                    let lastSection = '';
+                                                    return managerRows.map(row => {
+                                                        const section = SECTION_MAP_MANAGER[row.status] || '';
+                                                        const showSectionHeader = section !== lastSection;
+                                                        if (showSectionHeader) lastSection = section;
+                                                        const sectionCount = managerRows.filter(r => (SECTION_MAP_MANAGER[r.status] || '') === section).length;
+                                                        return (
+                                                            <React.Fragment key={`ms-mgr-${row.wo.id}`}>
+                                                                {showSectionHeader && (
+                                                                    <div className={`px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
+                                                                        {section} <span className="font-normal opacity-70">({sectionCount})</span>
+                                                                    </div>
+                                                                )}
+                                                                {renderMobileCard(row, true)}
+                                                            </React.Fragment>
+                                                        );
+                                                    });
+                                                })()}
+                                            </div>
+
+                                            {/* Desktop Table */}
+                                            <div className="hidden md:block w-full overflow-x-auto">
+                                                <table className="w-full text-sm">
+                                                    <thead>
+                                                        <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase tracking-wider">
+                                                            <th className="px-4 py-2.5 font-medium">Status</th>
+                                                            <th className="px-4 py-2.5 font-medium">Building</th>
+                                                            <th className="px-4 py-2.5 font-medium">Vendor</th>
+                                                            <th className="px-4 py-2.5 font-medium min-w-[140px]">Zones</th>
+                                                            <th className="px-4 py-2.5 font-medium">Scheduled</th>
+                                                            <th className="px-4 py-2.5 font-medium">Cleaned</th>
+                                                            <th className="px-4 py-2.5 font-medium">Verified</th>
+                                                            <th className="px-4 py-2.5 font-medium">Score</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {(() => {
+                                                            let lastSection = '';
+                                                            return managerRows.map(row => {
+                                                                const section = SECTION_MAP_MANAGER[row.status] || '';
+                                                                const showSectionHeader = section !== lastSection;
+                                                                if (showSectionHeader) lastSection = section;
+                                                                const sectionCount = managerRows.filter(r => (SECTION_MAP_MANAGER[r.status] || '') === section).length;
+                                                                return (
+                                                                    <React.Fragment key={`ms-${row.wo.id}`}>
+                                                                        {showSectionHeader && (
+                                                                            <tr>
+                                                                                <td colSpan={8} className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${SECTION_STYLE[section] || ''}`}>
+                                                                                    {section} <span className="font-normal opacity-70">({sectionCount})</span>
+                                                                                </td>
+                                                                            </tr>
+                                                                        )}
+                                                                        {renderRow(row, true)}
+                                                                    </React.Fragment>
+                                                                );
+                                                            });
+                                                        })()}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </>
                                     )}
                                 </CardContent>
                             </Card>

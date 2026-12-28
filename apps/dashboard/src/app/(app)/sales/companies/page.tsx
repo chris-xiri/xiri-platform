@@ -131,17 +131,27 @@ export default function CompaniesPage() {
 
     return (
         <ProtectedRoute resource="sales/crm">
-            <div className="h-full flex flex-col space-y-4">
+            <div className="lg:h-full flex flex-col space-y-3 sm:space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold">Companies</h1>
-                        <p className="text-muted-foreground">
+                        <h1 className="text-2xl sm:text-3xl font-bold">Companies</h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground">
                             {companies.length} {companies.length === 1 ? 'company' : 'companies'}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="relative max-w-md">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by name, address, or type..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="pl-10 h-10 md:h-9"
+                    />
+                </div>
+
+                <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-3 px-3 sm:mx-0 sm:px-0">
                     {STATUS_BADGES.map((s) => {
                         const count = s.value === 'all' ? companies.length : (statusCounts[s.value] || 0);
                         if (s.value !== 'all' && count === 0) return null;
@@ -150,7 +160,7 @@ export default function CompaniesPage() {
                             <button
                                 key={s.value}
                                 onClick={() => setStatusFilter(s.value)}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-medium transition-all shrink-0 whitespace-nowrap
                                     ${isActive
                                         ? `${s.color} ring-2 ring-offset-1 ring-primary/30 shadow-sm`
                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
@@ -165,17 +175,7 @@ export default function CompaniesPage() {
                     })}
                 </div>
 
-                <div className="relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search by name, address, or type..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-
-                <div className="flex-1 min-h-0 overflow-auto">
+                <div className="flex-1 min-h-0 lg:overflow-auto">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
                             <Loader2 className="w-8 h-8 animate-spin" />

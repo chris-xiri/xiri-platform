@@ -687,10 +687,10 @@ export default function QuoteBuilder({ onClose, onCreated, existingQuote, initia
 
     // ─── Render ────────────────────────────────────────────────────────
     return (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2 sm:p-4">
-            <div className="bg-background rounded-xl shadow-2xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-0 sm:p-4">
+            <div className="bg-background rounded-none sm:rounded-xl shadow-2xl w-full sm:max-w-4xl h-dvh sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden safe-area-top safe-area-bottom">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b">
+                <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b shrink-0">
                     <div className="min-w-0">
                         <h2 className="text-base sm:text-lg font-semibold truncate">
                             {isEditing ? `Edit Quote v${(existingQuote?.version || 1) + 1}` : 'Create New Quote'}
@@ -699,14 +699,14 @@ export default function QuoteBuilder({ onClose, onCreated, existingQuote, initia
                             Step {step + 1} of {STEPS.length} — {STEPS[step]}
                         </p>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
-                        <span className="w-5 h-5">✕</span>
+                    <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0 h-10 w-10" aria-label="Close quote builder">
+                        <span className="text-base leading-none">✕</span>
                     </Button>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="px-4 sm:px-6 pt-3 sm:pt-4">
-                    <div className="flex gap-1">
+                <div className="px-4 sm:px-6 pt-3 sm:pt-4 shrink-0">
+                    <div className="flex gap-1.5">
                         {STEPS.map((s, i) => (
                             <div key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-primary' : 'bg-muted'}`} />
                         ))}
@@ -772,11 +772,11 @@ export default function QuoteBuilder({ onClose, onCreated, existingQuote, initia
                 </div>
 
                 {/* Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-6 border-t bg-muted/10">
+                <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-t bg-card shrink-0">
                     <Button
                         variant="outline"
                         onClick={() => step > 0 ? handleStepChange(step - 1) : onClose()}
-                        className="gap-2"
+                        className="gap-2 min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         {step > 0 ? 'Back' : 'Cancel'}
@@ -786,7 +786,7 @@ export default function QuoteBuilder({ onClose, onCreated, existingQuote, initia
                         <Button
                             onClick={() => handleStepChange(step + 1)}
                             disabled={!canAdvance()}
-                            className="gap-2"
+                            className="gap-2 min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial"
                         >
                             Next
                             <ArrowRight className="w-4 h-4" />
@@ -795,7 +795,7 @@ export default function QuoteBuilder({ onClose, onCreated, existingQuote, initia
                         <Button
                             onClick={handleSubmit}
                             disabled={submitting || !canAdvance()}
-                            className="gap-2 bg-green-600 hover:bg-green-700"
+                            className="gap-2 min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial bg-green-600 hover:bg-green-700"
                         >
                             {submitting ? 'Creating...' : isEditing ? 'Update Quote' : 'Create Quote'}
                             <Check className="w-4 h-4" />

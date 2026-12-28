@@ -158,39 +158,39 @@ export default function AccountingCommissionsPage() {
                     <p className="text-muted-foreground">Track all commission payouts across the team</p>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="grid gap-4 md:grid-cols-3">
+                {/* Summary Cards — compact 3-up on mobile */}
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
                     <Card className="border-green-200 dark:border-green-900">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Total Paid</CardTitle>
-                            <CheckCircle className="h-4 w-4 text-green-500" />
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 sm:p-6 sm:pb-2">
+                            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">Paid</CardTitle>
+                            <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 shrink-0" />
                         </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                            <div className="text-base sm:text-2xl font-bold tabular-nums text-green-600 dark:text-green-400 truncate">
                                 {loading ? '...' : formatCurrency(totalEarned)}
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-amber-200 dark:border-amber-900">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Pending Payouts</CardTitle>
-                            <Clock className="h-4 w-4 text-amber-500" />
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 sm:p-6 sm:pb-2">
+                            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">Pending</CardTitle>
+                            <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 shrink-0" />
                         </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                            <div className="text-base sm:text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400 truncate">
                                 {loading ? '...' : formatCurrency(totalPending)}
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-red-200 dark:border-red-900">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Cancelled (Clawback)</CardTitle>
-                            <AlertTriangle className="h-4 w-4 text-red-500" />
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 sm:p-6 sm:pb-2">
+                            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">Clawback</CardTitle>
+                            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-500 shrink-0" />
                         </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+                        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                            <div className="text-base sm:text-2xl font-bold tabular-nums text-red-600 dark:text-red-400 truncate">
                                 {loading ? '...' : formatCurrency(totalCancelled)}
                             </div>
                         </CardContent>
@@ -198,18 +198,18 @@ export default function AccountingCommissionsPage() {
                 </div>
 
                 {/* Filters */}
-                <div className="flex flex-wrap gap-3 items-center">
+                <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
                     <div className="relative w-full sm:w-64">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             placeholder="Search by rep, client, quote..."
-                            className="pl-9"
+                            className="pl-9 h-10 sm:h-9"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
                     <select
-                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        className="flex-1 sm:flex-initial h-10 sm:h-9 rounded-md border border-input bg-background px-3 text-sm"
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
                     >
@@ -220,7 +220,7 @@ export default function AccountingCommissionsPage() {
                         <option value="PARTIALLY_CANCELLED">Partially Cancelled</option>
                     </select>
                     <select
-                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        className="flex-1 sm:flex-initial h-10 sm:h-9 rounded-md border border-input bg-background px-3 text-sm"
                         value={filterType}
                         onChange={(e) => setFilterType(e.target.value)}
                     >
@@ -231,10 +231,81 @@ export default function AccountingCommissionsPage() {
                     </select>
                 </div>
 
-                {/* Commissions Table */}
+                {/* Commissions List (Mobile Cards + Desktop Table) */}
                 <Card>
                     <CardContent className="p-0">
-                        <div className="overflow-x-auto">
+                        {/* Mobile Expandable Cards */}
+                        <div className="md:hidden divide-y">
+                            {loading ? (
+                                <div className="text-center p-8 text-sm text-muted-foreground">Loading...</div>
+                            ) : filtered.length === 0 ? (
+                                <div className="text-center p-8 text-sm text-muted-foreground">No commissions found</div>
+                            ) : filtered.map(c => {
+                                const isExpanded = expandedId === c.id;
+                                return (
+                                    <div key={c.id}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setExpandedId(isExpanded ? null : c.id)}
+                                            className="w-full text-left px-4 py-3.5 hover:bg-muted/20 active:bg-muted/40 transition-colors"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-[15px] truncate">{staffNames[c.staffId] || c.staffId}</p>
+                                                    <p className="text-xs text-muted-foreground truncate mt-0.5">
+                                                        {leadNames[c.leadId] || c.leadId || '—'}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                    <span className="font-mono font-bold text-base tabular-nums">
+                                                        {formatCurrency(c.totalCommission)}
+                                                    </span>
+                                                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${STATUS_COLORS[c.status] || ''}`}>
+                                                    {c.status.replace('_', ' ')}
+                                                </span>
+                                                <Badge variant="outline" className="text-[11px]">{typeLabel(c.type)}</Badge>
+                                                <span className="text-[11px] text-muted-foreground font-mono ml-auto">
+                                                    MRR {formatCurrency(c.mrr)} · {(c.rate * 100).toFixed(0)}%
+                                                </span>
+                                            </div>
+                                        </button>
+                                        {isExpanded && (
+                                            <div className="bg-muted/20 px-4 py-3 border-t space-y-2">
+                                                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                                    Payout Schedule
+                                                </p>
+                                                {c.payoutSchedule.map((p, i) => (
+                                                    <div key={i} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b last:border-0 border-border/50">
+                                                        <div>
+                                                            <p className="font-medium">Payout {i + 1} ({p.percentage}%)</p>
+                                                            <p className="text-[11px] text-muted-foreground">
+                                                                {p.scheduledAt
+                                                                    ? (p.scheduledAt.toDate?.() || new Date(p.scheduledAt)).toLocaleDateString()
+                                                                    : 'Awaiting invoice'}
+                                                            </p>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <span className="font-mono font-semibold">{formatCurrency(p.amount)}</span>
+                                                            <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded ${STATUS_COLORS[p.status] || ''}`}>
+                                                                {PAYOUT_ICONS[p.status]}
+                                                                {p.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Desktop Table */}
+                        <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b bg-muted/40">

@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
     LayoutDashboard, Briefcase,
-    ShieldCheck, Activity, Phone, Mail, MapPin, Globe,
+    ShieldCheck, Activity, Phone, Mail, MessageSquare, MapPin, Globe,
     Copy, Check, Rocket, AlertTriangle, Pencil, X, Plus, MoreHorizontal, Save, Loader2,
     StickyNote, ClipboardList, Users as UsersIcon, Clock, DollarSign as DollarIcon, MapPinned, Award, FileText, ExternalLink
 } from 'lucide-react';
@@ -266,17 +266,17 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                 ) : (
                     <>
                         {/* Header */}
-                        <div className="sticky top-0 bg-card border-b px-5 py-4 z-10">
+                        <div className="sticky top-0 bg-card border-b pl-4 sm:pl-5 pr-11 py-4 z-10">
                             {(() => {
                                 const insuranceInfo = getInsuranceStatusInfo(vendor);
                                 const insuranceDocs = getVendorInsuranceDocs(vendor);
                                 return (
                                     <>
                                         <div className="flex items-center gap-3 mb-3">
-                                            <div className="h-10 w-10 rounded bg-primary/10 flex items-center justify-center text-lg font-bold text-primary shrink-0">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-lg font-bold text-primary shrink-0">
                                                 {vendor.businessName?.charAt(0) || '?'}
                                             </div>
-                                            <div className="min-w-0">
+                                            <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <SheetTitle className="text-lg truncate">{vendor.businessName}</SheetTitle>
                                                     <LanguageBadge lang={vendor.preferredLanguage} />
@@ -294,14 +294,14 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                                                         </Badge>
                                                     ) : null}
                                                 </div>
-                                                <div className="flex items-center gap-2 mt-0.5">
+                                                <div className="flex items-center gap-2 mt-1 flex-wrap">
                                                     <select
                                                         value={vendor.status}
                                                         onChange={async (e) => {
                                                             try { await updateDoc(doc(db, 'vendors', vendor.id!), { status: e.target.value, updatedAt: new Date() }); }
                                                             catch (err) { console.error('Failed:', err); }
                                                         }}
-                                                        className="text-xs font-medium px-2 py-0.5 rounded border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        className="min-h-[36px] sm:min-h-0 text-sm sm:text-xs font-medium px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-md border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
                                                         <option value="pending_review">Sourced</option>
                                                         <option value="qualified">Qualified</option>
@@ -333,6 +333,54 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                                             </div>
                                         </div>
 
+                                        {/* 1-Tap Contact Action Strip */}
+                                        {(vendor.phone || vendor.email) && (
+                                            <div className="grid grid-cols-3 gap-2 mb-3 pt-2.5 border-t border-border/70">
+                                                {vendor.phone ? (
+                                                    <a
+                                                        href={`tel:${vendor.phone}`}
+                                                        className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                                                    >
+                                                        <Phone className="w-4 h-4" />
+                                                        <span className="text-[11px] font-semibold">Call</span>
+                                                    </a>
+                                                ) : (
+                                                    <span className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                                        <Phone className="w-4 h-4" />
+                                                        <span className="text-[11px] font-medium">Call</span>
+                                                    </span>
+                                                )}
+                                                {vendor.phone ? (
+                                                    <a
+                                                        href={`sms:${vendor.phone}`}
+                                                        className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-colors"
+                                                    >
+                                                        <MessageSquare className="w-4 h-4" />
+                                                        <span className="text-[11px] font-semibold">Text</span>
+                                                    </a>
+                                                ) : (
+                                                    <span className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                                        <MessageSquare className="w-4 h-4" />
+                                                        <span className="text-[11px] font-medium">Text</span>
+                                                    </span>
+                                                )}
+                                                {vendor.email ? (
+                                                    <a
+                                                        href={`mailto:${vendor.email}`}
+                                                        className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors"
+                                                    >
+                                                        <Mail className="w-4 h-4" />
+                                                        <span className="text-[11px] font-semibold">Email</span>
+                                                    </a>
+                                                ) : (
+                                                    <span className="flex flex-col items-center justify-center gap-1 min-h-[46px] rounded-xl bg-muted/40 text-muted-foreground/50 cursor-not-allowed">
+                                                        <Mail className="w-4 h-4" />
+                                                        <span className="text-[11px] font-medium">Email</span>
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+
                                         {/* Quick actions */}
                                         <div className="flex gap-2 flex-wrap items-center">
                                             {insuranceDocs.length > 0 && (
@@ -340,7 +388,7 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                                                     href={insuranceDocs[0].url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
                                                 >
                                                     <FileText className="w-3 h-3" />
                                                     View COI PDF
@@ -349,18 +397,18 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                                             )}
                                             {vendor.status === 'pending_review' && (
                                                 <>
-                                                    <Button size="sm" className="h-7 text-xs bg-green-600 hover:bg-green-700"
+                                                    <Button size="sm" className="h-9 sm:h-7 text-xs bg-green-600 hover:bg-green-700"
                                                         onClick={async () => { await updateDoc(doc(db, 'vendors', vendor.id!), { status: 'qualified', updatedAt: new Date() }); }}>
                                                         <Check className="w-3 h-3 mr-1" /> Qualify
                                                     </Button>
-                                                    <Button size="sm" variant="outline" className="h-7 text-xs border-red-300 text-red-600 hover:bg-red-50"
+                                                    <Button size="sm" variant="outline" className="h-9 sm:h-7 text-xs border-red-300 text-red-600 hover:bg-red-50"
                                                         onClick={async () => { await updateDoc(doc(db, 'vendors', vendor.id!), { status: 'dismissed', updatedAt: new Date() }); }}>
                                                         Dismiss
                                                     </Button>
                                                 </>
                                             )}
                                             {vendor.status === 'qualified' && vendor.email && (
-                                                <Button size="sm" className="h-7 text-xs bg-green-600 hover:bg-green-700" disabled={startingSequence}
+                                                <Button size="sm" className="h-9 sm:h-7 text-xs bg-green-600 hover:bg-green-700" disabled={startingSequence}
                                                     onClick={async () => {
                                                         setStartingSequence(true);
                                                         try {
@@ -373,7 +421,7 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                                                 </Button>
                                             )}
                                             {vendor.status === 'awaiting_onboarding' && (
-                                                <Button variant="outline" size="sm" className="h-7 text-xs"
+                                                <Button variant="outline" size="sm" className="h-9 sm:h-7 text-xs"
                                                     onClick={() => {
                                                         navigator.clipboard.writeText(`${ONBOARDING_BASE_URL}/onboarding/${vendor.id}`);
                                                         setCopied(true); setTimeout(() => setCopied(false), 2000);
@@ -390,16 +438,16 @@ export default function VendorDetailDrawer({ vendorId, open, onClose }: VendorDe
                         </div>
 
                         {/* Content */}
-                        <div className="p-5 space-y-4">
+                        <div className="p-3.5 sm:p-5 space-y-4">
                             <VendorStatusTimeline status={vendor.status} />
                             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-3">
-                                <TabsList className="w-full flex-wrap h-auto gap-1 p-1">
-                                    <TabsTrigger value="overview" className="gap-1 text-xs"><LayoutDashboard className="w-3.5 h-3.5" /> Overview</TabsTrigger>
-                                    <TabsTrigger value="contacts" className="gap-1 text-xs"><UsersIcon className="w-3.5 h-3.5" /> Contacts</TabsTrigger>
-                                    <TabsTrigger value="assignments" className="gap-1 text-xs"><Briefcase className="w-3.5 h-3.5" /> Jobs</TabsTrigger>
-                                    <TabsTrigger value="financials" className="gap-1 text-xs"><DollarIcon className="w-3.5 h-3.5" /> Financial</TabsTrigger>
-                                    <TabsTrigger value="compliance" className="gap-1 text-xs"><ShieldCheck className="w-3.5 h-3.5" /> Compliance</TabsTrigger>
-                                    <TabsTrigger value="activity" className="gap-1 text-xs"><Activity className="w-3.5 h-3.5" /> Activity</TabsTrigger>
+                                <TabsList className="w-full justify-start flex-nowrap overflow-x-auto no-scrollbar h-auto gap-1 p-1">
+                                    <TabsTrigger value="overview" className="gap-1.5 text-xs min-h-[36px] shrink-0"><LayoutDashboard className="w-3.5 h-3.5" /> Overview</TabsTrigger>
+                                    <TabsTrigger value="contacts" className="gap-1.5 text-xs min-h-[36px] shrink-0"><UsersIcon className="w-3.5 h-3.5" /> Contacts</TabsTrigger>
+                                    <TabsTrigger value="assignments" className="gap-1.5 text-xs min-h-[36px] shrink-0"><Briefcase className="w-3.5 h-3.5" /> Jobs</TabsTrigger>
+                                    <TabsTrigger value="financials" className="gap-1.5 text-xs min-h-[36px] shrink-0"><DollarIcon className="w-3.5 h-3.5" /> Financial</TabsTrigger>
+                                    <TabsTrigger value="compliance" className="gap-1.5 text-xs min-h-[36px] shrink-0"><ShieldCheck className="w-3.5 h-3.5" /> Compliance</TabsTrigger>
+                                    <TabsTrigger value="activity" className="gap-1.5 text-xs min-h-[36px] shrink-0"><Activity className="w-3.5 h-3.5" /> Activity</TabsTrigger>
                                 </TabsList>
 
                                 <TabsContent value="overview" className="space-y-4">

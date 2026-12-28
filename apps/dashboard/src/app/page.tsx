@@ -23,6 +23,12 @@ export default function HomePage() {
                 return;
             }
 
+            // Mobile users land on the Today briefing hub (HubSpot / Salesforce Mobile pattern)
+            if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                router.replace('/today');
+                return;
+            }
+
             if (profile.roles.includes('admin') || profile.roles.includes('recruiter')) {
                 router.replace('/supply/dashboard');
             } else if (profile.roles.includes('sales')) {

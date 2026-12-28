@@ -304,16 +304,24 @@ export default function CompanyHub({ companyId, activities }: CompanyHubProps) {
                                             {(c.role || c.title) && <p className="text-xs text-muted-foreground truncate">{c.role || c.title}</p>}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3 text-xs text-muted-foreground flex-shrink-0">
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground flex-shrink-0">
                                         {c.email && (
-                                            <a href={`mailto:${c.email}`} className="hover:text-primary flex items-center gap-1">
-                                                <Mail className="w-3.5 h-3.5" />
+                                            <a
+                                                href={`mailto:${c.email}`}
+                                                className="inline-flex items-center justify-center sm:justify-start gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 rounded-full sm:rounded-none bg-muted/60 sm:bg-transparent hover:text-primary px-0 sm:px-0 transition-colors"
+                                                aria-label={`Email ${c.firstName || c.contactName || 'contact'}`}
+                                            >
+                                                <Mail className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                                                 <span className="hidden sm:inline">{c.email}</span>
                                             </a>
                                         )}
                                         {c.phone && (
-                                            <a href={`tel:${c.phone}`} className="hover:text-primary flex items-center gap-1">
-                                                <Phone className="w-3.5 h-3.5" />
+                                            <a
+                                                href={`tel:${c.phone}`}
+                                                className="inline-flex items-center justify-center sm:justify-start gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 rounded-full sm:rounded-none bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 sm:bg-transparent sm:text-muted-foreground hover:text-primary transition-colors"
+                                                aria-label={`Call ${c.firstName || c.contactName || 'contact'}`}
+                                            >
+                                                <Phone className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                                                 <span className="hidden sm:inline">{c.phone}</span>
                                             </a>
                                         )}
@@ -336,45 +344,80 @@ export default function CompanyHub({ companyId, activities }: CompanyHubProps) {
                     {workOrders.length === 0 ? (
                         <p className="text-sm text-muted-foreground text-center py-6">No work orders yet</p>
                     ) : (
-                        <div className="overflow-x-auto -mx-6">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b text-xs text-muted-foreground">
-                                        <th className="text-left py-2 px-4 font-medium">Service</th>
-                                        <th className="text-left py-2 px-4 font-medium">Frequency</th>
-                                        <th className="text-left py-2 px-4 font-medium">Vendor</th>
-                                        <th className="text-right py-2 px-4 font-medium">Client Rate</th>
-                                        <th className="text-left py-2 px-4 font-medium">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {workOrders.map((wo: any) => {
-                                        const st = WO_STATUS[wo.status] || { label: wo.status, cls: 'bg-gray-100 text-gray-600' };
-                                        return (
-                                            <tr
-                                                key={wo.id}
-                                                className="border-b last:border-0 hover:bg-muted/30 cursor-pointer"
-                                                onClick={() => router.push('/operations/work-orders')}
-                                            >
-                                                <td className="py-2.5 px-4 font-medium">
-                                                    {(wo.serviceType || '').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}
-                                                </td>
-                                                <td className="py-2.5 px-4 text-muted-foreground">{wo.frequency || '—'}</td>
-                                                <td className="py-2.5 px-4 text-muted-foreground">
-                                                    {wo.vendorName || <span className="text-red-500 text-xs">Unassigned</span>}
-                                                </td>
-                                                <td className="py-2.5 px-4 text-right">{wo.clientRate ? fmt(wo.clientRate) : '—'}</td>
-                                                <td className="py-2.5 px-4">
-                                                    <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${st.cls}`}>
-                                                        {st.label}
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                        <>
+                            {/* Mobile Work Order Cards */}
+                            <div className="md:hidden space-y-2.5">
+                                {workOrders.map((wo: any) => {
+                                    const st = WO_STATUS[wo.status] || { label: wo.status, cls: 'bg-gray-100 text-gray-600' };
+                                    const serviceLabel = (wo.serviceType || '').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
+                                    return (
+                                        <button
+                                            key={wo.id}
+                                            type="button"
+                                            onClick={() => router.push(`/operations/work-orders/${wo.id}`)}
+                                            className="w-full text-left p-3 rounded-xl border bg-card hover:bg-muted/30 active:bg-muted/50 transition-colors space-y-1.5"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="font-semibold text-sm leading-snug">{serviceLabel || 'Service'}</p>
+                                                <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${st.cls}`}>
+                                                    {st.label}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                                                <span className="truncate">
+                                                    {wo.vendorName || <span className="text-red-500 font-medium">Unassigned</span>}
+                                                    {wo.frequency ? ` · ${wo.frequency}` : ''}
+                                                </span>
+                                                <span className="font-semibold text-foreground tabular-nums shrink-0 ml-2">
+                                                    {wo.clientRate ? fmt(wo.clientRate) : '—'}
+                                                </span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Desktop Table */}
+                            <div className="hidden md:block overflow-x-auto -mx-6">
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="border-b text-xs text-muted-foreground">
+                                            <th className="text-left py-2 px-4 font-medium">Service</th>
+                                            <th className="text-left py-2 px-4 font-medium">Frequency</th>
+                                            <th className="text-left py-2 px-4 font-medium">Vendor</th>
+                                            <th className="text-right py-2 px-4 font-medium">Client Rate</th>
+                                            <th className="text-left py-2 px-4 font-medium">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {workOrders.map((wo: any) => {
+                                            const st = WO_STATUS[wo.status] || { label: wo.status, cls: 'bg-gray-100 text-gray-600' };
+                                            return (
+                                                <tr
+                                                    key={wo.id}
+                                                    className="border-b last:border-0 hover:bg-muted/30 cursor-pointer"
+                                                    onClick={() => router.push('/operations/work-orders')}
+                                                >
+                                                    <td className="py-2.5 px-4 font-medium">
+                                                        {(wo.serviceType || '').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                                                    </td>
+                                                    <td className="py-2.5 px-4 text-muted-foreground">{wo.frequency || '—'}</td>
+                                                    <td className="py-2.5 px-4 text-muted-foreground">
+                                                        {wo.vendorName || <span className="text-red-500 text-xs">Unassigned</span>}
+                                                    </td>
+                                                    <td className="py-2.5 px-4 text-right">{wo.clientRate ? fmt(wo.clientRate) : '—'}</td>
+                                                    <td className="py-2.5 px-4">
+                                                        <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${st.cls}`}>
+                                                            {st.label}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
                 </CardContent>
             </Card>
