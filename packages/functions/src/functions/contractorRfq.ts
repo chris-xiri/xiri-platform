@@ -53,12 +53,21 @@ const CANONICAL_CAPABILITIES = [
 const VALID_COUNTY_KEYS = new Set<string>(RFQ_COUNTIES.map((c) => c.value));
 
 function safeJsonParse<T>(text: string, fallback: T): T {
+    const trimmed = String(text || "").trim();
+    if (!trimmed) return fallback;
+    const codeFence = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    const candidate = (codeFence?.[1] ?? trimmed).trim();
     try {
-        const trimmed = text.trim();
-        const codeFence = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-        const candidate = codeFence?.[1] ?? trimmed;
         return (JSON.parse(candidate) as T) || fallback;
     } catch {
+        const braceMatch = candidate.match(/\{[\s\S]*\}/);
+        if (braceMatch) {
+            try {
+                return (JSON.parse(braceMatch[0]) as T) || fallback;
+            } catch {
+                return fallback;
+            }
+        }
         return fallback;
     }
 }
@@ -86,9 +95,15 @@ function sanitizeCounty(raw?: string | null, neighborhood?: string, matchingZip?
     return resolveCountyFromZip(matchingZip) || resolveCountyFromText(neighborhood) || "";
 }
 
-function sanitizeScope(raw: Partial<ContractorRfqJobScope> | undefined): ContractorRfqJobScope {
+function sanitizeScope(
+    raw: Partial<ContractorRfqJobScope> | undefined,
+    fallbackDescription?: string,
+): ContractorRfqJobScope {
     const neighborhood = String(raw?.neighborhood || "").trim() || "NY Metro Area";
-    const matchingZip = String(raw?.matchingZip || "").match(/\b(\d{5})\b/)?.[1] || "";
+    const matchingZip =
+        String(raw?.matchingZip || "").match(/\b(\d{5})\b/)?.[1] ||
+        String(fallbackDescription || "").match(/\b(\d{5})\b/)?.[1] ||
+        "";
     const county = sanitizeCounty(raw?.county, neighborhood, matchingZip);
 
     return {
@@ -153,7 +168,7 @@ function sanitizeSpanishBundle(
 export const generateContractorRfq = onCall({
     secrets: ["GEMINI_API_KEY"],
     cors: DASHBOARD_CORS,
-    timeoutSeconds: 60,
+    timeoutSeconds: 120,
     memory: "512MiB",
 }, async (request) => {
     if (!request.auth) {
@@ -232,23 +247,66 @@ RAW JOB DESCRIPTION:
 ${description}
 `.trim();
 
+    const extractPayload = (rawText: string) => {
+        const parsed = safeJsonParse<Record<string, any>>(rawText, {});
+        const rawScope: Partial<ContractorRfqJobScope> | undefined =
+            parsed.scope && typeof parsed.scope === "object"
+                ? (parsed.scope as Partial<ContractorRfqJobScope>)
+                : typeof parsed.title === "string" || Array.isArray(parsed.duties)
+                    ? (parsed as Partial<ContractorRfqJobScope>)
+                    : undefined;
+        const hasStructuredScope = Boolean(
+            rawScope &&
+            (String(rawScope.title || "").trim() ||
+                (Array.isArray(rawScope.duties) && rawScope.duties.length > 0)),
+        );
+        return {
+            hasStructuredScope,
+            rawScope,
+            rawEmailEn: parsed.emailEn as Partial<ContractorRfqEmailCopy> | undefined,
+            rawEmailEs: parsed.emailEs as Partial<ContractorRfqSpanishBundle> | undefined,
+        };
+    };
+
     try {
-        const { text: rawText } = await generateGeminiText({
+        // Start on the fast low-latency free-tier chain (`gemini-3.5-flash-lite` -> `gemini-3.8-flash` -> `gemini-helium`)
+        // with low thinking so interactive form generation finishes in a few seconds instead of hitting function timeouts.
+        const firstRun = await generateGeminiText({
             apiKey,
-            task: "reasoning",
+            task: "fast",
+            thinkingLevel: "low",
             prompt,
             responseMimeType: "application/json",
-            logContext: "contractorRfq:generate",
+            maxOutputTokens: 4096,
+            timeoutMs: 25_000,
+            logContext: "contractorRfq:generate:fast",
         });
-        const parsed = safeJsonParse<{
-            scope?: Partial<ContractorRfqJobScope>;
-            emailEn?: Partial<ContractorRfqEmailCopy>;
-            emailEs?: Partial<ContractorRfqSpanishBundle>;
-        }>(rawText, {});
+        let extracted = extractPayload(firstRun.text);
 
-        const scope = sanitizeScope(parsed.scope);
-        const emailEn = sanitizeEmailCopy(parsed.emailEn, scope);
-        const emailEs = translateSpanish ? sanitizeSpanishBundle(parsed.emailEs, scope) : null;
+        if (!extracted.hasStructuredScope) {
+            logger.warn(
+                `generateContractorRfq: first model "${firstRun.model}" returned incomplete JSON, retrying on reasoning chain.`,
+            );
+            const retryRun = await generateGeminiText({
+                apiKey,
+                task: "reasoning",
+                thinkingLevel: "low",
+                prompt,
+                responseMimeType: "application/json",
+                maxOutputTokens: 4096,
+                timeoutMs: 35_000,
+                logContext: "contractorRfq:generate:reasoning",
+            });
+            extracted = extractPayload(retryRun.text);
+        }
+
+        if (!extracted.hasStructuredScope) {
+            throw new Error("AI returned an incomplete scope response. Please try again.");
+        }
+
+        const scope = sanitizeScope(extracted.rawScope, description);
+        const emailEn = sanitizeEmailCopy(extracted.rawEmailEn, scope);
+        const emailEs = translateSpanish ? sanitizeSpanishBundle(extracted.rawEmailEs, scope) : null;
 
         return { scope, emailEn, emailEs };
     } catch (err: any) {
@@ -262,7 +320,7 @@ ${description}
 export const translateContractorRfq = onCall({
     secrets: ["GEMINI_API_KEY"],
     cors: DASHBOARD_CORS,
-    timeoutSeconds: 45,
+    timeoutSeconds: 60,
     memory: "256MiB",
 }, async (request) => {
     if (!request.auth) {
@@ -318,12 +376,18 @@ ${JSON.stringify({
         const { text: rawText } = await generateGeminiText({
             apiKey,
             task: "fast",
+            thinkingLevel: "low",
             prompt,
             responseMimeType: "application/json",
+            maxOutputTokens: 4096,
+            timeoutMs: 25_000,
             logContext: "contractorRfq:translate",
         });
-        const parsed = safeJsonParse<Partial<ContractorRfqSpanishBundle>>(rawText, {});
-        const emailEs = sanitizeSpanishBundle(parsed, scope);
+        const parsed = safeJsonParse<Record<string, any>>(rawText, {});
+        const rawEs = (parsed.emailEs && typeof parsed.emailEs === "object"
+            ? parsed.emailEs
+            : parsed) as Partial<ContractorRfqSpanishBundle>;
+        const emailEs = sanitizeSpanishBundle(rawEs, scope);
         if (!emailEs) {
             throw new Error("Could not parse Spanish translation.");
         }

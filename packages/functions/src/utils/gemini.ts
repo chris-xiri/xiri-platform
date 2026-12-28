@@ -1,10 +1,8 @@
 import * as logger from 'firebase-functions/logger';
-import {
-    GoogleGenerativeAI,
-    type Content,
-    type GenerateContentRequest,
-    type GenerationConfig,
-    type Part,
+import type {
+    Content,
+    GenerationConfig,
+    Part,
 } from '@google/generative-ai';
 import {
     GEMINI_FREE_MODELS,
@@ -30,7 +28,11 @@ export {
     type GeminiTaskTier,
 };
 
-const DEFAULT_TIMEOUT_MS = 30_000;
+export type GeminiThinkingLevel = 'minimal' | 'low' | 'medium' | 'high' | 'xhigh';
+
+const DEFAULT_FAST_TIMEOUT_MS = 25_000;
+const DEFAULT_REASONING_TIMEOUT_MS = 45_000;
+const DEFAULT_REST_TIMEOUT_MS = 30_000;
 
 /**
  * Resolves a requested Gemini model name (or task tier) to an active free-tier model ID.
@@ -55,31 +57,70 @@ export function resolveGeminiModel(
 /**
  * Returns true when a Gemini API error should trigger automatic fallback to the next
  * free-tier model in the chain (e.g., 429 quota/rate-limit, 404 model unavailable/deprecated,
- * 503 transient outage, or empty output).
+ * 503 transient outage, timeouts, model-specific 400/403 rejections, or empty output).
  */
 export function isFallbackableGeminiError(error: unknown): boolean {
-    const err = error as { status?: number; statusCode?: number; message?: string } | null;
+    const err = error as { status?: number; statusCode?: number; name?: string; message?: string } | null;
+    const msg = String(err?.message || error || '').toLowerCase();
+    const name = String(err?.name || '').toLowerCase();
+
+    // Never retry/fallback when the API key itself is invalid or missing.
+    if (
+        msg.includes('api_key_invalid') ||
+        msg.includes('api key not valid') ||
+        msg.includes('gemini_api_key is not configured')
+    ) {
+        return false;
+    }
+
     const status = err?.status ?? err?.statusCode;
-    if (status === 429 || status === 404 || status === 500 || status === 503 || status === 504) {
+    if (
+        status === 400 ||
+        status === 403 ||
+        status === 404 ||
+        status === 408 ||
+        status === 429 ||
+        status === 500 ||
+        status === 502 ||
+        status === 503 ||
+        status === 504
+    ) {
         return true;
     }
-    const msg = String(err?.message || error || '').toLowerCase();
+
+    if (name === 'aborterror' || name === 'timeouterror') {
+        return true;
+    }
+
     return (
         msg.includes('429') ||
         msg.includes('404') ||
+        msg.includes('403') ||
+        msg.includes('400') ||
+        msg.includes('408') ||
+        msg.includes('502') ||
         msg.includes('503') ||
         msg.includes('500') ||
+        msg.includes('504') ||
         msg.includes('quota') ||
         msg.includes('rate') ||
         msg.includes('resource_exhausted') ||
         msg.includes('unavailable') ||
         msg.includes('overloaded') ||
         msg.includes('deadline') ||
+        msg.includes('timeout') ||
+        msg.includes('timed out') ||
+        msg.includes('aborted') ||
+        msg.includes('fetch failed') ||
+        msg.includes('econnreset') ||
+        msg.includes('etimedout') ||
         msg.includes('not found') ||
         msg.includes('no longer available') ||
         msg.includes('deprecated') ||
         msg.includes('empty reply') ||
-        msg.includes('empty response')
+        msg.includes('empty response') ||
+        msg.includes('invalid json') ||
+        msg.includes('unparseable json')
     );
 }
 
@@ -87,35 +128,113 @@ function delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function normalizeThinkingLevelForModel(
+    level: GeminiThinkingLevel,
+    modelId: GeminiFreeModelId
+): GeminiThinkingLevel {
+    // gemini-3.8-flash and gemini-4-hydrogen do not support "minimal" (returns HTTP 400).
+    if (level === 'minimal' && (modelId === 'gemini-3.8-flash' || modelId === 'gemini-4-hydrogen')) {
+        return 'low';
+    }
+    // gemini-3.5-flash-lite and gemini-3.8-flash do not support "xhigh".
+    if (level === 'xhigh' && (modelId === 'gemini-3.5-flash-lite' || modelId === 'gemini-3.8-flash')) {
+        return 'high';
+    }
+    return level;
+}
+
 /**
- * Builds a clean GenerationConfig compatible with Gemini 3.5+ and Gemini Helium:
- * - Strips deprecated sampling parameters (`temperature`, `topP`, `topK`).
+ * Extracts final answer text from a Gemini generateContent REST payload,
+ * skipping internal `part.thought === true` reasoning parts so thoughts never
+ * pollute structured JSON or user-facing copy.
+ */
+function extractCandidateText(data: any): string {
+    const candidate = data?.candidates?.[0];
+    const parts: Array<{ text?: string; thought?: boolean }> = Array.isArray(candidate?.content?.parts)
+        ? candidate.content.parts
+        : [];
+    const answerParts = parts
+        .filter((p) => !p?.thought && typeof p?.text === 'string')
+        .map((p) => p.text || '');
+    if (answerParts.length > 0) {
+        return answerParts.join('');
+    }
+    return parts
+        .filter((p) => typeof p?.text === 'string')
+        .map((p) => p.text || '')
+        .join('');
+}
+
+/**
+ * Builds a clean GenerationConfig compatible with Gemini 3.5+, 3.8 Flash, and Gemini Helium:
+ * - Strips deprecated sampling parameters (`temperature`, `topP`, `topK`, `frequencyPenalty`, `presencePenalty`).
+ * - Normalizes `thinkingConfig.thinkingLevel` for the target model.
  * - Raises low `maxOutputTokens` values for thinking-capable models so internal
  *   reasoning tokens don't truncate short JSON/text answers.
  */
 function sanitizeGenerationConfig(
-    config: GenerationConfig | undefined,
-    modelId: GeminiFreeModelId
-): GenerationConfig | undefined {
-    if (!config) return undefined;
+    config: Record<string, unknown> | undefined,
+    modelId: GeminiFreeModelId,
+    thinkingLevel?: GeminiThinkingLevel
+): Record<string, unknown> | undefined {
+    const base = config ? { ...config } : {};
+    delete base.temperature;
+    delete base.topP;
+    delete base.topK;
+    delete base.top_p;
+    delete base.top_k;
+    delete base.frequencyPenalty;
+    delete base.presencePenalty;
 
-    const { temperature: _t, topP: _tp, topK: _tk, ...rest } = config as GenerationConfig & {
-        temperature?: number;
-        topP?: number;
-        topK?: number;
-    };
+    const existingThinking =
+        base.thinkingConfig && typeof base.thinkingConfig === 'object'
+            ? (base.thinkingConfig as Record<string, unknown>)
+            : undefined;
+    const requestedLevel =
+        thinkingLevel ??
+        (typeof existingThinking?.thinkingLevel === 'string'
+            ? (existingThinking.thinkingLevel as GeminiThinkingLevel)
+            : undefined);
 
-    const cleaned: GenerationConfig = { ...rest };
+    if (requestedLevel) {
+        base.thinkingConfig = {
+            ...existingThinking,
+            thinkingLevel: normalizeThinkingLevelForModel(requestedLevel, modelId),
+        };
+    }
 
     // Gemini Helium & 3.8 Flash spend internal thinking tokens out of maxOutputTokens.
-    if (typeof cleaned.maxOutputTokens === 'number') {
+    if (typeof base.maxOutputTokens === 'number') {
         const minSafeTokens = modelId === 'gemini-3.5-flash-lite' ? 512 : 2048;
-        if (cleaned.maxOutputTokens < minSafeTokens) {
-            cleaned.maxOutputTokens = minSafeTokens;
+        if (base.maxOutputTokens < minSafeTokens) {
+            base.maxOutputTokens = minSafeTokens;
         }
     }
 
-    return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+    return Object.keys(base).length > 0 ? base : undefined;
+}
+
+function normalizeContents(
+    contents?: Content[],
+    prompt?: string | Array<string | Part>
+): Array<Record<string, unknown>> {
+    if (Array.isArray(contents) && contents.length > 0) {
+        return contents as unknown as Array<Record<string, unknown>>;
+    }
+    if (Array.isArray(prompt)) {
+        return [
+            {
+                role: 'user',
+                parts: prompt.map((item) => (typeof item === 'string' ? { text: item } : item)),
+            },
+        ];
+    }
+    return [
+        {
+            role: 'user',
+            parts: [{ text: String(prompt ?? '') }],
+        },
+    ];
 }
 
 export interface WithGeminiFallbackOptions extends GeminiModelChainOptions {
@@ -129,7 +248,7 @@ export interface WithGeminiFallbackOptions extends GeminiModelChainOptions {
 
 /**
  * Executes `fn(modelId)` across the ordered free-tier model chain for the requested task,
- * automatically stepping down to the next free-tier model on 429 / 404 / 503 errors.
+ * automatically stepping down to the next free-tier model on 429 / 404 / 503 / timeout errors.
  */
 export async function withGeminiFallback<T>(
     options: WithGeminiFallbackOptions,
@@ -185,10 +304,15 @@ export interface GenerateGeminiTextOptions extends WithGeminiFallbackOptions {
     responseMimeType?: string;
     /** Shortcut for `generationConfig.maxOutputTokens`. */
     maxOutputTokens?: number;
+    /** Optional thinking level (`minimal` | `low` | `medium` | `high` | `xhigh`). */
+    thinkingLevel?: GeminiThinkingLevel;
+    /** Per-model request timeout in ms. Defaults to 25000 (fast) / 45000 (reasoning). */
+    timeoutMs?: number;
 }
 
 /**
- * Generates text using the dynamic free-tier Gemini chain with automatic 429/404/503 fallback.
+ * Generates text using the dynamic free-tier Gemini chain via REST with per-model timeouts,
+ * thinking-part filtering, and automatic 429/404/503/timeout fallback.
  */
 export async function generateGeminiText(
     options: GenerateGeminiTextOptions
@@ -198,30 +322,58 @@ export async function generateGeminiText(
         throw new Error('GEMINI_API_KEY is not configured');
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const mergedConfig: GenerationConfig | undefined =
+    const timeoutMs =
+        options.timeoutMs ??
+        (options.task === 'reasoning' ? DEFAULT_REASONING_TIMEOUT_MS : DEFAULT_FAST_TIMEOUT_MS);
+
+    const mergedConfig: Record<string, unknown> | undefined =
         options.generationConfig || options.responseMimeType || options.maxOutputTokens
             ? {
-                  ...options.generationConfig,
+                  ...(options.generationConfig as Record<string, unknown> | undefined),
                   ...(options.responseMimeType ? { responseMimeType: options.responseMimeType } : {}),
                   ...(options.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
               }
             : undefined;
 
+    const normalizedContents = normalizeContents(options.contents, options.prompt);
+
     const { result, model } = await withGeminiFallback(options, async (modelId) => {
-        const modelClient = genAI.getGenerativeModel({
-            model: modelId,
-            ...(options.systemInstruction ? { systemInstruction: options.systemInstruction } : {}),
-            generationConfig: sanitizeGenerationConfig(mergedConfig, modelId),
-        });
+        // Keep fast-tier fallbacks on Helium / 3.8 Flash responsive instead of default high thinking.
+        const effectiveThinkingLevel: GeminiThinkingLevel | undefined =
+            options.thinkingLevel ??
+            (options.task !== 'reasoning' && modelId !== 'gemini-3.5-flash-lite' ? 'low' : undefined);
 
-        const response = options.contents
-            ? await modelClient.generateContent({ contents: options.contents } as GenerateContentRequest)
-            : await modelClient.generateContent(options.prompt ?? '');
+        const generationConfig = sanitizeGenerationConfig(mergedConfig, modelId, effectiveThinkingLevel);
+        const body: Record<string, unknown> = {
+            contents: normalizedContents,
+            ...(options.systemInstruction
+                ? { systemInstruction: { parts: [{ text: options.systemInstruction }] } }
+                : {}),
+            ...(generationConfig ? { generationConfig } : {}),
+        };
 
-        const text = response.response.text();
+        const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal: AbortSignal.timeout(timeoutMs),
+            }
+        );
+
+        if (!resp.ok) {
+            const errText = (await resp.text()).slice(0, 300);
+            const err = new Error(`HTTP ${resp.status}: ${errText}`) as Error & { status?: number };
+            err.status = resp.status;
+            throw err;
+        }
+
+        const data = await resp.json();
+        const text = extractCandidateText(data);
         if (!text || !text.trim()) {
-            throw new Error(`Empty response from model ${modelId}`);
+            const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'UNKNOWN';
+            throw new Error(`Empty response from model ${modelId} (finishReason=${finishReason})`);
         }
         return text;
     });
@@ -249,14 +401,14 @@ export async function generateGeminiRest(
         throw new Error('GEMINI_API_KEY is not configured');
     }
 
-    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const timeoutMs = options.timeoutMs ?? DEFAULT_REST_TIMEOUT_MS;
 
     const { result, model } = await withGeminiFallback(options, async (modelId) => {
         // Strip deprecated sampling params from REST body.generationConfig if present
         const bodyCopy: Record<string, unknown> = { ...options.body };
         if (bodyCopy.generationConfig && typeof bodyCopy.generationConfig === 'object') {
             bodyCopy.generationConfig = sanitizeGenerationConfig(
-                bodyCopy.generationConfig as GenerationConfig,
+                bodyCopy.generationConfig as Record<string, unknown>,
                 modelId
             );
         }
@@ -279,10 +431,7 @@ export async function generateGeminiRest(
         }
 
         const data = await resp.json();
-        const candidate = data?.candidates?.[0];
-        const text = (candidate?.content?.parts || [])
-            .map((p: { text?: string }) => p.text || '')
-            .join('\n');
+        const text = extractCandidateText(data);
 
         return { data, text };
     });

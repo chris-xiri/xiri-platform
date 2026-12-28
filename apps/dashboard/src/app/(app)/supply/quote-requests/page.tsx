@@ -87,8 +87,9 @@ export default function ContractorQuoteRequestsPage() {
     const [languageOverrides, setLanguageOverrides] = useState<Record<string, 'en' | 'es'>>({});
     const [replyTo, setReplyTo] = useState('chris@xiri.ai');
 
-    // Loading states
+    // Loading & feedback states
     const [generating, setGenerating] = useState(false);
+    const [generateError, setGenerateError] = useState<string | null>(null);
     const [translating, setTranslating] = useState(false);
     const [sending, setSending] = useState(false);
 
@@ -254,6 +255,7 @@ export default function ContractorQuoteRequestsPage() {
     const handleGenerateWithAI = async () => {
         if (!rawPrompt.trim()) return;
         setGenerating(true);
+        setGenerateError(null);
         try {
             const fn = httpsCallable<
                 { description: string; translateSpanish: boolean },
@@ -262,26 +264,75 @@ export default function ContractorQuoteRequestsPage() {
                     emailEn: ContractorRfqEmailCopy;
                     emailEs: ContractorRfqSpanishBundle | null;
                 }
-            >(functions, 'generateContractorRfq');
+            >(functions, 'generateContractorRfq', { timeout: 120000 });
 
             const res = await fn({ description: rawPrompt, translateSpanish });
-            setScope(res.data.scope);
-            setEmailEn(res.data.emailEn);
-            setEmailEs(res.data.emailEs || null);
+            const rawScope = res.data?.scope;
+            const rawEmailEn = res.data?.emailEn;
+            if (!rawScope || (!rawScope.title && !(rawScope.duties?.length))) {
+                throw new Error('AI returned an empty scope. Please try again.');
+            }
+
+            const normalizedScope: ContractorRfqJobScope = {
+                ...EMPTY_SCOPE,
+                ...rawScope,
+                title: rawScope.title || '',
+                facilityType: rawScope.facilityType || '',
+                neighborhood: rawScope.neighborhood || '',
+                county: rawScope.county || '',
+                matchingZip: rawScope.matchingZip || '',
+                estimatedSqft: rawScope.estimatedSqft || '',
+                frequency: rawScope.frequency || '',
+                serviceWindow: rawScope.serviceWindow || '',
+                targetStartDate: rawScope.targetStartDate || '',
+                additionalNotes: rawScope.additionalNotes || '',
+                requiredCapabilities: Array.isArray(rawScope.requiredCapabilities)
+                    ? rawScope.requiredCapabilities
+                    : [],
+                duties: Array.isArray(rawScope.duties) ? rawScope.duties : [],
+                requirements: Array.isArray(rawScope.requirements) ? rawScope.requirements : [],
+                privacyStrippedNotes: Array.isArray(rawScope.privacyStrippedNotes)
+                    ? rawScope.privacyStrippedNotes
+                    : [],
+            };
+
+            const normalizedEmailEn: ContractorRfqEmailCopy = {
+                ...EMPTY_EMAIL_EN,
+                ...rawEmailEn,
+                subject: rawEmailEn?.subject || EMPTY_EMAIL_EN.subject,
+                intro: rawEmailEn?.intro || EMPTY_EMAIL_EN.intro,
+                closingNote: rawEmailEn?.closingNote || EMPTY_EMAIL_EN.closingNote,
+            };
+
+            setScope(normalizedScope);
+            setEmailEn(normalizedEmailEn);
+            setEmailEs(res.data?.emailEs || null);
             setSpanishDirty(false);
             setHasGenerated(true);
 
             toast({
                 title: 'Scope generated',
-                description: res.data.scope.privacyStrippedNotes?.length
+                description: normalizedScope.privacyStrippedNotes?.length
                     ? 'Scope built & exact address/client details stripped.'
                     : 'Review the scope and click Next to pick contractors.',
             });
+
+            // On mobile screens the Job Details form sits below the fold; scroll it into view
+            if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                requestAnimationFrame(() => {
+                    document
+                        .getElementById('rfq-job-details')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
         } catch (err: any) {
             console.error('generateContractorRfq error:', err);
+            const message =
+                err?.message || 'Could not generate scope. Please try again or fill the fields manually.';
+            setGenerateError(message);
             toast({
                 title: 'AI generation failed',
-                description: err?.message || 'Could not generate scope. You can still fill the fields manually.',
+                description: message,
                 variant: 'destructive',
             });
         } finally {
@@ -295,7 +346,7 @@ export default function ContractorQuoteRequestsPage() {
             const fn = httpsCallable<
                 { scope: ContractorRfqJobScope; emailEn: ContractorRfqEmailCopy },
                 { emailEs: ContractorRfqSpanishBundle }
-            >(functions, 'translateContractorRfq');
+            >(functions, 'translateContractorRfq', { timeout: 60000 });
             const res = await fn({ scope, emailEn });
             setEmailEs(res.data.emailEs);
             setSpanishDirty(false);
@@ -498,7 +549,10 @@ export default function ContractorQuoteRequestsPage() {
                         {step === 1 && (
                             <RfqScopeBuilder
                                 rawPrompt={rawPrompt}
-                                onRawPromptChange={setRawPrompt}
+                                onRawPromptChange={(val) => {
+                                    setRawPrompt(val);
+                                    if (generateError) setGenerateError(null);
+                                }}
                                 scope={scope}
                                 onScopeChange={handleScopeChange}
                                 emailEn={emailEn}
@@ -507,6 +561,7 @@ export default function ContractorQuoteRequestsPage() {
                                 translateSpanish={translateSpanish}
                                 onTranslateSpanishChange={setTranslateSpanish}
                                 generating={generating}
+                                generateError={generateError}
                                 translating={translating}
                                 hasGenerated={hasGenerated}
                                 onGenerateWithAI={handleGenerateWithAI}

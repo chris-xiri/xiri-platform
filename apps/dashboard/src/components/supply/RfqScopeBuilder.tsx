@@ -74,6 +74,7 @@ interface RfqScopeBuilderProps {
     translateSpanish: boolean;
     onTranslateSpanishChange: (val: boolean) => void;
     generating: boolean;
+    generateError?: string | null;
     translating: boolean;
     hasGenerated: boolean;
     onGenerateWithAI: () => Promise<void>;
@@ -96,6 +97,7 @@ export function RfqScopeBuilder({
     translateSpanish,
     onTranslateSpanishChange,
     generating,
+    generateError,
     translating,
     hasGenerated,
     onGenerateWithAI,
@@ -244,6 +246,7 @@ export function RfqScopeBuilder({
                         </div>
 
                         <Button
+                            type="button"
                             onClick={onGenerateWithAI}
                             disabled={generating || !rawPrompt.trim()}
                             className="gap-2 bg-sky-600 hover:bg-sky-700 text-white"
@@ -261,6 +264,28 @@ export function RfqScopeBuilder({
                             )}
                         </Button>
                     </div>
+
+                    {generateError && (
+                        <div
+                            role="alert"
+                            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive flex items-start gap-2.5"
+                        >
+                            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                            <div className="space-y-0.5 min-w-0">
+                                <p className="font-semibold">Could not generate scope with AI</p>
+                                <p className="opacity-90 break-words">{generateError}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {hasGenerated && !generateError && !generating && (
+                        <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20 px-3.5 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 font-medium">
+                                <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                                Scope populated below — review and edit any details before matching contractors.
+                            </span>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
 
@@ -298,7 +323,7 @@ export function RfqScopeBuilder({
             {/* Structured Scope Editor */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Column: Job Metadata & Location */}
-                <Card className="lg:col-span-7">
+                <Card id="rfq-job-details" className="lg:col-span-7 scroll-mt-4">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-base">Job Details & Scope of Work</CardTitle>
                         <CardDescription>

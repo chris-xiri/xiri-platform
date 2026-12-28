@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PwaLifecycle } from "@/components/PwaLifecycle";
+import { Toaster } from "@/components/ui/toaster";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -73,6 +74,7 @@ export default function RootLayout({
               <PwaLifecycle />
             </AuthProvider>
           </Suspense>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
