@@ -175,39 +175,39 @@ export default function WorkOrdersPage() {
                 </div>
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Stats — compact 3-up strip on mobile */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 <Card>
-                    <CardContent className="pt-6">
-                        <div className="flex items-center gap-2">
-                            <AlertCircle className="w-5 h-5 text-red-500" />
-                            <div>
-                                <p className="text-2xl font-bold">{pending.length}</p>
-                                <p className="text-xs text-muted-foreground">Needs Vendor</p>
+                    <CardContent className="p-3 sm:pt-6 sm:p-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 shrink-0" />
+                            <div className="min-w-0">
+                                <p className="text-lg sm:text-2xl font-bold tabular-nums leading-tight">{pending.length}</p>
+                                <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Needs Vendor</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-6">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-green-500" />
-                            <div>
-                                <p className="text-2xl font-bold">{active.length}</p>
-                                <p className="text-xs text-muted-foreground">Active</p>
+                    <CardContent className="p-3 sm:pt-6 sm:p-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 shrink-0" />
+                            <div className="min-w-0">
+                                <p className="text-lg sm:text-2xl font-bold tabular-nums leading-tight">{active.length}</p>
+                                <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Active</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-6">
-                        <div className="flex items-center gap-2">
-                            <DollarSign className="w-5 h-5 text-green-600" />
-                            <div>
-                                <p className="text-2xl font-bold">
+                    <CardContent className="p-3 sm:pt-6 sm:p-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 shrink-0" />
+                            <div className="min-w-0">
+                                <p className="text-lg sm:text-2xl font-bold tabular-nums leading-tight truncate">
                                     {formatCurrency(active.filter(wo => wo.schedule?.frequency !== 'one_time').reduce((s, wo) => s + (wo.clientRate || 0), 0))}
                                 </p>
-                                <p className="text-xs text-muted-foreground">MRR</p>
+                                <p className="text-[11px] sm:text-xs text-muted-foreground truncate">MRR</p>
                             </div>
                         </div>
                     </CardContent>
@@ -215,19 +215,20 @@ export default function WorkOrdersPage() {
             </div>
 
             {/* Search Bar — CRM Style */}
-            <div className="px-3 py-2 border border-border rounded-lg bg-muted/20 flex flex-col md:flex-row gap-2">
+            <div className="px-2.5 sm:px-3 py-2 border border-border rounded-lg bg-muted/20 flex flex-col md:flex-row gap-2">
                 <div className="relative flex-1">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         placeholder="Search by service, location, or vendor..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 pr-8 h-9 text-sm"
+                        className="pl-9 pr-8 h-10 md:h-9 text-base md:text-sm"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
-                            className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+                            aria-label="Clear search"
                         >
                             <X className="h-4 w-4" />
                         </button>
